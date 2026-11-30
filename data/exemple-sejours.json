@@ -1,0 +1,37 @@
+{
+  "application": "LivreDeBord",
+  "version": 1,
+  "exporteLe": "2025-01-01T00:00:00.000Z",
+  "sejours": [
+    {
+      "id": "exemple-1",
+      "nom": "Bretagne — Presqu'île de Crozon",
+      "dateDebut": "2025-05-10",
+      "dateFin": "2025-05-17",
+      "kmDepart": 45210,
+      "kmRetour": 46240,
+      "stationnement": "Camping",
+      "meteo": "Confort"
+    },
+    {
+      "id": "exemple-2",
+      "nom": "Tour de la Corse",
+      "dateDebut": "2025-06-21",
+      "dateFin": "2025-07-05",
+      "kmDepart": 46240,
+      "kmRetour": 48350,
+      "stationnement": "Mixte",
+      "meteo": "Chaud"
+    },
+    {
+      "id": "exemple-3",
+      "nom": "Week-end en Alsace",
+      "dateDebut": "2025-08-15",
+      "dateFin": "2025-08-17",
+      "kmDepart": 48350,
+      "kmRetour": 48890,
+      "stationnement": "France Passion",
+      "meteo": "Canicule"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Livre de Bord — RoadTrips en fourgon",
+  "short_name": "LivreDeBord",
+  "description": "Livre de bord des roadtrips en fourgon aménagé : séjours, stationnement, météo, kilométrage et statistiques.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "index.html",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#1f6feb",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
