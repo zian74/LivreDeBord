@@ -235,6 +235,16 @@ LDB.statsPneus = function (achats, periodes, kmActuel, aujourdhui) {
   return { parJeu: parJeu, achatsNb: (achats || []).length, achatsCoutTotal: achatsTotal };
 };
 
+LDB.JOURS_ALERTE_PEREMPTION = 60;
+
+LDB.statutPeremption = function (datePeremption, aujourdhui) {
+  const auj = aujourdhui || new Date().toISOString().slice(0, 10);
+  if (!datePeremption) return { statut: null, joursRestants: null };
+  const d = diffJours(auj, datePeremption);
+  const statut = d < 0 ? "perimee" : d <= LDB.JOURS_ALERTE_PEREMPTION ? "bientot" : "ok";
+  return { statut: statut, joursRestants: d };
+};
+
 LDB.aggreger = function (sejours) {
   const avecC = sejours.map(function (s) { return LDB.calculs(s); });
   const kmTotal = avecC.reduce(function (acc, c) { return acc + (c.kmParcourus || 0); }, 0);

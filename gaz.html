@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#1f6feb">
-  <meta name="description" content="Livre de bord — Gaz : gestion des bouteilles de gaz">
+  <meta name="description" content="Livre de bord — Gaz : dates de péremption des 2 lyres et historique des recharges de bouteilles.">
   <title>Livre de Bord — Gaz</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -18,13 +18,60 @@
 
   <main class="container">
     <section class="card">
-      <h2>Gaz</h2>
-      <p class="vide">Contenu à venir : gestion des lyres/bouteilles de gaz (niveaux, remplacements…).</p>
+      <div class="card-head">
+        <h2>Lyres de gaz — dates de péremption</h2>
+        <div class="actions">
+          <span id="gaz-statut" class="nas-statut"></span>
+          <button type="submit" form="lyres-form" class="btn primaire">Enregistrer</button>
+        </div>
+      </div>
+      <form id="lyres-form" class="grid" novalidate>
+        <label class="champ">Lyre 1 — date de péremption
+          <input type="date" id="lyre1-date">
+        </label>
+        <label class="champ">Lyre 2 — date de péremption
+          <input type="date" id="lyre2-date">
+        </label>
+      </form>
+      <div id="lyres-badges" class="stats-grid"></div>
+    </section>
+
+    <section class="card" id="recharge-carte" hidden>
+      <h2>Ajouter une recharge</h2>
+      <form id="recharge-form" class="grid" novalidate>
+        <label class="champ">Numéro de bouteille
+          <input type="text" id="r-numero" maxlength="30" placeholder="Ex. : 13 kg n° 48213" required>
+        </label>
+        <label class="champ">Date de mise en service
+          <input type="date" id="r-date" required>
+        </label>
+        <div class="actions">
+          <button type="submit" class="btn primaire">Enregistrer</button>
+          <button type="button" class="btn" id="btn-recharge-annuler">Annuler</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Historique des recharges</h2>
+        <div class="actions">
+          <button type="button" class="btn primaire" id="btn-ajouter-recharge">+ Ajouter une recharge</button>
+        </div>
+      </div>
+      <table class="table" id="recharges-table">
+        <thead>
+          <tr><th>Numéro de bouteille</th><th>Mise en service</th><th>Âge</th><th></th></tr>
+        </thead>
+        <tbody id="recharges-body"></tbody>
+      </table>
+      <p id="recharges-vide" class="vide" hidden>Aucune recharge enregistrée.</p>
     </section>
   </main>
 
   <script src="js/model.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/gaz.js"></script>
 </body>
 </html>

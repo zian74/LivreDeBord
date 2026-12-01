@@ -29,7 +29,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 ├── carburant.html              Page « Carburant » : pleins (date, L, prix, km), €/L, L/100km, stats par année
 ├── adblue.html                 Page « AdBlue » : pleins (date, L, km), km depuis dernier plein, conso par année
 ├── pneumatique.html            Page « Pneumatique » : achats de pneus + jeux été/hiver (pose/retrait, km, jours)
-├── gaz.html                    Page « Gaz » (contenu à venir)
+├── gaz.html                    Page « Gaz » : péremption des 2 lyres + historique des recharges de bouteilles
 ├── css/style.css               Feuille de style responsive (mobile → PC)
 ├── js/
 │   ├── model.js                Enums, validation et calculs (durée, nuits, km)
@@ -42,7 +42,8 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 │   ├── carnet-entretient.js    Interface du carnet d'entretient (LDB.Entretien, échéances)
 │   ├── carburant.js            Page Carburant (LDB.Carburant, LDB.statsCarburant)
 │   ├── adblue.js               Page AdBlue (LDB.Adblue, LDB.statsAdblue)
-│   └── pneumatique.js          Page Pneumatique (LDB.Pneus, LDB.statsPneus)
+│   ├── pneumatique.js          Page Pneumatique (LDB.Pneus, LDB.statsPneus)
+│   └── gaz.js                  Page Gaz (LDB.Gaz : lyres, recharges)
 ├── manifest.webmanifest        Manifest PWA (installation sur téléphone)
 ├── sw.js                       Service worker (hors ligne ; network-first : les mises à jour de Pages sont servies dès la navigation suivante)
 ├── assets/icon.svg             Icône de l'application
@@ -71,7 +72,7 @@ Pour tester avec des données : importer `data/exemple-sejours.json` depuis la p
 
 ## Phase 2 — synchronisation NAS (WebDAV)
 
-Le module `LDB.NAS` (`js/storage.js`) parle WebDAV au NAS : un seul fichier JSON (`livre-de-bord.json`, **version 4**) est lu (GET) et écrit (PUT) sur le NAS. Il contient désormais huit blocs : `sejours`, `fiche` (données techniques), `couts`, `entretien`, `carburant`, `adblue`, `pneusAchats`, `pneusPeriodes`. Le `localStorage` reste le cache local : l'appli fonctionne hors ligne, et se synchronise avec le NAS quand il est joignable. La fiche technique, les coûts et l'historique d'entretient sont donc aussi stockés sur le NAS et partagés entre appareils.
+Le module `LDB.NAS` (`js/storage.js`) parle WebDAV au NAS : un seul fichier JSON (`livre-de-bord.json`, **version 5**) est lu (GET) et écrit (PUT) sur le NAS. Il contient désormais dix blocs : `sejours`, `fiche` (données techniques), `couts`, `entretien`, `carburant`, `adblue`, `pneusAchats`, `pneusPeriodes`, `gazLyres`, `gazRecharges`. Le `localStorage` reste le cache local : l'appli fonctionne hors ligne, et se synchronise avec le NAS quand il est joignable. La fiche technique, les coûts et l'historique d'entretient sont donc aussi stockés sur le NAS et partagés entre appareils.
 
 ## Carnet d'entretient
 
