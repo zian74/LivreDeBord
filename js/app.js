@@ -38,7 +38,7 @@
     $("btn-enregistrer").textContent = "Enregistrer les modifications";
     $("btn-annuler").hidden = false;
     $("form-erreurs").hidden = true;
-    $("nom").focus();
+    ouvrirFormulaire();
   }
 
   function reinitialiserFormulaire() {
@@ -48,6 +48,18 @@
     $("btn-enregistrer").textContent = "Enregistrer";
     $("btn-annuler").hidden = true;
     $("form-erreurs").hidden = true;
+  }
+
+  function ouvrirFormulaire() {
+    const carte = $("formulaire-carte");
+    carte.hidden = false;
+    carte.scrollIntoView({ behavior: "smooth", block: "start" });
+    $("nom").focus();
+  }
+
+  function fermerFormulaire() {
+    reinitialiserFormulaire();
+    $("formulaire-carte").hidden = true;
   }
 
   function afficherErreurs(erreurs) {
@@ -174,12 +186,16 @@
       afficherErreurs(erreurs);
       if (erreurs.length) return;
       LDB.Stockage.enregistrer(s);
-      reinitialiserFormulaire();
+      fermerFormulaire();
       rendreListe();
       pousserSiNas();
     });
 
-    $("btn-annuler").addEventListener("click", reinitialiserFormulaire);
+    $("btn-annuler").addEventListener("click", fermerFormulaire);
+    $("btn-nouveau").addEventListener("click", function () {
+      reinitialiserFormulaire();
+      ouvrirFormulaire();
+    });
 
     $("liste-sejours").addEventListener("click", function (ev) {
       const btn = ev.target.closest("button[data-action]");
@@ -191,7 +207,7 @@
       } else if (btn.getAttribute("data-action") === "supprimer") {
         if (confirm("Supprimer ce séjour ?")) {
           LDB.Stockage.supprimer(id);
-          if (editionId === id) reinitialiserFormulaire();
+          if (editionId === id) fermerFormulaire();
           rendreListe();
           pousserSiNas();
         }

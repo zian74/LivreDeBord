@@ -235,6 +235,13 @@ test("NAS : HTTP 500 distant remonte le statut", async function () {
   assert.ok(!r.ok && r.statut === 500);
 });
 
+test("page d'accueil : Mes sejours en premier, formulaire masque derriere le bouton Nouveau sejour", function () {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  assert.ok(html.includes('id="btn-nouveau"'), "bouton Nouveau sejour absent");
+  assert.ok(/id="formulaire-carte"[^>]*hidden/.test(html), "la carte formulaire doit etre masquee au chargement");
+  assert.ok(html.indexOf('id="liste-sejours"') < html.indexOf('id="formulaire-carte"'), "Mes sejours doit apparaitre avant le formulaire");
+});
+
 (async function () {
   let echoues = 0;
   for (const t of tests) {
