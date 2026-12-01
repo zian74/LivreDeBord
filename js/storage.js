@@ -4,6 +4,7 @@ LDB.config = { backend: "local" };
 
 LDB.Stockage = (function () {
   const CLE = "livredebord.sejours.v1";
+  const CLE_SYNC = "livredebord.sync.local.v1";
 
   function lireTout() {
     try {
@@ -17,6 +18,12 @@ LDB.Stockage = (function () {
 
   function ecrireTout(liste) {
     localStorage.setItem(CLE, JSON.stringify(liste));
+  }
+
+  function marquer(iso) {
+    try {
+      localStorage.setItem(CLE_SYNC, iso || new Date().toISOString());
+    } catch (e) {}
   }
 
   function normaliser(s) {
@@ -42,12 +49,17 @@ LDB.Stockage = (function () {
       const i = tout.findIndex(function (x) { return x.id === s.id; });
       if (i >= 0) tout[i] = s; else tout.push(s);
       ecrireTout(tout);
+      marquer();
       return s;
     },
     supprimer: function (id) {
       ecrireTout(lireTout().filter(function (s) { return s.id !== id; }));
+      marquer();
     },
-    remplacerTout: function (liste) { ecrireTout(liste.map(normaliser)); },
+    remplacerTout: function (liste) {
+      ecrireTout(liste.map(normaliser));
+      marquer();
+    },
     exporterJSON: function () {
       return JSON.stringify(
         { application: "LivreDeBord", version: 1, exporteLe: new Date().toISOString(), sejours: lireTout() },
@@ -63,7 +75,146 @@ LDB.Stockage = (function () {
         .filter(function (s) { return s && s.id && s.nom; })
         .map(normaliser);
       ecrireTout(nettoyes);
+      marquer();
       return nettoyes.length;
+    },
+    normaliser: normaliser,
+    marquer: marquer,
+    dernierSyncLocal: function () {
+      return localStorage.getItem(CLE_SYNC) || "1970-01-01T00:00:00.000Z";
     }
+  };
+})();
+
+LDB.NAS = (function () {
+  const CLE_CFG = "livredebord.nas.config.v1";
+
+  function config() {
+    try {
+      return JSON.parse(localStorage.getItem(CLE_CFG)) || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function configurer(cfg) {
+    const propre = {
+      url: String((cfg && cfg.url) || "").trim().replace(/\/+$/, ""),
+      utilisateur: String((cfg && cfg.utilisateur) || ""),
+      motDePasse: String((cfg && cfg.motDePasse) || ""),
+      active: !(cfg && cfg.active === false)
+    };
+    localStorage.setItem(CLE_CFG, JSON.stringify(propre));
+    LDB.config.backend = propre.url && propre.active ? "nas" : "local";
+    return propre;
+  }
+
+  function effacerConfig() {
+    localStorage.removeItem(CLE_CFG);
+    LDB.config.backend = "local";
+  }
+
+  function actif() {
+    const c = config();
+    return !!(c.url && c.active);
+  }
+
+  function versBase64(texte) {
+    const octets = new TextEncoder().encode(texte);
+    let binaire = "";
+    octets.forEach(function (o) { binaire += String.fromCharCode(o); });
+    return btoa(binaire);
+  }
+
+  function entetes() {
+    const c = config();
+    const h = { "Content-Type": "application/json; charset=utf-8" };
+    if (c.utilisateur) h["Authorization"] = "Basic " + versBase64(c.utilisateur + ":" + c.motDePasse);
+    return h;
+  }
+
+  async function lireDistante() {
+    const c = config();
+    let rep;
+    try {
+      rep = await fetch(c.url, { method: "GET", headers: entetes(), cache: "no-store" });
+    } catch (e) {
+      return { ok: false, erreur: (e && e.message) || String(e) };
+    }
+    if (rep.status === 404) return { ok: true, statut: 404, donnees: null };
+    if (!rep.ok) return { ok: false, statut: rep.status, erreur: "HTTP " + rep.status };
+    try {
+      const texte = await rep.text();
+      return { ok: true, statut: rep.status, donnees: JSON.parse(texte) };
+    } catch (e) {
+      return { ok: false, statut: rep.status, erreur: "Réponse illisible : " + ((e && e.message) || e) };
+    }
+  }
+
+  function sejoursDistants(donnees) {
+    const sejours = Array.isArray(donnees) ? donnees : donnees.sejours;
+    if (!Array.isArray(sejours)) throw new Error("Format invalide côté NAS (clé « sejours » manquante).");
+    return sejours.filter(function (s) { return s && s.id && s.nom; }).map(LDB.Stockage.normaliser);
+  }
+
+  async function tirer() {
+    const r = await lireDistante();
+    if (!r.ok) return r;
+    if (!r.donnees) return { ok: true, statut: r.statut, action: "absent", nb: 0 };
+    const sejours = sejoursDistants(r.donnees);
+    const distant = String(r.donnees.exporteLe || "");
+    const local = LDB.Stockage.dernierSyncLocal();
+    if (distant > local) {
+      LDB.Stockage.remplacerTout(sejours);
+      LDB.Stockage.marquer(distant || new Date().toISOString());
+      return { ok: true, statut: r.statut, action: "telecharge", nb: sejours.length, exporteLe: distant };
+    }
+    return { ok: true, statut: r.statut, action: "local_plus_recent", nb: LDB.Stockage.lister().length, exporteLe: distant };
+  }
+
+  async function pousser() {
+    const c = config();
+    const payload = JSON.parse(LDB.Stockage.exporterJSON());
+    let rep;
+    try {
+      rep = await fetch(c.url, { method: "PUT", headers: entetes(), body: JSON.stringify(payload) });
+    } catch (e) {
+      return { ok: false, erreur: (e && e.message) || String(e) };
+    }
+    if (!rep.ok) return { ok: false, statut: rep.status, erreur: "HTTP " + rep.status };
+    LDB.Stockage.marquer(payload.exporteLe);
+    return { ok: true, statut: rep.status, action: "envoye", nb: payload.sejours.length, exporteLe: payload.exporteLe };
+  }
+
+  async function synchroniser() {
+    const r = await lireDistante();
+    if (!r.ok) return r;
+    if (!r.donnees) return pousser();
+    const distant = String(r.donnees.exporteLe || "");
+    const local = LDB.Stockage.dernierSyncLocal();
+    if (distant > local) return tirer();
+    return pousser();
+  }
+
+  async function tester() {
+    const r = await lireDistante();
+    if (!r.ok) return { ok: false, statut: r.statut, erreur: r.erreur };
+    return {
+      ok: true,
+      statut: r.statut,
+      nb: r.donnees ? sejoursDistants(r.donnees).length : 0,
+      exporteLe: r.donnees && r.donnees.exporteLe ? r.donnees.exporteLe : null
+    };
+  }
+
+  return {
+    config: config,
+    configurer: configurer,
+    effacerConfig: effacerConfig,
+    actif: actif,
+    tirer: tirer,
+    pousser: pousser,
+    synchroniser: synchroniser,
+    tester: tester
   };
 })();

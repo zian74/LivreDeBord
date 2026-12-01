@@ -4,33 +4,22 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
 const ROOT = path.join(__dirname, "..");
-let echoues = 0;
+const tests = [];
 
 function test(nom, fn) {
-  try {
-    fn();
-    console.log("ok - " + nom);
-  } catch (e) {
-    echoues += 1;
-    console.error("FAIL - " + nom);
-    console.error(e && e.stack ? e.stack : e);
-  }
+  tests.push({ nom: nom, fn: fn });
 }
 
-function chargerLDB() {
-  global.window = global;
-  global.localStorage = {
-    _d: Object.create(null),
-    getItem(k) { return Object.prototype.hasOwnProperty.call(this._d, k) ? this._d[k] : null; },
-    setItem(k, v) { this._d[k] = String(v); },
-    removeItem(k) { delete this._d[k]; }
-  };
-  for (const f of ["js/model.js", "js/storage.js", "js/common.js"]) {
-    eval(fs.readFileSync(path.join(ROOT, f), "utf8"));
-  }
+global.window = global;
+global.localStorage = {
+  _d: Object.create(null),
+  getItem(k) { return Object.prototype.hasOwnProperty.call(this._d, k) ? this._d[k] : null; },
+  setItem(k, v) { this._d[k] = String(v); },
+  removeItem(k) { delete this._d[k]; }
+};
+for (const f of ["js/model.js", "js/storage.js", "js/common.js"]) {
+  eval(fs.readFileSync(path.join(ROOT, f), "utf8"));
 }
-
-chargerLDB();
 
 const sejourValide = {
   id: "t1",
@@ -82,7 +71,7 @@ test("validation : sejour invalide remonte les bonnes erreurs", function () {
   assert.strictEqual(erreurs.length, 5);
 });
 
-test("stockage : CRUD complet", function () {
+test("stockage : CRUD complet + horodatage local", function () {
   LDB.Stockage.remplacerTout([]);
   LDB.Stockage.enregistrer(sejourValide);
   LDB.Stockage.enregistrer({ ...sejourValide, id: "t2", nom: "Deuxieme" });
@@ -90,6 +79,7 @@ test("stockage : CRUD complet", function () {
   LDB.Stockage.enregistrer({ ...sejourValide, id: "t1", nom: "Modifie" });
   assert.strictEqual(LDB.Stockage.lister().length, 2);
   assert.strictEqual(LDB.Stockage.trouver("t1").nom, "Modifie");
+  assert.ok(LDB.Stockage.dernierSyncLocal() > "2020-01-01");
   LDB.Stockage.supprimer("t1");
   assert.strictEqual(LDB.Stockage.lister().length, 1);
   assert.strictEqual(LDB.Stockage.trouver("t1"), null);
@@ -99,6 +89,7 @@ test("export JSON puis reimport : aller-retour coherent", function () {
   LDB.Stockage.remplacerTout([sejourValide]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
   assert.strictEqual(exporte.application, "LivreDeBord");
+  assert.ok(exporte.exporteLe);
   assert.strictEqual(exporte.sejours.length, 1);
   LDB.Stockage.remplacerTout([]);
   const n = LDB.Stockage.importerJSON(JSON.stringify(exporte));
@@ -134,8 +125,131 @@ test("les enums demandes sont complets", function () {
   assert.deepStrictEqual(LDB.METEOS, ["Canicule", "Chaud", "Confort", "Frais", "Froid", "Glacial"]);
 });
 
-if (echoues > 0) {
-  console.error(echoues + " test(s) en echec");
-  process.exit(1);
-}
-console.log("Tous les tests passent.");
+test("NAS : configurer rend actif et fixe le backend, sans URL il reste inactif", function () {
+  const c = LDB.NAS.configurer({ url: "https://nas.local:8443/LivreDeBord/livre-de-bord.json/", utilisateur: "u", motDePasse: "p", active: true });
+  assert.strictEqual(c.url, "https://nas.local:8443/LivreDeBord/livre-de-bord.json");
+  assert.ok(LDB.NAS.actif());
+  assert.strictEqual(LDB.config.backend, "nas");
+  LDB.NAS.configurer({ url: "", active: true });
+  assert.ok(!LDB.NAS.actif());
+  assert.strictEqual(LDB.config.backend, "local");
+  LDB.NAS.configurer({ url: "https://nas.local/f.json", utilisateur: "", motDePasse: "", active: true });
+});
+
+test("NAS : pousser envoie un PUT avec le JSON local et l'en-tete Basic", async function () {
+  LDB.Stockage.remplacerTout([sejourValide]);
+  LDB.NAS.configurer({ url: "https://nas.local/f.json", utilisateur: "u", motDePasse: "p", active: true });
+  let appel = null;
+  global.fetch = async function (url, opts) {
+    appel = { url: url, opts: opts };
+    return { ok: true, status: 201, text: async () => "" };
+  };
+  const r = await LDB.NAS.pousser();
+  assert.ok(r.ok && r.action === "envoye" && r.nb === 1);
+  assert.strictEqual(appel.url, "https://nas.local/f.json");
+  assert.strictEqual(appel.opts.method, "PUT");
+  assert.strictEqual(appel.opts.headers["Authorization"], "Basic " + Buffer.from("u:p").toString("base64"));
+  const body = JSON.parse(appel.opts.body);
+  assert.strictEqual(body.application, "LivreDeBord");
+  assert.strictEqual(body.sejours.length, 1);
+  assert.ok(body.exporteLe);
+});
+
+test("NAS : tirer adopte le fichier distant plus recent", async function () {
+  LDB.Stockage.remplacerTout([sejourValide]);
+  LDB.Stockage.marquer("2020-01-01T00:00:00.000Z");
+  const distant = {
+    application: "LivreDeBord", version: 1, exporteLe: "2030-06-01T00:00:00.000Z",
+    sejours: [{ id: "n1", nom: "Distant", dateDebut: "2025-01-01", dateFin: "2025-01-03", kmDepart: 10, kmRetour: 210, stationnement: "Camping", meteo: "Froid" }]
+  };
+  global.fetch = async function () {
+    return { ok: true, status: 200, text: async () => JSON.stringify(distant) };
+  };
+  const r = await LDB.NAS.tirer();
+  assert.ok(r.ok && r.action === "telecharge" && r.nb === 1);
+  assert.strictEqual(LDB.Stockage.lister().length, 1);
+  assert.strictEqual(LDB.Stockage.trouver("n1").nom, "Distant");
+  assert.strictEqual(LDB.Stockage.dernierSyncLocal(), "2030-06-01T00:00:00.000Z");
+});
+
+test("NAS : tirer garde le local quand il est plus recent", async function () {
+  LDB.Stockage.remplacerTout([sejourValide]);
+  const distant = {
+    exporteLe: "2020-01-01T00:00:00.000Z",
+    sejours: [{ id: "x", nom: "Vieux", dateDebut: "2025-01-01", dateFin: "2025-01-02", kmDepart: 1, kmRetour: 2, stationnement: "Free", meteo: "Froid" }]
+  };
+  global.fetch = async function () {
+    return { ok: true, status: 200, text: async () => JSON.stringify(distant) };
+  };
+  const r = await LDB.NAS.tirer();
+  assert.ok(r.ok && r.action === "local_plus_recent");
+  assert.strictEqual(LDB.Stockage.trouver("t1").nom, "Test");
+});
+
+test("NAS : synchroniser pousse quand le fichier distant est absent (404)", async function () {
+  LDB.Stockage.remplacerTout([sejourValide]);
+  LDB.NAS.configurer({ url: "https://nas.local/f.json", active: true });
+  const methodes = [];
+  global.fetch = async function (url, opts) {
+    const m = (opts && opts.method) || "GET";
+    methodes.push(m);
+    if (m === "GET") return { ok: false, status: 404, text: async () => "" };
+    return { ok: true, status: 201, text: async () => "" };
+  };
+  const r = await LDB.NAS.synchroniser();
+  assert.ok(r.ok && r.action === "envoye");
+  assert.deepStrictEqual(methodes, ["GET", "PUT"]);
+});
+
+test("NAS : synchroniser tire quand le distant est plus recent", async function () {
+  LDB.Stockage.remplacerTout([sejourValide]);
+  LDB.Stockage.marquer("2020-01-01T00:00:00.000Z");
+  const distant = {
+    exporteLe: "2031-01-01T00:00:00.000Z",
+    sejours: [{ id: "n9", nom: "Neuf", dateDebut: "2025-02-01", dateFin: "2025-02-02", kmDepart: 1, kmRetour: 2, stationnement: "Free", meteo: "Glacial" }]
+  };
+  global.fetch = async function () {
+    return { ok: true, status: 200, text: async () => JSON.stringify(distant) };
+  };
+  const r = await LDB.NAS.synchroniser();
+  assert.ok(r.ok && r.action === "telecharge");
+  assert.strictEqual(LDB.Stockage.trouver("n9").nom, "Neuf");
+});
+
+test("NAS : une erreur reseau remonte proprement sans casser le local", async function () {
+  LDB.Stockage.remplacerTout([sejourValide]);
+  LDB.NAS.configurer({ url: "https://nas.local/f.json", active: true });
+  global.fetch = async function () { throw new TypeError("Failed to fetch"); };
+  const r = await LDB.NAS.synchroniser();
+  assert.ok(!r.ok);
+  assert.ok(/fetch/i.test(r.erreur));
+  assert.strictEqual(LDB.Stockage.lister().length, 1);
+});
+
+test("NAS : HTTP 500 distant remonte le statut", async function () {
+  LDB.NAS.configurer({ url: "https://nas.local/f.json", active: true });
+  global.fetch = async function () {
+    return { ok: false, status: 500, text: async () => "err" };
+  };
+  const r = await LDB.NAS.tester();
+  assert.ok(!r.ok && r.statut === 500);
+});
+
+(async function () {
+  let echoues = 0;
+  for (const t of tests) {
+    try {
+      await t.fn();
+      console.log("ok - " + t.nom);
+    } catch (e) {
+      echoues += 1;
+      console.error("FAIL - " + t.nom);
+      console.error(e && e.stack ? e.stack : e);
+    }
+  }
+  if (echoues > 0) {
+    console.error(echoues + " test(s) en echec");
+    process.exit(1);
+  }
+  console.log("Tous les tests passent (" + tests.length + " tests).");
+})();

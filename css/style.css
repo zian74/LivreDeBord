@@ -334,3 +334,47 @@ body {
   font-size: 0.85rem;
   white-space: nowrap;
 }
+
+.nas-statut {
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+  align-self: center;
+}
+
+.nas-statut.ok { color: #4ade80; }
+.nas-statut.ko { color: #fca5a5; }
+
+p.succes {
+  color: #4ade80;
+  font-size: 0.9rem;
+}
+
+dialog.nas-dialog {
+  background: var(--fond-carte);
+  color: var(--texte);
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+  padding: 1.25rem;
+  width: calc(100% - 2rem);
+  max-width: 480px;
+}
+
+dialog.nas-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+dialog.nas-dialog h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+dialog.nas-dialog .champ {
+  margin-bottom: 0.75rem;
+}
+
+.champ.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--texte);
+}
