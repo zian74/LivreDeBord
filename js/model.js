@@ -42,6 +42,75 @@ LDB.valider = function (s) {
   return erreurs;
 };
 
+LDB.TYPES_ENTRETIEN = [
+  { id: "vidange", label: "Vidange huile moteur", regle: "Tous les 2 ans ou 48 000 km" },
+  { id: "ct", label: "Contrôle technique", regle: "4 ans après la 1ère mise en circulation, puis tous les 2 ans" },
+  { id: "courroie", label: "Courroie de distribution", regle: "5 ans après la 1ère mise en circulation ou 144 000 km" },
+  { id: "etancheite", label: "Contrôle d'étanchéité", regle: "Tous les ans" }
+];
+
+LDB.kmActuel = function (sejours) {
+  let max = null;
+  (sejours || []).forEach(function (s) {
+    [s.kmRetour, s.kmDepart].forEach(function (k) {
+      if (k !== null && k !== undefined && k !== "" && !isNaN(Number(k))) {
+        const n = Number(k);
+        if (max === null || n > max) max = n;
+      }
+    });
+  });
+  return max;
+};
+
+function ajouterAnnees(iso, annees) {
+  if (!iso) return null;
+  const d = new Date(iso + "T00:00:00");
+  if (isNaN(d.getTime())) return null;
+  d.setFullYear(d.getFullYear() + annees);
+  return d.toISOString().slice(0, 10);
+}
+
+function diffJours(isoA, isoB) {
+  return Math.round((new Date(isoB + "T00:00:00") - new Date(isoA + "T00:00:00")) / 86400000);
+}
+
+LDB.prochaineEcheance = function (type, entrees, fiche, kmActuel, aujourdhui) {
+  const auj = aujourdhui || new Date().toISOString().slice(0, 10);
+  const liste = (entrees || []).filter(function (e) { return e.type === type; })
+    .sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+  const dernier = liste[0] || null;
+  const premiere = (fiche && fiche.premiereMiseEnCirculation) || null;
+  let prochaineDate = null;
+  let prochaineKm = null;
+  if (type === "vidange") {
+    prochaineDate = ajouterAnnees((dernier && dernier.date) || premiere, 2);
+    if (dernier && dernier.km !== null && dernier.km !== undefined && !isNaN(Number(dernier.km))) {
+      prochaineKm = Number(dernier.km) + 48000;
+    }
+  } else if (type === "ct") {
+    prochaineDate = ajouterAnnees((dernier && dernier.date) || premiere, dernier ? 2 : 4);
+  } else if (type === "courroie") {
+    prochaineDate = ajouterAnnees((dernier && dernier.date) || premiere, 5);
+    const baseKm = dernier && !isNaN(Number(dernier.km)) ? Number(dernier.km) : 0;
+    prochaineKm = baseKm + 144000;
+  } else if (type === "etancheite") {
+    prochaineDate = ajouterAnnees((dernier && dernier.date) || premiere, 1);
+  }
+  let statut = null;
+  if (prochaineDate || prochaineKm !== null) {
+    const joursRestants = prochaineDate ? diffJours(auj, prochaineDate) : null;
+    const kmRestants = prochaineKm !== null && kmActuel !== null && kmActuel !== undefined && !isNaN(Number(kmActuel))
+      ? prochaineKm - Number(kmActuel)
+      : null;
+    const enRetard = (joursRestants !== null && joursRestants <= 0) || (kmRestants !== null && kmRestants <= 0);
+    const bientot = !enRetard && ((joursRestants !== null && joursRestants <= 30) || (kmRestants !== null && kmRestants <= 2000));
+    if (enRetard) statut = "retard";
+    else if (bientot) statut = "bientot";
+    else statut = "ok";
+  }
+  return { type: type, dernier: dernier, prochaineDate: prochaineDate, prochaineKm: prochaineKm, statut: statut };
+};
+
 LDB.aggreger = function (sejours) {
   const avecC = sejours.map(function (s) { return LDB.calculs(s); });
   const kmTotal = avecC.reduce(function (acc, c) { return acc + (c.kmParcourus || 0); }, 0);

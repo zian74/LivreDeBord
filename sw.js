@@ -18,6 +18,7 @@ const COFFRE = [
   "js/stats.js",
   "js/parametres.js",
   "js/donnees-techniques.js",
+  "js/carnet-entretient.js",
   "manifest.webmanifest",
   "assets/icon.svg"
 ];

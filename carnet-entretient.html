@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#1f6feb">
-  <meta name="description" content="Livre de bord — Carnet d'entretient : suivi des entretiens, vidange et contrôle technique">
+  <meta name="description" content="Livre de bord — Carnet d'entretient du fourgon : vidange, contrôle technique, courroie de distribution, étanchéité.">
   <title>Livre de Bord — Carnet d'entretient</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -18,13 +18,36 @@
 
   <main class="container">
     <section class="card">
-      <h2>Carnet d'entretient</h2>
-      <p class="vide">Contenu à venir : carnet d'entretient avec notifications (vidange, contrôle technique…).</p>
+      <div class="card-head">
+        <h2>Ajouter une intervention</h2>
+        <div class="actions">
+          <span id="entretien-statut" class="nas-statut"></span>
+          <button type="submit" form="entretien-form" class="btn primaire">Enregistrer</button>
+        </div>
+      </div>
+      <form id="entretien-form" class="grid" novalidate>
+        <label class="champ">Type d'intervention
+          <select id="e-type" required></select>
+        </label>
+        <label class="champ">Date
+          <input type="date" id="e-date" required>
+        </label>
+        <label class="champ">Kilométrage
+          <input type="number" id="e-km" min="0" step="1" inputmode="numeric" placeholder="Ex. : 52300">
+        </label>
+        <label class="champ large">Note
+          <input type="text" id="e-note" maxlength="200" placeholder="Ex. : huile 5W30, filtre neuf…">
+        </label>
+      </form>
+      <p class="note">Kilométrage actuel estimé (dernier trajet saisi) : <strong id="km-actuel">—</strong> — 1ère mise en circulation (fiche technique) : <strong id="fiche-mise-circulation">—</strong></p>
     </section>
+
+    <div id="entretien-types" class="liste"></div>
   </main>
 
   <script src="js/model.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/carnet-entretient.js"></script>
 </body>
 </html>
