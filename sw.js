@@ -1,4 +1,4 @@
-const VERSION = "livredebord-v1";
+const VERSION = "livredebord-v2";
 const COFFRE = [
   "index.html",
   "stats.html",
@@ -36,7 +36,20 @@ self.addEventListener("activate", function (e) {
 });
 
 self.addEventListener("fetch", function (e) {
+  if (e.request.method !== "GET") return;
   e.respondWith(
-    caches.match(e.request).then(function (r) { return r || fetch(e.request); })
+    fetch(e.request).then(function (rep) {
+      if (rep.ok) {
+        const copie = rep.clone();
+        caches.open(VERSION).then(function (c) { c.put(e.request, copie); });
+      }
+      return rep;
+    }).catch(function () {
+      return caches.match(e.request).then(function (r) {
+        if (r) return r;
+        if (e.request.mode === "navigate") return caches.match("index.html");
+        return Response.error();
+      });
+    })
   );
 });

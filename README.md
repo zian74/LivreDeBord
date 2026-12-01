@@ -39,7 +39,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 │   ├── stats.js                Interface du tableau de bord
 │   └── parametres.js           Interface de la page Paramètres (NAS)
 ├── manifest.webmanifest        Manifest PWA (installation sur téléphone)
-├── sw.js                       Service worker (fonctionnement hors ligne)
+├── sw.js                       Service worker (hors ligne ; network-first : les mises à jour de Pages sont servies dès la navigation suivante)
 ├── assets/icon.svg             Icône de l'application
 └── data/exemple-sejours.json   Exemple de fichier importable
 ```
