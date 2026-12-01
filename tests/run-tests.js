@@ -961,7 +961,7 @@ test("page Données techniques (onglet Cellule) : équipements seuls, calculateu
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v7"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v8"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.indexOf("fetch(e.request)") > -1 && sw.indexOf("fetch(e.request)") < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
   for (const p of LDB.PAGES) {
@@ -982,6 +982,15 @@ test("page Sejours : les elements NAS sont retires (statut, Synchroniser, NAS...
   for (const id of ["nas-statut", "btn-sync", "btn-nas-config", "nas-dialog"]) {
     assert.ok(!html.includes('id="' + id + '"'), "index.html contient encore #" + id);
   }
+});
+
+test("page Sejours : boutons Exporter/Importer JSON retires (deplaces sur la page Parametres)", function () {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  assert.ok(!html.includes('id="btn-exporter"'), "index.html ne doit plus contenir #btn-exporter");
+  assert.ok(!html.includes('id="input-importer"'), "index.html ne doit plus contenir #input-importer");
+  const js = fs.readFileSync(path.join(ROOT, "js/app.js"), "utf8");
+  assert.ok(!js.includes("btn-exporter") && !js.includes("input-importer"), "js/app.js ne doit plus gerer l'export/import");
+  assert.ok(!js.includes("exporterJSON") && !js.includes("importerJSON"), "js/app.js ne doit plus appeler exporterJSON/importerJSON");
 });
 
 test("page Parametres : statut NAS + boutons Synchroniser/NAS + dialogue + export/import JSON de toutes les données presents", function () {

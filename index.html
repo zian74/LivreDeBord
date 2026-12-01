@@ -56,14 +56,11 @@
         <h2 id="liste-titre">Mes séjours</h2>
         <div class="actions">
           <button type="button" class="btn primaire" id="btn-nouveau">+ Nouveau séjour</button>
-          <button type="button" class="btn" id="btn-exporter">Exporter JSON</button>
-          <label class="btn" for="input-importer">Importer JSON</label>
-          <input type="file" id="input-importer" accept="application/json,.json" hidden>
         </div>
       </div>
-      <p class="note">Exportez régulièrement ce fichier JSON : il pourra être déposé sur votre NAS (MyCloudEX2Ultra) pour la sauvegarde et le partage entre appareils (voir <strong>Paramètres</strong>).</p>
+      <p class="note">Sauvegarde complète (export / import JSON de toutes les données de l'app) : voir <strong>Paramètres</strong>.</p>
       <div id="liste-sejours" class="liste"></div>
-      <p id="liste-vide" class="vide" hidden>Aucun séjour pour le moment : ajoutez votre premier voyage avec le bouton « + Nouveau séjour », ou importez un fichier JSON (voir <code>data/exemple-sejours.json</code>).</p>
+      <p id="liste-vide" class="vide" hidden>Aucun séjour pour le moment : ajoutez votre premier voyage avec le bouton « + Nouveau séjour » (import de fichier JSON possible depuis <strong>Paramètres</strong>, voir <code>data/exemple-sejours.json</code>).</p>
     </section>
   </main>
 

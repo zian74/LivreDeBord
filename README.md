@@ -15,7 +15,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
   - **nuits** = fin − début (en jours)
   - **kilomètres parcourus** = retour − départ
 - Tableau de bord (TBO) : totaux et moyennes (séjours, km, nuits, durée), répartitions par stationnement, par météo et par année.
-- Export / import JSON de **toutes** les données (séjours, fiche, coûts, entretien, carburant, AdBlue, pneus, gaz, élec, cellule) depuis la page « Paramètres » (et « Séjours »).
+- Export / import JSON de **toutes** les données (séjours, fiche, coûts, entretien, carburant, AdBlue, pneus, gaz, élec, cellule) depuis la page « Paramètres ».
 
 ## Structure du dépôt
 
@@ -66,10 +66,10 @@ Sur téléphone : menu du navigateur → « Ajouter à l'écran d'accueil » pou
 
 ## Stockage des données
 
-1. **Phase 1 — local** : les séjours sont enregistrés dans le `localStorage` du navigateur (clé `livredebord.sejours.v1`). Le bouton **Exporter JSON** produit un fichier complet, importable via **Importer JSON**.
+1. **Phase 1 — local** : les données sont enregistrées dans le `localStorage` du navigateur. La page **Paramètres** (boutons **Exporter JSON** / **Importer JSON**) produit un fichier JSON complet de toutes les données, réimportable.
 2. **Phase 2 — NAS (MyCloudEX2Ultra, WebDAV)** : voir ci-dessous.
 
-Pour tester avec des données : importer `data/exemple-sejours.json` depuis la page Séjours.
+Pour tester avec des données : importer `data/exemple-sejours.json` depuis la page Paramètres.
 
 ## Phase 2 — synchronisation NAS (WebDAV)
 
