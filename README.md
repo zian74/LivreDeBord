@@ -29,7 +29,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 ├── carburant.html              Page « Carburant » : pleins (date, L, prix, km), €/L, L/100km, stats par année
 ├── adblue.html                 Page « AdBlue » : pleins (date, L, km), km depuis dernier plein, conso par année
 ├── pneumatique.html            Page « Pneumatique » : achats de pneus + jeux été/hiver (pose/retrait, km, jours)
-├── gaz.html                    Page « Gaz » : tuile Bouteilles (13 kg) en haut (capacités restantes + autonomie) + onglets Equipements (lyres, recharges auto-numérotées avec bouteille concernée remise à 100 %) et Autonomie (calculateur de conso gaz)
+├── gaz.html                    Page « Gaz » : tuile Bouteilles (13 kg) en haut (capacités restantes + autonomie) + onglets Equipements (recharges auto-numérotées, bouteille concernée remise à 100 %), Autonomie (calculateur de conso gaz) et Lyres (dates de péremption des 2 lyres)
 ├── css/style.css               Feuille de style responsive (mobile → PC)
 ├── js/
 │   ├── model.js                Enums, validation et calculs (durée, nuits, km)

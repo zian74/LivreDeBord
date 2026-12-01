@@ -39,38 +39,10 @@
     <div class="onglets" role="tablist">
       <button type="button" role="tab" aria-selected="true" class="active" data-onglet="equipements">Equipements</button>
       <button type="button" role="tab" aria-selected="false" data-onglet="autonomie">Autonomie</button>
+      <button type="button" role="tab" aria-selected="false" data-onglet="lyres">Lyres</button>
     </div>
 
     <div class="panneau panneau-groupe" id="panneau-equipements" data-panneau="equipements" role="tabpanel">
-      <section class="card">
-        <div class="card-head">
-          <h2>Lyres de gaz — dates de péremption</h2>
-          <div class="actions">
-            <span id="gaz-statut" class="nas-statut"></span>
-            <button type="submit" form="lyres-form" class="btn primaire">Enregistrer</button>
-          </div>
-        </div>
-        <form id="lyres-form" novalidate>
-          <table class="table" id="lyres-table">
-            <thead>
-              <tr><th>Lyre</th><th>Date de péremption</th><th>Statut</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Lyre 1</td>
-                <td><input type="date" id="lyre1-date"></td>
-                <td id="badge-lyre1"></td>
-              </tr>
-              <tr>
-                <td>Lyre 2</td>
-                <td><input type="date" id="lyre2-date"></td>
-                <td id="badge-lyre2"></td>
-              </tr>
-            </tbody>
-          </table>
-        </form>
-      </section>
-
       <section class="card" id="recharge-carte" hidden>
         <h2>Ajouter une recharge</h2>
         <form id="recharge-form" class="grid" novalidate>
@@ -146,6 +118,37 @@
             <button type="submit" class="btn primaire" id="btn-gz-enregistrer">Enregistrer</button>
             <button type="button" class="btn" id="btn-gz-annuler">Annuler</button>
           </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="panneau panneau-groupe" id="panneau-lyres" data-panneau="lyres" role="tabpanel" hidden>
+      <section class="card">
+        <div class="card-head">
+          <h2>Lyres de gaz — dates de péremption</h2>
+          <div class="actions">
+            <span id="gaz-statut" class="nas-statut"></span>
+            <button type="submit" form="lyres-form" class="btn primaire">Enregistrer</button>
+          </div>
+        </div>
+        <form id="lyres-form" novalidate>
+          <table class="table" id="lyres-table">
+            <thead>
+              <tr><th>Lyre</th><th>Date de péremption</th><th>Statut</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Lyre 1</td>
+                <td><input type="date" id="lyre1-date"></td>
+                <td id="badge-lyre1"></td>
+              </tr>
+              <tr>
+                <td>Lyre 2</td>
+                <td><input type="date" id="lyre2-date"></td>
+                <td id="badge-lyre2"></td>
+              </tr>
+            </tbody>
+          </table>
         </form>
       </section>
     </div>

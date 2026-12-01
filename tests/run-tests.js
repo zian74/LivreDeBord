@@ -651,15 +651,19 @@ test("export v7 : blocs gaz (lyres + recharges) presents ; reimport les applique
   assert.strictEqual(LDB.Gaz.lyres.lire().lyre1.datePeremption, "2030-01-01", "import v4 ne doit pas ecraser le gaz local");
 });
 
-test("page Gaz : tuile Bouteilles (13 kg) en haut avec saisie des % + enregistrer, onglets Equipements/Autonomie, recharge avec bouteille choisie et n° auto, lyres 1 ligne chacune sans capacité, calculateur seul dans Autonomie + script en cache SW", function () {
+test("page Gaz : tuile Bouteilles (13 kg) en haut avec saisie des % + enregistrer, 3 onglets Equipements/Autonomie/Lyres, recharge avec bouteille choisie et n° auto, lyres dans leur onglet, calculateur seul dans Autonomie + script en cache SW", function () {
   const html = fs.readFileSync(path.join(ROOT, "gaz.html"), "utf8");
   for (const id of ["bouteilles-statut", "bouteilles-form", "bouteille1-niveau", "bouteille2-niveau", "bouteilles-resultats", "lyres-form", "lyres-table", "lyre1-date", "lyre2-date", "badge-lyre1", "badge-lyre2", "btn-ajouter-recharge", "recharge-carte", "recharge-form", "r-bouteille", "r-date", "recharges-body", "recharges-vide", "gaz-table", "gaz-body", "gaz-vide", "gaz-resultats", "gaz-form-carte", "gaz-form", "gz-nom", "gz-conso", "gz-heures", "gz-actif", "btn-ajouter-gaz", "js/gaz.js"]) {
     assert.ok(html.includes('id="' + id + '"') || html.includes(id), "gaz.html manque " + id);
   }
-  for (const o of ["equipements", "autonomie"]) {
+  for (const o of ["equipements", "autonomie", "lyres"]) {
     assert.ok(html.includes('data-onglet="' + o + '"'), "gaz.html manque l'onglet " + o);
     assert.ok(html.includes('data-panneau="' + o + '"'), "gaz.html manque le panneau " + o);
   }
+  assert.ok(/id="panneau-lyres"[^>]*hidden/.test(html), "le panneau Lyres doit être masqué au départ");
+  const iPanneauLyres = html.indexOf('id="panneau-lyres"');
+  const iLyresTable = html.indexOf('id="lyres-table"');
+  assert.ok(iPanneauLyres > -1 && iPanneauLyres < iLyresTable, "la carte Lyres de gaz doit être dans le 3e onglet Lyres");
   assert.ok(!html.includes('id="lyre1-niveau"') && !html.includes('id="lyre2-niveau"'), "les capacités restantes ne doivent plus être saisies dans les lyres");
   assert.ok(!html.includes('id="r-numero"'), "le numéro de bouteille ne doit plus être saisissable (auto)");
   assert.ok(/<select id="r-bouteille"[^>]*>[\s\S]*value="1"[\s\S]*value="2"/.test(html), "la recharge doit proposer la bouteille 1 ou 2");
@@ -974,7 +978,7 @@ test("page Données techniques (onglet Cellule) : équipements seuls, calculateu
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v9"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v10"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.indexOf("fetch(e.request)") > -1 && sw.indexOf("fetch(e.request)") < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
   for (const p of LDB.PAGES) {
