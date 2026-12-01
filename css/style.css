@@ -309,6 +309,16 @@ body {
   font-size: 0.78rem;
 }
 
+.stat.large {
+  grid-column: 1 / span 2;
+}
+
+@media (max-width: 560px) {
+  .stat.large {
+    grid-column: 1 / -1;
+  }
+}
+
 .barres {
   display: flex;
   flex-direction: column;

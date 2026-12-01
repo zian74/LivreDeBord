@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#1f6feb">
-  <meta name="description" content="Livre de bord — Données techniques : caractéristiques du fourgon aménagé">
+  <meta name="description" content="Livre de bord — Données techniques du fourgon aménagé (identification, dimensions, poids, maintenance).">
   <title>Livre de Bord — Données techniques</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -18,13 +18,90 @@
 
   <main class="container">
     <section class="card">
-      <h2>Données techniques</h2>
-      <p class="vide">Contenu à venir : caractéristiques et données techniques du fourgon (dimensions, poids, motorisation, réservoirs…).</p>
+      <div class="card-head">
+        <h2>Données techniques</h2>
+        <div class="actions">
+          <span id="fiche-statut" class="nas-statut"></span>
+          <button type="submit" form="fiche-form" class="btn primaire">Enregistrer</button>
+        </div>
+      </div>
+      <form id="fiche-form" novalidate>
+        <h3>Identification</h3>
+        <div class="grid">
+          <label class="champ">Génération
+            <input type="text" id="generation" maxlength="60" placeholder="Ex. : Fiat Ducato L2H2">
+          </label>
+          <label class="champ">Immatriculation
+            <input type="text" id="immatriculation" maxlength="20" placeholder="Ex. : AB-123-CD">
+          </label>
+          <label class="champ">N° de châssis
+            <input type="text" id="numeroChassis" maxlength="30">
+          </label>
+          <label class="champ">Puissance
+            <input type="text" id="puissance" maxlength="30" placeholder="Ex. : 96 kW (130 ch)">
+          </label>
+          <label class="champ">Cylindrée
+            <input type="text" id="cylindree" maxlength="30" placeholder="Ex. : 1968 cm³">
+          </label>
+          <label class="champ">Boîte
+            <input type="text" id="boite" maxlength="30" placeholder="Ex. : manuelle 6 rapports">
+          </label>
+          <label class="champ">1ère mise en circulation
+            <input type="date" id="premiereMiseEnCirculation">
+          </label>
+          <label class="champ">Prochaine visite technique
+            <input type="date" id="prochaineVisiteTechnique">
+          </label>
+        </div>
+
+        <h3>Dimensions (m)</h3>
+        <div class="grid">
+          <label class="champ">Longueur
+            <input type="number" id="longueur" min="0" step="0.01" inputmode="decimal" placeholder="Ex. : 5,94">
+          </label>
+          <label class="champ">Largeur
+            <input type="number" id="largeur" min="0" step="0.01" inputmode="decimal" placeholder="Ex. : 2,05">
+          </label>
+          <label class="champ">Hauteur
+            <input type="number" id="hauteur" min="0" step="0.01" inputmode="decimal" placeholder="Ex. : 2,57">
+          </label>
+        </div>
+
+        <h3>Poids (kg)</h3>
+        <div class="grid">
+          <label class="champ">PTAC (poids total autorisé en charge)
+            <input type="number" id="ptac" min="0" step="1" inputmode="numeric" placeholder="Ex. : 3500">
+          </label>
+          <label class="champ">PVOM (poids à vide en ordre de marche)
+            <input type="number" id="pvom" min="0" step="1" inputmode="numeric" placeholder="Ex. : 2750">
+          </label>
+          <label class="champ">Charge utile (auto = PTAC − PVOM)
+            <input type="number" id="chargeUtile" min="0" step="1" inputmode="numeric">
+          </label>
+          <label class="champ">PTRA (poids total roulant autorisé)
+            <input type="number" id="ptra" min="0" step="1" inputmode="numeric" placeholder="Ex. : 5500">
+          </label>
+        </div>
+
+        <h3>Maintenance</h3>
+        <div class="grid">
+          <label class="champ">Huile moteur
+            <input type="text" id="huileMoteur" maxlength="60" placeholder="Ex. : 5W30 ACEA C3">
+          </label>
+          <label class="champ">Batterie moteur
+            <input type="text" id="batterieMoteur" maxlength="60" placeholder="Ex. : 12V 70Ah 640A">
+          </label>
+          <label class="champ">Garantie batterie moteur (jusqu'au)
+            <input type="date" id="garantieBatterieMoteur">
+          </label>
+        </div>
+      </form>
     </section>
   </main>
 
   <script src="js/model.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/donnees-techniques.js"></script>
 </body>
 </html>
