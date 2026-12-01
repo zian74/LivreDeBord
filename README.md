@@ -25,7 +25,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 ├── css/style.css               Feuille de style responsive (mobile → PC)
 ├── js/
 │   ├── model.js                Enums, validation et calculs (durée, nuits, km)
-│   ├── storage.js              Couche de stockage (localStorage + export/import JSON)
+│   ├── storage.js              Stockage local (localStorage) + export/import JSON + adaptateur NAS WebDAV (LDB.NAS)
 │   ├── common.js               Mise en forme (dates, km) + enregistrement du service worker
 │   ├── app.js                  Interface de la page Séjours (CRUD)
 │   └── stats.js                Interface du tableau de bord
@@ -49,6 +49,28 @@ Sur téléphone : menu du navigateur → « Ajouter à l'écran d'accueil » pou
 ## Stockage des données
 
 1. **Phase 1 — local** : les séjours sont enregistrés dans le `localStorage` du navigateur (clé `livredebord.sejours.v1`). Le bouton **Exporter JSON** produit un fichier complet, importable via **Importer JSON**.
-2. **Phase 2 — NAS (MyCloudEX2Ultra)** : le fichier JSON exporté est déposé sur le partage du NAS. L'architecture prévoit un second adaptateur dans `js/storage.js` (même interface : `lister`, `enregistrer`, `supprimer`, `exporterJSON`, `importerJSON`) branché sur le NAS en WebDAV, sans toucher à l'interface.
+2. **Phase 2 — NAS (MyCloudEX2Ultra, WebDAV)** : voir ci-dessous.
 
 Pour tester avec des données : importer `data/exemple-sejours.json` depuis la page Séjours.
+
+## Phase 2 — synchronisation NAS (WebDAV)
+
+Le module `LDB.NAS` (`js/storage.js`) parle WebDAV au NAS : un seul fichier JSON (`livre-de-bord.json`) est lu (GET) et écrit (PUT) sur le NAS. Le `localStorage` reste le cache local : l'appli fonctionne hors ligne, et se synchronise avec le NAS quand il est joignable.
+
+**Règle de synchronisation** : le champ `exporteLe` du fichier distant est comparé à l'horodatage du dernier changement local ; la version la plus récente gagne (téléchargement si le NAS est plus récent, envoi sinon). Au chargement de la page et après chaque saisie/suppression/import, une synchro est tentée automatiquement ; le bouton **Synchroniser** la force à la demande. Le statut NAS s'affiche à côté des boutons.
+
+### Mise en place côté NAS (MyCloudEX2Ultra)
+
+1. Tableau de bord du NAS → réglages réseau → activer le service **WebDAV**.
+2. Créer un partage dédié (ex. `LivreDeBord`) et un **compte utilisateur dédié** n'ayant accès qu'à ce partage.
+3. Noter l'URL WebDAV du fichier, par ex. `https://192.168.1.50:8443/LivreDeBord/livre-de-bord.json` (adapter IP/port/partage à votre configuration ; le dossier doit exister, le fichier sera créé au premier envoi).
+
+### Configuration dans l'appli
+
+Page **Séjours** → bouton **NAS…** → renseigner l'URL, l'utilisateur, le mot de passe, cocher « Activer la synchronisation », puis **Tester la connexion** et **Enregistrer**.
+
+- Les identifiants sont stockés **uniquement** dans le `localStorage` du navigateur (clé `livredebord.nas.config.v1`) : ils ne sont jamais écrits dans le dépôt.
+- Certificat auto-signé du NAS : ouvrez d'abord l'URL WebDAV dans le navigateur et acceptez le certificat, sinon le navigateur refusera les appels `fetch`.
+- CORS : si le NAS ne renvoie pas les en-têtes CORS, la synchro depuis `zian74.github.io` sera bloquée par le navigateur. Solutions : servir l'appli directement depuis le NAS (même origine), ou garder l'export/import JSON manuel via l'interface du NAS.
+- Multi-appareils : ouvrez l'appli sur chaque appareil (téléphone, tablette, PC) et laissez la synchro récupérer le fichier le plus récent.
+
