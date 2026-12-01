@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1f6feb">
+  <meta name="description" content="Paramètres du livre de bord : synchronisation NAS (WebDAV du MyCloudEX2Ultra).">
+  <title>Livre de Bord — Paramètres</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>🚐 Livre de Bord</h1>
+    <nav class="app-nav" data-page="parametres"></nav>
+  </header>
+
+  <main class="container">
+    <section class="card" aria-labelledby="nas-titre">
+      <div class="card-head">
+        <h2 id="nas-titre">Synchronisation NAS (WebDAV)</h2>
+        <div class="actions">
+          <span id="nas-statut" class="nas-statut"></span>
+          <button type="button" class="btn petit" id="btn-sync">Synchroniser</button>
+          <button type="button" class="btn petit" id="btn-nas-config">NAS…</button>
+        </div>
+      </div>
+      <p class="note">Un fichier JSON unique est lu/écrit sur votre NAS MyCloudEX2Ultra (WebDAV). La version la plus récente gagne (horodatage <code>exporteLe</code>). Les séjours restent d'abord stockés en local dans le navigateur : l'application fonctionne hors ligne. Voir le README pour la configuration du NAS.</p>
+    </section>
+
+    <section class="card">
+      <h2>Stockage</h2>
+      <p class="note">Export/import JSON manuel disponibles dans l'onglet <strong>Séjours</strong> (boutons « Exporter JSON » / « Importer JSON »).</p>
+    </section>
+  </main>
+
+  <dialog id="nas-dialog" class="nas-dialog">
+    <form id="nas-form">
+      <h2>Connexion NAS (WebDAV)</h2>
+      <label class="champ">URL WebDAV du fichier JSON
+        <input type="url" id="nas-url" placeholder="https://192.168.1.50:8443/LivreDeBord/livre-de-bord.json" required>
+      </label>
+      <label class="champ">Utilisateur NAS
+        <input type="text" id="nas-user" autocomplete="username">
+      </label>
+      <label class="champ">Mot de passe NAS
+        <input type="password" id="nas-pass" autocomplete="current-password">
+      </label>
+      <label class="champ check">
+        <input type="checkbox" id="nas-active" checked>
+        Activer la synchronisation avec le NAS
+      </label>
+      <p class="note">Les identifiants restent stockés uniquement dans ce navigateur (localStorage) : ils ne partent jamais vers GitHub.</p>
+      <p id="nas-message" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn" id="btn-nas-test">Tester la connexion</button>
+        <button type="submit" class="btn primaire">Enregistrer</button>
+        <button type="button" class="btn" id="btn-nas-annuler">Annuler</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/model.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/parametres.js"></script>
+</body>
+</html>

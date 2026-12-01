@@ -2,12 +2,21 @@ const VERSION = "livredebord-v1";
 const COFFRE = [
   "index.html",
   "stats.html",
+  "parametres.html",
+  "donnees-techniques.html",
+  "autonomie-electrique.html",
+  "carnet-entretient.html",
+  "carburant.html",
+  "adblue.html",
+  "pneumatique.html",
+  "gaz.html",
   "css/style.css",
   "js/model.js",
   "js/storage.js",
   "js/common.js",
   "js/app.js",
   "js/stats.js",
+  "js/parametres.js",
   "manifest.webmanifest",
   "assets/icon.svg"
 ];
