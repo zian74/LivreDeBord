@@ -75,6 +75,7 @@
   function fermerFormGaz() {
     editionGazId = null;
     $("gaz-form").reset();
+    $("gz-actif").checked = true;
     $("gaz-titre").textContent = "Ajouter un appareil";
     $("btn-gz-enregistrer").textContent = "Enregistrer";
     $("gaz-form-carte").hidden = true;
@@ -85,6 +86,7 @@
     $("gz-nom").value = a.nom || "";
     $("gz-conso").value = a.consoGrH === null ? "" : a.consoGrH;
     $("gz-heures").value = a.heuresParJour === null ? "" : a.heuresParJour;
+    $("gz-actif").checked = a.actif !== false;
     $("gaz-titre").textContent = "Modifier l'appareil";
     $("btn-gz-enregistrer").textContent = "Enregistrer les modifications";
     ouvrirFormulaire("gaz-form-carte", "gz-nom");
@@ -99,6 +101,7 @@
     appareils.forEach(function (a) {
       const tr = document.createElement("tr");
       tr.innerHTML =
+        '<td><input type="checkbox" data-toggle-gaz="' + LDB.echapper(a.id) + '"' + (a.actif !== false ? " checked" : "") + ' aria-label="Inclure dans le calcul"></td>' +
         "<td>" + LDB.echapper(a.nom || "—") + "</td>" +
         "<td>" + (a.consoGrH === null ? "—" : a.consoGrH + " gr/h") + "</td>" +
         "<td>" + (a.heuresParJour === null ? "—" : a.heuresParJour + " h") + "</td>" +
@@ -108,8 +111,8 @@
       body.appendChild(tr);
     });
     $("gaz-resultats").innerHTML =
-      carte("Consommation totale (gr/h)", fmtGr(res.consoGrH), "tous les appareils allumés") +
-      carte("Consommation / jour (gr/j)", fmtGr(res.consoGrJour), appareils.length + " appareil(s) renseigné(s)");
+      carte("Consommation totale (gr/h)", fmtGr(res.consoGrH), "tous les appareils inclus allumés") +
+      carte("Consommation / jour (gr/j)", fmtGr(res.consoGrJour), res.nbActifs + " / " + appareils.length + " appareil(s) inclus");
     return res;
   }
 
@@ -210,7 +213,7 @@
       if (conso === null || conso <= 0) { statutAuto("Consommation en gr/h invalide.", false); return; }
       if (heures === null) { statutAuto("Heures d'utilisation invalides.", false); return; }
       const modif = !!editionGazId;
-      LDB.Cellule.consoGaz.enregistrer({ id: editionGazId || LDB.nouvelId(), nom: nom, consoGrH: conso, heuresParJour: heures });
+      LDB.Cellule.consoGaz.enregistrer({ id: editionGazId || LDB.nouvelId(), nom: nom, actif: $("gz-actif").checked, consoGrH: conso, heuresParJour: heures });
       fermerFormGaz();
       rendreAutonomie();
       statutAuto(modif ? "Appareil modifié" : "Appareil ajouté", true);
@@ -230,6 +233,16 @@
         rendreAutonomie();
         if (LDB.NAS.actif()) LDB.NAS.pousser();
       }
+    });
+    $("gaz-body").addEventListener("change", function (ev) {
+      const cb = ev.target.closest('input[data-toggle-gaz]');
+      if (!cb) return;
+      const a = LDB.Cellule.consoGaz.lister().find(function (x) { return x.id === cb.getAttribute("data-toggle-gaz"); });
+      if (!a) return;
+      a.actif = cb.checked;
+      LDB.Cellule.consoGaz.enregistrer(a);
+      rendreAutonomie();
+      if (LDB.NAS.actif()) LDB.NAS.pousser();
     });
 
     $("bouteilles-form").addEventListener("submit", function (ev) {

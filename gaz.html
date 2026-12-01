@@ -102,7 +102,7 @@
         </div>
         <table class="table" id="gaz-table">
           <thead>
-            <tr><th>Appareil</th><th>Conso (gr/h)</th><th>Utilisation (h/j)</th><th>Conso (gr/j)</th><th></th></tr>
+            <tr><th></th><th>Appareil</th><th>Conso (gr/h)</th><th>Utilisation (h/j)</th><th>Conso (gr/j)</th><th></th></tr>
           </thead>
           <tbody id="gaz-body"></tbody>
         </table>
@@ -121,6 +121,10 @@
           </label>
           <label class="champ">Heures d'utilisation / jour
             <input type="number" id="gz-heures" min="0" step="0.1" inputmode="decimal" placeholder="Ex. : 4" required>
+          </label>
+          <label class="champ check">
+            <input type="checkbox" id="gz-actif" checked>
+            Inclure dans le calcul
           </label>
           <div class="actions">
             <button type="submit" class="btn primaire" id="btn-gz-enregistrer">Enregistrer</button>

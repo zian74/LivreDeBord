@@ -269,12 +269,13 @@ LDB.calculGaz = function (appareils, lyres) {
   let consoGrH = 0;
   let consoGrJour = 0;
   const parAppareil = {};
-  (appareils || []).forEach(function (a) {
-    const g = Number(a && a.consoGrH);
-    const h = Number(a && a.heuresParJour);
+  const actifs = (appareils || []).filter(function (a) { return a && a.actif !== false; });
+  actifs.forEach(function (a) {
+    const g = Number(a.consoGrH);
+    const h = Number(a.heuresParJour);
     const gh = !isNaN(g) && g > 0 ? g : 0;
     const hj = !isNaN(h) && h >= 0 ? h : 0;
-    if (a && a.id) parAppareil[a.id] = gh * hj;
+    if (a.id) parAppareil[a.id] = gh * hj;
     consoGrH += gh;
     consoGrJour += gh * hj;
   });
@@ -295,6 +296,7 @@ LDB.calculGaz = function (appareils, lyres) {
   return {
     consoGrH: consoGrH,
     consoGrJour: consoGrJour,
+    nbActifs: actifs.length,
     parAppareil: parAppareil,
     lyre1: l1,
     lyre2: l2,

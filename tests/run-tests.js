@@ -643,7 +643,7 @@ test("export v7 : blocs gaz (lyres + recharges) presents ; reimport les applique
 
 test("page Gaz : tuile Bouteilles en haut, onglets Equipements/Autonomie, lyres 1 ligne chacune sans capacité, recharges dans Equipements, calculateur + bouteilles dans Autonomie + script en cache SW", function () {
   const html = fs.readFileSync(path.join(ROOT, "gaz.html"), "utf8");
-  for (const id of ["bouteilles-resume", "lyres-form", "lyres-table", "lyre1-date", "lyre2-date", "badge-lyre1", "badge-lyre2", "btn-ajouter-recharge", "recharge-carte", "recharge-form", "r-numero", "r-date", "recharges-body", "recharges-vide", "gaz-table", "gaz-body", "gaz-vide", "gaz-resultats", "gaz-form-carte", "gaz-form", "gz-nom", "gz-conso", "gz-heures", "btn-ajouter-gaz", "bouteilles-form", "bouteille1-niveau", "bouteille2-niveau", "bouteilles-resultats", "autonomie-statut", "js/gaz.js"]) {
+  for (const id of ["bouteilles-resume", "lyres-form", "lyres-table", "lyre1-date", "lyre2-date", "badge-lyre1", "badge-lyre2", "btn-ajouter-recharge", "recharge-carte", "recharge-form", "r-numero", "r-date", "recharges-body", "recharges-vide", "gaz-table", "gaz-body", "gaz-vide", "gaz-resultats", "gaz-form-carte", "gaz-form", "gz-nom", "gz-conso", "gz-heures", "gz-actif", "btn-ajouter-gaz", "bouteilles-form", "bouteille1-niveau", "bouteille2-niveau", "bouteilles-resultats", "autonomie-statut", "js/gaz.js"]) {
     assert.ok(html.includes('id="' + id + '"') || html.includes(id), "gaz.html manque " + id);
   }
   for (const o of ["equipements", "autonomie"]) {
@@ -665,7 +665,7 @@ test("page Gaz : tuile Bouteilles en haut, onglets Equipements/Autonomie, lyres 
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   assert.ok(sw.includes('"js/gaz.js"'), "js/gaz.js absent du cache SW");
   const js = fs.readFileSync(path.join(ROOT, "js/gaz.js"), "utf8");
-  for (const ref of ["LDB.lierOnglets", "LDB.calculGaz", "LDB.Cellule.consoGaz", "LDB.Gaz.lyres", "bouteille1-niveau", "Bouteille 1"]) {
+  for (const ref of ["LDB.lierOnglets", "LDB.calculGaz", "LDB.Cellule.consoGaz", "LDB.Gaz.lyres", "bouteille1-niveau", "Bouteille 1", "data-toggle-gaz", "gz-actif"]) {
     assert.ok(js.includes(ref), "js/gaz.js : référence manquante " + ref);
   }
 });
@@ -839,10 +839,12 @@ test("Cellule : conso gaz CRUD + nettoyage + marqueur synchro", function () {
   assert.strictEqual(a.nom, "Chauffage");
   assert.strictEqual(a.consoGrH, 250);
   assert.strictEqual(a.heuresParJour, 4);
-  LDB.Cellule.consoGaz.enregistrer({ id: "g2", nom: "", consoGrH: "abc", heuresParJour: -1 });
+  assert.strictEqual(a.actif, true, "actif par défaut à true (rétrocompatible)");
+  LDB.Cellule.consoGaz.enregistrer({ id: "g2", nom: "", actif: false, consoGrH: "abc", heuresParJour: -1 });
   a = LDB.Cellule.consoGaz.lister().find(function (x) { return x.id === "g2"; });
   assert.strictEqual(a.consoGrH, null);
   assert.strictEqual(a.heuresParJour, null);
+  assert.strictEqual(a.actif, false);
   LDB.Cellule.consoGaz.supprimer("g1");
   assert.strictEqual(LDB.Cellule.consoGaz.lister().length, 1);
 });
@@ -864,6 +866,16 @@ test("calculGaz : conso gr/h et gr/j, gaz restant (bouteille 13 kg) selon %, aut
   assert.strictEqual(r.parAppareil.a1, 1000);
   assert.strictEqual(r.parAppareil.a2, 60);
   assert.strictEqual(r.parAppareil.a3, 0);
+  assert.strictEqual(r.nbActifs, 3, "sans champ actif, tout est inclus (rétrocompatible)");
+  const avecInactif = LDB.calculGaz([
+    { id: "a1", nom: "Chauffage", consoGrH: 250, heuresParJour: 4, actif: true },
+    { id: "a2", nom: "Plaques", consoGrH: 120, heuresParJour: 0.5, actif: false }
+  ], { lyre1: { niveauPct: 100 }, lyre2: {} });
+  assert.strictEqual(avecInactif.nbActifs, 1);
+  assert.strictEqual(avecInactif.consoGrH, 250);
+  assert.strictEqual(avecInactif.consoGrJour, 1000);
+  assert.ok(!("a2" in avecInactif.parAppareil), "appareil décoché exclu du calcul");
+  assert.ok(Math.abs(avecInactif.lyre1.autonomieHeures - 13000 / 250) < 1e-9);
   assert.strictEqual(r.lyre1.gazRestantGr, 13000);
   assert.ok(Math.abs(r.lyre1.autonomieHeures - 13000 / 370) < 1e-9);
   assert.ok(Math.abs(r.lyre1.autonomieJours - 13000 / 1060) < 1e-9);
@@ -949,7 +961,7 @@ test("page Données techniques (onglet Cellule) : équipements seuls, calculateu
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v5"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v6"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.indexOf("fetch(e.request)") > -1 && sw.indexOf("fetch(e.request)") < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
   for (const p of LDB.PAGES) {
