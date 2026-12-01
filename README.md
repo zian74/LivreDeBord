@@ -43,7 +43,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 │   ├── carburant.js            Page Carburant (LDB.Carburant, LDB.statsCarburant)
 │   ├── adblue.js               Page AdBlue (LDB.Adblue, LDB.statsAdblue)
 │   ├── pneumatique.js          Page Pneumatique (LDB.Pneus, LDB.statsPneus)
-│   ├── gaz.js                  Page Gaz (LDB.Gaz : lyres, recharges ; onglet Autonomie : LDB.Cellule.consoGaz, LDB.calculGaz, bouteilles 13 kg)
+│   ├── gaz.js                  Page Gaz (LDB.Gaz : lyres, recharges ; onglet Autonomie : appareils gaz cochables LDB.Cellule.consoGaz, LDB.calculGaz, bouteilles 13 kg)
 │   └── autonomie-electrique.js Page Autonomie élec. (LDB.Elec, LDB.calculElec)
 ├── manifest.webmanifest        Manifest PWA (installation sur téléphone)
 ├── sw.js                       Service worker (hors ligne ; network-first : les mises à jour de Pages sont servies dès la navigation suivante)

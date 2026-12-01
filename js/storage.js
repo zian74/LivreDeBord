@@ -397,6 +397,7 @@ LDB.Cellule = {
     return {
       id: String((e && e.id) || LDB.nouvelId()),
       nom: e && e.nom !== null && e.nom !== undefined ? String(e.nom).trim() : "",
+      actif: !(e && e.actif === false),
       consoGrH: LDB.numPositif(e && e.consoGrH),
       heuresParJour: LDB.numPositif(e && e.heuresParJour)
     };
