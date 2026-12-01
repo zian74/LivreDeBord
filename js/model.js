@@ -111,6 +111,130 @@ LDB.prochaineEcheance = function (type, entrees, fiche, kmActuel, aujourdhui) {
   return { type: type, dernier: dernier, prochaineDate: prochaineDate, prochaineKm: prochaineKm, statut: statut };
 };
 
+function trierParKm(entries) {
+  return (entries || []).slice().sort(function (a, b) {
+    return (Number(a.km) || 0) - (Number(b.km) || 0) || String(a.date || "").localeCompare(String(b.date || ""));
+  });
+}
+
+function anneeDe(date) {
+  return String(date || "").slice(0, 4) || "Inconnue";
+}
+
+LDB.statsCarburant = function (entries) {
+  const trie = trierParKm((entries || []).filter(function (e) { return Number(e.litres) > 0 && e.km !== null && e.km !== undefined; }));
+  let coutTotal = 0;
+  let litresTotal = 0;
+  const parAnnee = {};
+  let kmSegments = 0;
+  let litresSegments = 0;
+  const parEntree = {};
+  for (let i = 0; i < trie.length; i++) {
+    const e = trie[i];
+    const litres = Number(e.litres);
+    const prix = Number(e.prixTotal) || 0;
+    coutTotal += prix;
+    litresTotal += litres;
+    const a = anneeDe(e.date);
+    if (!parAnnee[a]) parAnnee[a] = { litres: 0, km: 0, cout: 0, litresSeg: 0 };
+    parAnnee[a].litres += litres;
+    parAnnee[a].cout += prix;
+    if (i > 0) {
+      const prev = trie[i - 1];
+      const dKm = Number(e.km) - Number(prev.km);
+      if (dKm > 0) {
+        parAnnee[a].km += dKm;
+        parAnnee[a].litresSeg += litres;
+        kmSegments += dKm;
+        litresSegments += litres;
+        parEntree[e.id] = (litres / dKm) * 100;
+      } else {
+        parEntree[e.id] = null;
+      }
+    } else {
+      parEntree[e.id] = null;
+    }
+  }
+  Object.keys(parAnnee).forEach(function (a) {
+    const p = parAnnee[a];
+    p.consoL100 = p.km > 0 ? (p.litresSeg / p.km) * 100 : null;
+    delete p.litresSeg;
+  });
+  return {
+    nb: trie.length,
+    coutTotal: coutTotal,
+    litresTotal: litresTotal,
+    prixMoyenL: litresTotal > 0 ? coutTotal / litresTotal : null,
+    consoGlobaleL100: kmSegments > 0 ? (litresSegments / kmSegments) * 100 : null,
+    parAnnee: parAnnee,
+    consoParEntree: parEntree
+  };
+};
+
+LDB.statsAdblue = function (entries, kmActuel) {
+  const trie = trierParKm((entries || []).filter(function (e) { return Number(e.litres) > 0 && e.km !== null && e.km !== undefined; }));
+  const dernier = trie.length ? trie[trie.length - 1] : null;
+  const kmDepuisDernier = dernier && kmActuel !== null && kmActuel !== undefined && !isNaN(Number(kmActuel))
+    ? Number(kmActuel) - Number(dernier.km)
+    : null;
+  const parAnnee = {};
+  const kmParEntree = {};
+  for (let i = 0; i < trie.length; i++) {
+    const e = trie[i];
+    const litres = Number(e.litres);
+    const a = anneeDe(e.date);
+    if (!parAnnee[a]) parAnnee[a] = { litres: 0, km: 0, litresSeg: 0 };
+    parAnnee[a].litres += litres;
+    const kmFin = i + 1 < trie.length ? Number(trie[i + 1].km) : (kmActuel !== null && kmActuel !== undefined && !isNaN(Number(kmActuel)) ? Number(kmActuel) : null);
+    const dKm = kmFin !== null ? kmFin - Number(e.km) : null;
+    kmParEntree[e.id] = dKm !== null && dKm >= 0 ? dKm : null;
+    if (i > 0) {
+      const prev = trie[i - 1];
+      const seg = Number(e.km) - Number(prev.km);
+      if (seg > 0) {
+        parAnnee[a].km += seg;
+        parAnnee[a].litresSeg += litres;
+      }
+    }
+  }
+  Object.keys(parAnnee).forEach(function (a) {
+    const p = parAnnee[a];
+    p.consoL100 = p.km > 0 ? (p.litresSeg / p.km) * 100 : null;
+    delete p.litresSeg;
+  });
+  return { nb: trie.length, dernier: dernier, kmDepuisDernier: kmDepuisDernier, parAnnee: parAnnee, kmParEntree: kmParEntree };
+};
+
+LDB.JEUX_PNEUS = [
+  { id: "ete", label: "Jeu été" },
+  { id: "hiver", label: "Jeu hiver" }
+];
+
+LDB.statsPneus = function (achats, periodes, kmActuel, aujourdhui) {
+  const auj = aujourdhui || new Date().toISOString().slice(0, 10);
+  const parJeu = {};
+  LDB.JEUX_PNEUS.forEach(function (j) {
+    parJeu[j.id] = { label: j.label, periodes: [], kmTotal: 0, joursTotal: 0 };
+  });
+  (periodes || []).forEach(function (p) {
+    if (!parJeu[p.jeu]) return;
+    const finKm = p.retraitKm !== null && p.retraitKm !== undefined ? Number(p.retraitKm) : (kmActuel !== null && kmActuel !== undefined ? Number(kmActuel) : null);
+    const km = finKm !== null && p.poseKm !== null && p.poseKm !== undefined ? finKm - Number(p.poseKm) : null;
+    const finDate = p.retraitDate || auj;
+    const jours = p.poseDate ? diffJours(p.poseDate, finDate) : null;
+    const enCours = !p.retraitDate;
+    const ligne = { id: p.id, poseDate: p.poseDate, poseKm: p.poseKm, retraitDate: p.retraitDate || null, retraitKm: p.retraitKm !== null && p.retraitKm !== undefined ? Number(p.retraitKm) : null, km: km, jours: jours, enCours: enCours };
+    parJeu[p.jeu].periodes.push(ligne);
+    if (km !== null && km >= 0) parJeu[p.jeu].kmTotal += km;
+    if (jours !== null && jours >= 0) parJeu[p.jeu].joursTotal += jours;
+  });
+  Object.keys(parJeu).forEach(function (j) {
+    parJeu[j].periodes.sort(function (a, b) { return String(b.poseDate || "").localeCompare(String(a.poseDate || "")); });
+  });
+  const achatsTotal = (achats || []).reduce(function (acc, a) { return acc + (Number(a.prix) || 0); }, 0);
+  return { parJeu: parJeu, achatsNb: (achats || []).length, achatsCoutTotal: achatsTotal };
+};
+
 LDB.aggreger = function (sejours) {
   const avecC = sejours.map(function (s) { return LDB.calculs(s); });
   const kmTotal = avecC.reduce(function (acc, c) { return acc + (c.kmParcourus || 0); }, 0);

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#1f6feb">
-  <meta name="description" content="Livre de bord — Pneumatique : gestion des pneus">
+  <meta name="description" content="Livre de bord — Pneumatique : achats de pneus et suivi des jeux été / hiver (pose, retrait, km et jours d'utilisation).">
   <title>Livre de Bord — Pneumatique</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -18,13 +18,78 @@
 
   <main class="container">
     <section class="card">
-      <h2>Pneumatique</h2>
-      <p class="vide">Contenu à venir : gestion des pneus (pressions, usure, remplacement…).</p>
+      <div class="card-head">
+        <h2>Ajouter un achat de pneus</h2>
+        <div class="actions">
+          <span id="pneus-statut" class="nas-statut"></span>
+          <button type="submit" form="achat-form" class="btn primaire">Enregistrer</button>
+        </div>
+      </div>
+      <form id="achat-form" class="grid" novalidate>
+        <label class="champ">Date d'achat
+          <input type="date" id="p-date" required>
+        </label>
+        <label class="champ">Marque
+          <input type="text" id="p-marque" maxlength="40" placeholder="Ex. : Michelin" required>
+        </label>
+        <label class="champ">Modèle
+          <input type="text" id="p-modele" maxlength="40" placeholder="Ex. : Agilis Camping" required>
+        </label>
+        <label class="champ">Dimension
+          <input type="text" id="p-dimension" maxlength="30" placeholder="Ex. : 225/75 R16C" required>
+        </label>
+        <label class="champ">Capacité de charge
+          <input type="text" id="p-charge" maxlength="10" placeholder="Ex. : 121">
+        </label>
+        <label class="champ">Indice de vitesse
+          <input type="text" id="p-vitesse" maxlength="5" placeholder="Ex. : R">
+        </label>
+        <label class="champ">Prix total (€)
+          <input type="number" id="p-prix" min="0" step="0.01" inputmode="decimal" placeholder="Ex. : 520,00">
+        </label>
+      </form>
     </section>
+
+    <section class="card">
+      <h2>Achats de pneus</h2>
+      <div id="pneus-resume" class="stats-grid"></div>
+      <div id="pneus-achats" class="liste"></div>
+      <p id="pneus-achats-vide" class="vide" hidden>Aucun achat enregistré.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Ajouter une période de pose</h2>
+        <div class="actions">
+          <button type="submit" form="pose-form" class="btn primaire">Enregistrer</button>
+        </div>
+      </div>
+      <form id="pose-form" class="grid" novalidate>
+        <label class="champ">Jeu de roues
+          <select id="po-jeu" required></select>
+        </label>
+        <label class="champ">Date de pose
+          <input type="date" id="po-poseDate" required>
+        </label>
+        <label class="champ">Km à la pose
+          <input type="number" id="po-poseKm" min="0" step="1" inputmode="numeric" required>
+        </label>
+        <label class="champ">Date de retrait (laisser vide si posé)
+          <input type="date" id="po-retraitDate">
+        </label>
+        <label class="champ">Km au retrait (idem)
+          <input type="number" id="po-retraitKm" min="0" step="1" inputmode="numeric">
+        </label>
+      </form>
+      <p class="note">Kilométrage actuel estimé : <strong id="km-actuel">—</strong> (une période sans retrait est considérée « en cours » jusqu'au km actuel).</p>
+    </section>
+
+    <div id="pneus-jeux"></div>
   </main>
 
   <script src="js/model.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/pneumatique.js"></script>
 </body>
 </html>
