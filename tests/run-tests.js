@@ -33,7 +33,7 @@ const sejourValide = {
 };
 
 test("syntaxe de tous les fichiers JS", function () {
-  const fichiers = ["js/model.js", "js/storage.js", "js/common.js", "js/app.js", "js/stats.js", "js/parametres.js", "js/donnees-techniques.js", "js/carnet-entretient.js", "sw.js", "tests/run-tests.js"];
+  const fichiers = ["js/model.js", "js/storage.js", "js/common.js", "js/app.js", "js/stats.js", "js/parametres.js", "js/donnees-techniques.js", "js/carnet-entretient.js", "js/carburant.js", "js/adblue.js", "js/pneumatique.js", "sw.js", "tests/run-tests.js"];
   for (const f of fichiers) {
     execFileSync(process.execPath, ["--check", path.join(ROOT, f)]);
   }
@@ -85,14 +85,14 @@ test("stockage : CRUD complet + horodatage local", function () {
   assert.strictEqual(LDB.Stockage.trouver("t1"), null);
 });
 
-test("export JSON v3 puis reimport : sejours + fiche + couts + entretien, aller-retour coherent", function () {
+test("export JSON v4 puis reimport : sejours + fiche + couts + entretien + carburant/adblue/pneus, aller-retour coherent", function () {
   LDB.Stockage.remplacerTout([sejourValide]);
   LDB.Fiche.ecrire({ immatriculation: "AB-123-CD", ptac: "3500" });
   LDB.Couts.ecrire({ achat: 42000, fraisUsage: 2500 });
   LDB.Entretien.remplacerTout([{ id: "e1", type: "vidange", date: "2024-01-10", km: 50000, note: "5W30" }]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
   assert.strictEqual(exporte.application, "LivreDeBord");
-  assert.strictEqual(exporte.version, 3);
+  assert.strictEqual(exporte.version, 4);
   assert.ok(exporte.exporteLe);
   assert.strictEqual(exporte.sejours.length, 1);
   assert.strictEqual(exporte.fiche.immatriculation, "AB-123-CD");
@@ -372,7 +372,7 @@ test("NAS : apres modif locale de la fiche, synchroniser pousse (ne ecrase pas)"
   const r = await LDB.NAS.synchroniser();
   assert.ok(r.ok && r.action === "envoye", "la modif locale de la fiche doit partir en push");
   assert.deepStrictEqual(appels, ["GET", "PUT"]);
-  assert.strictEqual(bodyPut.version, 3);
+  assert.strictEqual(bodyPut.version, 4);
   assert.strictEqual(bodyPut.fiche.immatriculation, "NOUVEAU");
   assert.strictEqual(LDB.Fiche.lire().immatriculation, "NOUVEAU");
 });
@@ -505,6 +505,124 @@ test("TBO : la 5e tuile (Utilisation) est large : nouvelle ligne, double largeur
   assert.ok(js.includes('" large"'), "la classe large n'est pas appliquee");
   const css = fs.readFileSync(path.join(ROOT, "css/style.css"), "utf8");
   assert.ok(css.includes(".stat.large") && css.includes("1 / span 2"), "CSS .stat.large avec 1 / span 2 absent");
+});
+
+test("statsCarburant : prix/L, conso L/100km par plein et par annee, cout total", function () {
+  const entrees = [
+    { id: "e1", date: "2025-01-10", litres: 40, prixTotal: 60, km: 10000 },
+    { id: "e2", date: "2025-03-15", litres: 45, prixTotal: 70, km: 10800 },
+    { id: "e3", date: "2026-02-01", litres: 50, prixTotal: 80, km: 11600 }
+  ];
+  const s = LDB.statsCarburant(entrees);
+  assert.strictEqual(s.nb, 3);
+  assert.strictEqual(s.coutTotal, 210);
+  assert.strictEqual(s.litresTotal, 135);
+  assert.ok(Math.abs(s.prixMoyenL - 210 / 135) < 1e-9);
+  assert.strictEqual(s.consoParEntree.e1, null);
+  assert.ok(Math.abs(s.consoParEntree.e2 - 45 / 800 * 100) < 1e-9);
+  assert.ok(Math.abs(s.consoParEntree.e3 - 50 / 800 * 100) < 1e-9);
+  assert.ok(Math.abs(s.consoGlobaleL100 - 95 / 1600 * 100) < 1e-9);
+  assert.ok(Math.abs(s.parAnnee["2025"].consoL100 - 45 / 800 * 100) < 1e-9);
+  assert.strictEqual(s.parAnnee["2025"].cout, 130);
+  assert.strictEqual(s.parAnnee["2025"].km, 800);
+  assert.strictEqual(s.parAnnee["2026"].cout, 80);
+  assert.ok(Math.abs(s.parAnnee["2026"].consoL100 - 50 / 800 * 100) < 1e-9);
+});
+
+test("statsAdblue : km depuis le dernier plein, conso par annee en L", function () {
+  const entrees = [
+    { id: "a1", date: "2025-01-05", litres: 10, km: 10000 },
+    { id: "a2", date: "2025-06-01", litres: 8, km: 12000 }
+  ];
+  const s = LDB.statsAdblue(entrees, 13000);
+  assert.strictEqual(s.nb, 2);
+  assert.strictEqual(s.dernier.id, "a2");
+  assert.strictEqual(s.kmDepuisDernier, 1000);
+  assert.strictEqual(s.kmParEntree.a1, 2000);
+  assert.strictEqual(s.kmParEntree.a2, 1000);
+  assert.strictEqual(s.parAnnee["2025"].litres, 18);
+  assert.ok(Math.abs(s.parAnnee["2025"].consoL100 - 8 / 2000 * 100) < 1e-9);
+  assert.strictEqual(LDB.statsAdblue([], null).kmDepuisDernier, null);
+});
+
+test("statsPneus : jours/km par periode, km total par jeu, cout des achats", function () {
+  const achats = [
+    { id: "pa1", date: "2025-03-01", marque: "Michelin", modele: "Agilis", dimension: "225/75 R16C", charge: "121", vitesse: "R", prix: 520 },
+    { id: "pa2", date: "2025-11-01", marque: "Continental", modele: "VancoWinter", dimension: "225/75 R16C", charge: "121", vitesse: "R", prix: 480 }
+  ];
+  const periodes = [
+    { id: "p1", jeu: "ete", poseDate: "2025-03-01", poseKm: 10000, retraitDate: "2025-11-01", retraitKm: 12000 },
+    { id: "p2", jeu: "hiver", poseDate: "2025-11-01", poseKm: 12000, retraitDate: "", retraitKm: null }
+  ];
+  const j1 = Math.round((new Date("2025-11-01T00:00:00") - new Date("2025-03-01T00:00:00")) / 86400000);
+  const j2 = Math.round((new Date("2026-03-01T00:00:00") - new Date("2025-11-01T00:00:00")) / 86400000);
+  const s = LDB.statsPneus(achats, periodes, 13000, "2026-03-01");
+  assert.strictEqual(s.achatsNb, 2);
+  assert.strictEqual(s.achatsCoutTotal, 1000);
+  assert.strictEqual(s.parJeu.ete.kmTotal, 2000);
+  assert.strictEqual(s.parJeu.ete.joursTotal, j1);
+  assert.strictEqual(s.parJeu.ete.periodes[0].enCours, false);
+  assert.strictEqual(s.parJeu.hiver.kmTotal, 1000);
+  assert.strictEqual(s.parJeu.hiver.joursTotal, j2);
+  assert.strictEqual(s.parJeu.hiver.periodes[0].enCours, true);
+});
+
+test("modules Carburant/Adblue/Pneus : CRUD + nettoyage + marqueur synchro", function () {
+  LDB.Carburant.remplacerTout([]);
+  LDB.Stockage.marquer("2020-01-01T00:00:00.000Z");
+  LDB.Carburant.enregistrer({ id: "c1", date: "2025-01-10", litres: "52.4", prixTotal: "84.90", km: "52300" });
+  assert.ok(LDB.Stockage.dernierSyncLocal() > "2020-01-01T00:00:00.000Z");
+  let c = LDB.Carburant.lister()[0];
+  assert.strictEqual(c.litres, 52.4);
+  assert.strictEqual(c.prixTotal, 84.9);
+  LDB.Carburant.enregistrer({ id: "c2", date: "x", litres: "abc", prixTotal: null, km: -5 });
+  c = LDB.Carburant.lister().find(function (x) { return x.id === "c2"; });
+  assert.strictEqual(c.litres, null);
+  assert.strictEqual(c.km, null);
+  LDB.Adblue.remplacerTout([{ id: "a1", date: "2025-01-05", litres: 10, km: 10000, extra: "ignore" }]);
+  assert.strictEqual(LDB.Adblue.lister()[0].litres, 10);
+  assert.ok(!("extra" in LDB.Adblue.lister()[0]));
+  LDB.Pneus.periodes.remplacerTout([{ id: "p1", jeu: "lune", poseDate: "2025-01-01", poseKm: 1, retraitDate: "", retraitKm: null }]);
+  assert.strictEqual(LDB.Pneus.periodes.lister()[0].jeu, "");
+  LDB.Pneus.achats.supprimer("n-existe-pas");
+});
+
+test("export v4 : blocs carburant/adblue/pneus presents ; reimport les applique", function () {
+  LDB.Carburant.remplacerTout([{ id: "c1", date: "2025-01-10", litres: 40, prixTotal: 60, km: 10000 }]);
+  LDB.Adblue.remplacerTout([{ id: "a1", date: "2025-01-05", litres: 10, km: 10000 }]);
+  LDB.Pneus.achats.remplacerTout([{ id: "pa1", date: "2025-03-01", marque: "Michelin", modele: "Agilis", dimension: "225/75 R16C", charge: "121", vitesse: "R", prix: 520 }]);
+  LDB.Pneus.periodes.remplacerTout([{ id: "p1", jeu: "ete", poseDate: "2025-03-01", poseKm: 10000, retraitDate: "2025-11-01", retraitKm: 12000 }]);
+  const exporte = JSON.parse(LDB.Stockage.exporterJSON());
+  assert.strictEqual(exporte.version, 4);
+  assert.strictEqual(exporte.carburant.length, 1);
+  assert.strictEqual(exporte.adblue.length, 1);
+  assert.strictEqual(exporte.pneusAchats[0].marque, "Michelin");
+  assert.strictEqual(exporte.pneusPeriodes[0].jeu, "ete");
+  LDB.Carburant.remplacerTout([]);
+  LDB.Adblue.remplacerTout([]);
+  LDB.Pneus.achats.remplacerTout([]);
+  LDB.Pneus.periodes.remplacerTout([]);
+  LDB.Stockage.importerJSON(JSON.stringify(exporte));
+  assert.strictEqual(LDB.Carburant.lister().length, 1);
+  assert.strictEqual(LDB.Adblue.lister().length, 1);
+  assert.strictEqual(LDB.Pneus.achats.lister().length, 1);
+  assert.strictEqual(LDB.Pneus.periodes.lister().length, 1);
+});
+
+test("pages Carburant/AdBlue/Pneumatique : formulaires + scripts charges et en cache SW", function () {
+  const attentes = {
+    "carburant.html": ["carbu-form", "c-date", "c-litres", "c-prix", "c-km", "carbu-resume", "carbu-annees", "carbu-liste", "js/carburant.js"],
+    "adblue.html": ["adblue-form", "a-date", "a-litres", "a-km", "adblue-annees", "adblue-liste", "km-depuis-dernier", "js/adblue.js"],
+    "pneumatique.html": ["achat-form", "p-date", "p-marque", "p-modele", "p-dimension", "p-charge", "p-vitesse", "p-prix", "pose-form", "po-jeu", "po-poseDate", "po-poseKm", "po-retraitDate", "po-retraitKm", "js/pneumatique.js"]
+  };
+  const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  for (const [page, ids] of Object.entries(attentes)) {
+    const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+    for (const id of ids) {
+      assert.ok(html.includes(id), page + " manque " + id);
+    }
+    assert.ok(sw.includes('"' + ids[ids.length - 1] + '"'), "sw.js ne cache pas " + ids[ids.length - 1]);
+  }
 });
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {

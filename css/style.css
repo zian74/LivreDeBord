@@ -252,6 +252,7 @@ body {
 .badge.statut-ok { background: #166534; }
 .badge.statut-bientot { background: #a16207; }
 .badge.statut-retard { background: #b91c1c; }
+.badge.en-cours { background: var(--accent); }
 
 .echeance {
   margin: 0.3rem 0 0.6rem;

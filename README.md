@@ -26,9 +26,9 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 ├── donnees-techniques.html     Page « Données techniques » : fiche du fourgon (immatriculation, châssis, dimensions, poids, huile/batterie…)
 ├── autonomie-electrique.html   Page « Calculateur d'autonomie électrique » (contenu à venir)
 ├── carnet-entretient.html      Page « Carnet d'entretient » : vidange, CT, courroie, étanchéité (historique + prochaine échéance)
-├── carburant.html              Page « Carburant » (contenu à venir)
-├── adblue.html                 Page « AdBlue » (contenu à venir)
-├── pneumatique.html            Page « Pneumatique » (contenu à venir)
+├── carburant.html              Page « Carburant » : pleins (date, L, prix, km), €/L, L/100km, stats par année
+├── adblue.html                 Page « AdBlue » : pleins (date, L, km), km depuis dernier plein, conso par année
+├── pneumatique.html            Page « Pneumatique » : achats de pneus + jeux été/hiver (pose/retrait, km, jours)
 ├── gaz.html                    Page « Gaz » (contenu à venir)
 ├── css/style.css               Feuille de style responsive (mobile → PC)
 ├── js/
@@ -39,7 +39,10 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 │   ├── stats.js                Interface du tableau de bord
 │   ├── parametres.js           Interface de la page Paramètres (NAS)
 │   ├── donnees-techniques.js   Interface de la page Données techniques (fiche, LDB.Fiche)
-│   └── carnet-entretient.js    Interface du carnet d'entretient (LDB.Entretien, échéances)
+│   ├── carnet-entretient.js    Interface du carnet d'entretient (LDB.Entretien, échéances)
+│   ├── carburant.js            Page Carburant (LDB.Carburant, LDB.statsCarburant)
+│   ├── adblue.js               Page AdBlue (LDB.Adblue, LDB.statsAdblue)
+│   └── pneumatique.js          Page Pneumatique (LDB.Pneus, LDB.statsPneus)
 ├── manifest.webmanifest        Manifest PWA (installation sur téléphone)
 ├── sw.js                       Service worker (hors ligne ; network-first : les mises à jour de Pages sont servies dès la navigation suivante)
 ├── assets/icon.svg             Icône de l'application
@@ -68,7 +71,7 @@ Pour tester avec des données : importer `data/exemple-sejours.json` depuis la p
 
 ## Phase 2 — synchronisation NAS (WebDAV)
 
-Le module `LDB.NAS` (`js/storage.js`) parle WebDAV au NAS : un seul fichier JSON (`livre-de-bord.json`, **version 3**) est lu (GET) et écrit (PUT) sur le NAS. Il contient désormais quatre blocs : `sejours`, `fiche` (données techniques du fourgon), `couts` (achat + frais d'usage) et `entretien` (historique du carnet d'entretient). Le `localStorage` reste le cache local : l'appli fonctionne hors ligne, et se synchronise avec le NAS quand il est joignable. La fiche technique, les coûts et l'historique d'entretient sont donc aussi stockés sur le NAS et partagés entre appareils.
+Le module `LDB.NAS` (`js/storage.js`) parle WebDAV au NAS : un seul fichier JSON (`livre-de-bord.json`, **version 4**) est lu (GET) et écrit (PUT) sur le NAS. Il contient désormais huit blocs : `sejours`, `fiche` (données techniques), `couts`, `entretien`, `carburant`, `adblue`, `pneusAchats`, `pneusPeriodes`. Le `localStorage` reste le cache local : l'appli fonctionne hors ligne, et se synchronise avec le NAS quand il est joignable. La fiche technique, les coûts et l'historique d'entretient sont donc aussi stockés sur le NAS et partagés entre appareils.
 
 ## Carnet d'entretient
 

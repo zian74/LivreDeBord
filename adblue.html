@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#1f6feb">
-  <meta name="description" content="Livre de bord — AdBlue : saisies et consommation d'AdBlue">
+  <meta name="description" content="Livre de bord — AdBlue : pleins, km depuis le dernier plein et consommation par année.">
   <title>Livre de Bord — AdBlue</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -18,13 +18,43 @@
 
   <main class="container">
     <section class="card">
-      <h2>AdBlue</h2>
-      <p class="vide">Contenu à venir : saisies AdBlue et calcul de consommation moyenne.</p>
+      <div class="card-head">
+        <h2>Ajouter un plein d'AdBlue</h2>
+        <div class="actions">
+          <span id="adblue-statut" class="nas-statut"></span>
+          <button type="submit" form="adblue-form" class="btn primaire">Enregistrer</button>
+        </div>
+      </div>
+      <form id="adblue-form" class="grid" novalidate>
+        <label class="champ">Date
+          <input type="date" id="a-date" required>
+        </label>
+        <label class="champ">Quantité (L, au 1/10ème)
+          <input type="number" id="a-litres" min="0.1" step="0.1" inputmode="decimal" placeholder="Ex. : 10,0" required>
+        </label>
+        <label class="champ">Km au compteur
+          <input type="number" id="a-km" min="0" step="1" inputmode="numeric" placeholder="Ex. : 52300" required>
+        </label>
+      </form>
+      <p class="note">Kilométrage actuel estimé : <strong id="km-actuel">—</strong> — km depuis le dernier plein : <strong id="km-depuis-dernier">—</strong></p>
+    </section>
+
+    <section class="card">
+      <h2>Par année</h2>
+      <div id="adblue-annees" class="stats-grid"></div>
+      <p id="adblue-annees-vide" class="vide" hidden>Aucun plein.</p>
+    </section>
+
+    <section class="card">
+      <h2>Historique des pleins</h2>
+      <div id="adblue-liste" class="liste"></div>
+      <p id="adblue-vide" class="vide" hidden>Aucun plein saisi.</p>
     </section>
   </main>
 
   <script src="js/model.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/adblue.js"></script>
 </body>
 </html>
