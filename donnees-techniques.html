@@ -17,7 +17,12 @@
   </header>
 
   <main class="container">
-    <section class="card">
+    <div class="onglets" role="tablist">
+      <button type="button" role="tab" aria-selected="true" class="active" data-onglet="porteur">Porteur</button>
+      <button type="button" role="tab" aria-selected="false" data-onglet="cellule">Cellule</button>
+    </div>
+
+    <section class="card panneau" id="panneau-porteur" role="tabpanel">
       <div class="card-head">
         <h2>Données techniques</h2>
         <div class="actions">
@@ -96,6 +101,11 @@
           </label>
         </div>
       </form>
+    </section>
+
+    <section class="card panneau" id="panneau-cellule" role="tabpanel" hidden>
+      <h2>Cellule</h2>
+      <p class="vide">Aucune donnée cellule renseignée pour le moment.</p>
     </section>
   </main>
 

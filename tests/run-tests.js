@@ -766,9 +766,31 @@ test("page Autonomie electrique : batterie, formulaire equipement masque, tablea
   assert.ok(sw.includes('"js/autonomie-electrique.js"'), "js/autonomie-electrique.js absent du cache SW");
 });
 
+test("navigation : ordre des pages demandé et une icône SVG devant chaque nom", function () {
+  assert.deepStrictEqual(LDB.PAGES.map(function (p) { return p.id; }), ["tbo", "sejours", "entretient", "donnees-techniques", "carburant", "adblue", "pneumatique", "gaz", "autonomie-electrique", "parametres"]);
+  for (const p of LDB.PAGES) {
+    assert.ok(p.icone && p.icone.indexOf("<svg") === 0, "icône manquante pour " + p.id);
+  }
+});
+
+test("page Données techniques : onglets Porteur/Cellule, fiche actuelle dans l'onglet Porteur", function () {
+  const html = fs.readFileSync(path.join(ROOT, "donnees-techniques.html"), "utf8");
+  assert.ok(/data-onglet="porteur"/.test(html) && /data-onglet="cellule"/.test(html), "boutons d'onglets manquants");
+  for (const id of ["panneau-porteur", "panneau-cellule", "fiche-form"]) {
+    assert.ok(html.includes('id="' + id + '"'), "donnees-techniques.html manque #" + id);
+  }
+  assert.ok(/id="panneau-cellule"[^>]*hidden/.test(html), "le panneau Cellule doit être masqué au départ");
+  const iPorteur = html.indexOf('id="panneau-porteur"');
+  const iForm = html.indexOf('id="fiche-form"');
+  const iCellule = html.indexOf('id="panneau-cellule"');
+  assert.ok(iPorteur > -1 && iPorteur < iForm && iForm < iCellule, "la fiche doit se trouver dans le panneau Porteur, avant le panneau Cellule");
+  const js = fs.readFileSync(path.join(ROOT, "js/donnees-techniques.js"), "utf8");
+  assert.ok(js.includes("activerOnglet"), "bascule des onglets absente de js/donnees-techniques.js");
+});
+
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v2"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v3"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.indexOf("fetch(e.request)") > -1 && sw.indexOf("fetch(e.request)") < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
   for (const p of LDB.PAGES) {
