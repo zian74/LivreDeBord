@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#1f6feb">
-  <meta name="description" content="Livre de bord — Données techniques du fourgon aménagé (identification, dimensions, poids, maintenance).">
+  <meta name="description" content="Livre de bord — Données techniques du fourgon aménagé (identification, dimensions, poids, maintenance) et équipements de la cellule.">
   <title>Livre de Bord — Données techniques</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -22,7 +22,7 @@
       <button type="button" role="tab" aria-selected="false" data-onglet="cellule">Cellule</button>
     </div>
 
-    <section class="card panneau" id="panneau-porteur" role="tabpanel">
+    <section class="card panneau" id="panneau-porteur" role="tabpanel" data-panneau="porteur">
       <div class="card-head">
         <h2>Données techniques</h2>
         <div class="actions">
@@ -103,11 +103,12 @@
       </form>
     </section>
 
-    <div class="panneau panneau-groupe" id="panneau-cellule" role="tabpanel" hidden>
+    <div class="panneau panneau-groupe" id="panneau-cellule" role="tabpanel" data-panneau="cellule" hidden>
       <section class="card">
         <div class="card-head">
           <h2>Équipements de la cellule</h2>
           <div class="actions">
+            <span id="cellule-statut" class="nas-statut"></span>
             <button type="button" class="btn primaire" id="btn-ajouter-equip">+ Ajouter un équipement</button>
           </div>
         </div>
@@ -157,61 +158,6 @@
             <button type="button" class="btn" id="btn-eq-annuler">Annuler</button>
           </div>
         </form>
-      </section>
-
-      <section class="card">
-        <div class="card-head">
-          <h2>Calculateur de consommation de gaz</h2>
-          <div class="actions">
-            <button type="button" class="btn primaire" id="btn-ajouter-gaz">+ Ajouter un appareil</button>
-          </div>
-        </div>
-        <table class="table" id="gaz-table">
-          <thead>
-            <tr><th>Appareil</th><th>Conso (gr/h)</th><th>Utilisation (h/j)</th><th>Conso (gr/j)</th><th></th></tr>
-          </thead>
-          <tbody id="gaz-body"></tbody>
-        </table>
-        <p id="gaz-vide" class="vide" hidden>Aucun appareil renseigné.</p>
-        <div id="gaz-resultats" class="stats-grid"></div>
-      </section>
-
-      <section class="card" id="gaz-form-carte" hidden>
-        <h2 id="gaz-titre">Ajouter un appareil</h2>
-        <form id="gaz-form" class="grid" novalidate>
-          <label class="champ large">Nom de l'équipement
-            <input type="text" id="gz-nom" maxlength="60" placeholder="Ex. : Chauffage Truma" required>
-          </label>
-          <label class="champ">Consommation (gr/h)
-            <input type="number" id="gz-conso" min="0.1" step="0.1" inputmode="decimal" placeholder="Ex. : 250" required>
-          </label>
-          <label class="champ">Heures d'utilisation / jour
-            <input type="number" id="gz-heures" min="0" step="0.1" inputmode="decimal" placeholder="Ex. : 4" required>
-          </label>
-          <div class="actions">
-            <button type="submit" class="btn primaire" id="btn-gz-enregistrer">Enregistrer</button>
-            <button type="button" class="btn" id="btn-gz-annuler">Annuler</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="card">
-        <div class="card-head">
-          <h2>Bouteilles de gaz (13 kg)</h2>
-          <div class="actions">
-            <span id="cellule-statut" class="nas-statut"></span>
-            <button type="submit" form="bouteilles-form" class="btn primaire">Enregistrer</button>
-          </div>
-        </div>
-        <form id="bouteilles-form" class="grid" novalidate>
-          <label class="champ">Lyre 1 — capacité restante (%)
-            <input type="number" id="lyre1-niveau" min="0" max="100" step="1" inputmode="numeric" placeholder="Ex. : 45">
-          </label>
-          <label class="champ">Lyre 2 — capacité restante (%)
-            <input type="number" id="lyre2-niveau" min="0" max="100" step="1" inputmode="numeric" placeholder="Ex. : 80">
-          </label>
-        </form>
-        <div id="bouteilles-resultats" class="stats-grid"></div>
       </section>
     </div>
   </main>

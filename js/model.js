@@ -288,12 +288,22 @@ LDB.calculGaz = function (appareils, lyres) {
       autonomieJours: restant !== null && consoGrJour > 0 ? restant / consoGrJour : null
     };
   }
+  const l1 = infosLyre(lyres && lyres.lyre1);
+  const l2 = infosLyre(lyres && lyres.lyre2);
+  const renseignees = [l1, l2].filter(function (l) { return l.gazRestantGr !== null; });
+  const totalGr = renseignees.length ? renseignees.reduce(function (acc, l) { return acc + l.gazRestantGr; }, 0) : null;
   return {
     consoGrH: consoGrH,
     consoGrJour: consoGrJour,
     parAppareil: parAppareil,
-    lyre1: infosLyre(lyres && lyres.lyre1),
-    lyre2: infosLyre(lyres && lyres.lyre2)
+    lyre1: l1,
+    lyre2: l2,
+    total: {
+      nbRenseignees: renseignees.length,
+      gazRestantGr: totalGr,
+      autonomieHeures: totalGr !== null && consoGrH > 0 ? totalGr / consoGrH : null,
+      autonomieJours: totalGr !== null && consoGrJour > 0 ? totalGr / consoGrJour : null
+    }
   };
 };
 

@@ -78,6 +78,24 @@ LDB.rendreNav = function () {
   }).join("");
 };
 
+LDB.activerOnglet = function (id) {
+  document.querySelectorAll(".onglets button[data-onglet]").forEach(function (b) {
+    const actif = b.getAttribute("data-onglet") === id;
+    b.classList.toggle("active", actif);
+    b.setAttribute("aria-selected", actif ? "true" : "false");
+  });
+  document.querySelectorAll(".panneau").forEach(function (p) {
+    const courant = p.getAttribute("data-panneau") || String(p.id || "").replace(/^panneau-/, "");
+    p.hidden = courant !== id;
+  });
+};
+
+LDB.lierOnglets = function () {
+  document.querySelectorAll(".onglets button[data-onglet]").forEach(function (b) {
+    b.addEventListener("click", function () { LDB.activerOnglet(b.getAttribute("data-onglet")); });
+  });
+};
+
 if (typeof document !== "undefined") {
   document.addEventListener("DOMContentLoaded", LDB.rendreNav);
 }

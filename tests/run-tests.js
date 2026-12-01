@@ -641,14 +641,33 @@ test("export v7 : blocs gaz (lyres + recharges) presents ; reimport les applique
   assert.strictEqual(LDB.Gaz.lyres.lire().lyre1.datePeremption, "2030-01-01", "import v4 ne doit pas ecraser le gaz local");
 });
 
-test("page Gaz : lyres, bouton Ajouter une recharge, formulaire, tableau + script en cache SW", function () {
+test("page Gaz : tuile Bouteilles en haut, onglets Equipements/Autonomie, lyres 1 ligne chacune sans capacité, recharges dans Equipements, calculateur + bouteilles dans Autonomie + script en cache SW", function () {
   const html = fs.readFileSync(path.join(ROOT, "gaz.html"), "utf8");
-  for (const id of ["lyres-form", "lyre1-date", "lyre2-date", "lyres-badges", "btn-ajouter-recharge", "recharge-carte", "recharge-form", "r-numero", "r-date", "recharges-body", "recharges-vide", "js/gaz.js"]) {
-    assert.ok(html.includes(id), "gaz.html manque " + id);
+  for (const id of ["bouteilles-resume", "lyres-form", "lyres-table", "lyre1-date", "lyre2-date", "badge-lyre1", "badge-lyre2", "btn-ajouter-recharge", "recharge-carte", "recharge-form", "r-numero", "r-date", "recharges-body", "recharges-vide", "gaz-table", "gaz-body", "gaz-vide", "gaz-resultats", "gaz-form-carte", "gaz-form", "gz-nom", "gz-conso", "gz-heures", "btn-ajouter-gaz", "bouteilles-form", "bouteille1-niveau", "bouteille2-niveau", "bouteilles-resultats", "autonomie-statut", "js/gaz.js"]) {
+    assert.ok(html.includes('id="' + id + '"') || html.includes(id), "gaz.html manque " + id);
   }
-  assert.ok(/id="recharge-carte"[^>]*hidden/.test(html), "la carte recharge doit etre masquee au depart");
+  for (const o of ["equipements", "autonomie"]) {
+    assert.ok(html.includes('data-onglet="' + o + '"'), "gaz.html manque l'onglet " + o);
+    assert.ok(html.includes('data-panneau="' + o + '"'), "gaz.html manque le panneau " + o);
+  }
+  assert.ok(!html.includes('id="lyre1-niveau"') && !html.includes('id="lyre2-niveau"'), "les capacités restantes ne doivent plus être saisies dans les lyres");
+  assert.ok(/id="recharge-carte"[^>]*hidden/.test(html), "la carte recharge doit être masquée au départ");
+  assert.ok(/id="panneau-autonomie"[^>]*hidden/.test(html), "le panneau Autonomie doit être masqué au départ");
+  const iResume = html.indexOf('id="bouteilles-resume"');
+  const iOnglets = html.indexOf('class="onglets"');
+  assert.ok(iResume > -1 && iOnglets > -1 && iResume < iOnglets, "la tuile Bouteilles doit être en haut, avant les onglets");
+  const iRecharges = html.indexOf('id="recharges-table"');
+  const iAutonomie = html.indexOf('id="panneau-autonomie"');
+  assert.ok(iRecharges > -1 && iRecharges < iAutonomie, "l'historique des recharges doit rester dans l'onglet Equipements");
+  const iGazTable = html.indexOf('id="gaz-table"');
+  const iBouteilles = html.indexOf('id="bouteilles-form"');
+  assert.ok(iAutonomie < iGazTable && iGazTable < iBouteilles, "calculateur et bouteilles doivent être dans l'onglet Autonomie");
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   assert.ok(sw.includes('"js/gaz.js"'), "js/gaz.js absent du cache SW");
+  const js = fs.readFileSync(path.join(ROOT, "js/gaz.js"), "utf8");
+  for (const ref of ["LDB.lierOnglets", "LDB.calculGaz", "LDB.Cellule.consoGaz", "LDB.Gaz.lyres", "bouteille1-niveau", "Bouteille 1"]) {
+    assert.ok(js.includes(ref), "js/gaz.js : référence manquante " + ref);
+  }
 });
 
 test("export v7 : blocs carburant/adblue/pneus presents ; reimport les applique", function () {
@@ -771,6 +790,8 @@ test("navigation : ordre des pages demandé et une icône SVG devant chaque nom"
   for (const p of LDB.PAGES) {
     assert.ok(p.icone && p.icone.indexOf("<svg") === 0, "icône manquante pour " + p.id);
   }
+  assert.strictEqual(typeof LDB.lierOnglets, "function");
+  assert.strictEqual(typeof LDB.activerOnglet, "function");
 });
 
 test("page Données techniques : onglets Porteur/Cellule, fiche actuelle dans l'onglet Porteur", function () {
@@ -785,7 +806,7 @@ test("page Données techniques : onglets Porteur/Cellule, fiche actuelle dans l'
   const iCellule = html.indexOf('id="panneau-cellule"');
   assert.ok(iPorteur > -1 && iPorteur < iForm && iForm < iCellule, "la fiche doit se trouver dans le panneau Porteur, avant le panneau Cellule");
   const js = fs.readFileSync(path.join(ROOT, "js/donnees-techniques.js"), "utf8");
-  assert.ok(js.includes("activerOnglet"), "bascule des onglets absente de js/donnees-techniques.js");
+  assert.ok(js.includes("LDB.lierOnglets"), "bascule des onglets absente de js/donnees-techniques.js");
 });
 
 test("Cellule : équipements CRUD + nettoyage (type invalide -> '', dimensions/litrage invalides -> null, champs texte tronqués)", function () {
@@ -854,6 +875,17 @@ test("calculGaz : conso gr/h et gr/j, gaz restant (bouteille 13 kg) selon %, aut
   assert.strictEqual(vide.lyre1.niveauPct, null);
   assert.strictEqual(vide.lyre1.gazRestantGr, null);
   assert.strictEqual(vide.lyre1.autonomieHeures, null);
+  assert.strictEqual(r.total.nbRenseignees, 2);
+  assert.strictEqual(r.total.gazRestantGr, 19500);
+  assert.ok(Math.abs(r.total.autonomieHeures - 19500 / 370) < 1e-9);
+  assert.ok(Math.abs(r.total.autonomieJours - 19500 / 1060) < 1e-9);
+  const uneSeule = LDB.calculGaz(appareils, { lyre1: { niveauPct: 50 }, lyre2: {} });
+  assert.strictEqual(uneSeule.total.nbRenseignees, 1);
+  assert.strictEqual(uneSeule.total.gazRestantGr, 6500);
+  assert.ok(Math.abs(uneSeule.total.autonomieHeures - 6500 / 370) < 1e-9);
+  assert.strictEqual(vide.total.nbRenseignees, 0);
+  assert.strictEqual(vide.total.gazRestantGr, null);
+  assert.strictEqual(vide.total.autonomieHeures, null);
 });
 
 test("lyres : niveauPct persiste (lire/ecrire + nettoyage) et hors plage -> null", function () {
@@ -898,27 +930,26 @@ test("export v7 inclut celluleEquipements/celluleConsoGaz + niveauPct des lyres 
   assert.strictEqual(LDB.Gaz.lyres.lire().lyre1.niveauPct, 10, "import v6 sans gazLyres preserve le niveau local");
 });
 
-test("page Données techniques (onglet Cellule) : équipements, calculateur gaz, bouteilles 13 kg + gaz.html niveaux + script en cache SW", function () {
+test("page Données techniques (onglet Cellule) : équipements seuls, calculateur gaz et bouteilles déplacés sur la page Gaz + script en cache SW", function () {
   const html = fs.readFileSync(path.join(ROOT, "donnees-techniques.html"), "utf8");
-  for (const id of ["panneau-cellule", "equipements-table", "equipements-body", "equipements-vide", "equip-carte", "equip-form", "eq-type", "eq-marque", "eq-modele", "eq-largeur", "eq-longueur", "eq-hauteur", "eq-litrage", "eq-serie", "eq-garantie", "btn-ajouter-equip", "gaz-table", "gaz-body", "gaz-vide", "gaz-resultats", "gaz-form-carte", "gaz-form", "gz-nom", "gz-conso", "gz-heures", "btn-ajouter-gaz", "bouteilles-form", "lyre1-niveau", "lyre2-niveau", "bouteilles-resultats", "cellule-statut"]) {
+  for (const id of ["panneau-cellule", "equipements-table", "equipements-body", "equipements-vide", "equip-carte", "equip-form", "eq-type", "eq-marque", "eq-modele", "eq-largeur", "eq-longueur", "eq-hauteur", "eq-litrage", "eq-serie", "eq-garantie", "btn-ajouter-equip", "cellule-statut"]) {
     assert.ok(html.includes('id="' + id + '"'), "donnees-techniques.html manque #" + id);
+  }
+  for (const id of ["gaz-form", "gz-nom", "bouteilles-form", "bouteille1-niveau", "bouteilles-resultats", "gaz-table"]) {
+    assert.ok(!html.includes('id="' + id + '"'), "donnees-techniques.html ne doit plus contenir #" + id + " (déplacé page Gaz)");
   }
   assert.ok(html.includes('src="js/donnees-techniques.js"'), "script de la page non chargé");
   const js = fs.readFileSync(path.join(ROOT, "js/donnees-techniques.js"), "utf8");
-  for (const ref of ["LDB.Cellule.equipements", "LDB.Cellule.consoGaz", "LDB.calculGaz", "LDB.Gaz.lyres"]) {
-    assert.ok(js.includes(ref), "js/donnees-techniques.js : référence manquante " + ref);
-  }
-  const gazHtml = fs.readFileSync(path.join(ROOT, "gaz.html"), "utf8");
-  for (const id of ["lyre1-niveau", "lyre2-niveau"]) {
-    assert.ok(gazHtml.includes('id="' + id + '"'), "gaz.html manque #" + id);
-  }
+  assert.ok(js.includes("LDB.Cellule.equipements"), "logique équipements absente de js/donnees-techniques.js");
+  assert.ok(js.includes("LDB.lierOnglets"), "bascule des onglets via LDB.lierOnglets absente");
+  assert.ok(!js.includes("LDB.calculGaz"), "le calculateur gaz ne doit plus être géré par cette page");
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   assert.ok(sw.includes('"js/donnees-techniques.js"'), "js/donnees-techniques.js absent du cache SW");
 });
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v4"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v5"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.indexOf("fetch(e.request)") > -1 && sw.indexOf("fetch(e.request)") < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
   for (const p of LDB.PAGES) {
