@@ -245,6 +245,43 @@ LDB.statutPeremption = function (datePeremption, aujourdhui) {
   return { statut: statut, joursRestants: d };
 };
 
+LDB.TENSION_BATTERIE = 12;
+
+LDB.consoUnitaireA = function (puissanceW) {
+  const p = Number(puissanceW);
+  return isNaN(p) || p <= 0 ? null : p / LDB.TENSION_BATTERIE;
+};
+
+LDB.consoJourAh = function (e) {
+  const a = LDB.consoUnitaireA(e && e.puissanceW);
+  if (a === null) return null;
+  const q = Number(e.quantite) || 0;
+  const t = Number(e.tempsH) || 0;
+  return a * t * q;
+};
+
+LDB.calculElec = function (capaciteAh, equipements) {
+  const actifs = (equipements || []).filter(function (e) { return e.actif; });
+  let totalAh = 0;
+  const parEquipement = {};
+  actifs.forEach(function (e) {
+    const c = LDB.consoJourAh(e);
+    if (c !== null && c > 0) {
+      totalAh += c;
+      parEquipement[e.id] = c;
+    }
+  });
+  const cap = Number(capaciteAh);
+  const autonomieJours = cap > 0 && totalAh > 0 ? cap / totalAh : null;
+  return {
+    totalAhJour: totalAh,
+    nbActifs: actifs.length,
+    autonomieJours: autonomieJours,
+    autonomieHeures: autonomieJours !== null ? autonomieJours * 24 : null,
+    parEquipement: parEquipement
+  };
+};
+
 LDB.aggreger = function (sejours) {
   const avecC = sejours.map(function (s) { return LDB.calculs(s); });
   const kmTotal = avecC.reduce(function (acc, c) { return acc + (c.kmParcourus || 0); }, 0);

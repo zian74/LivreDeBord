@@ -24,7 +24,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 ├── stats.html                  Page « Tableau de bord » : statistiques
 ├── parametres.html             Page « Paramètres » : statut NAS, Synchroniser, configuration WebDAV
 ├── donnees-techniques.html     Page « Données techniques » : fiche du fourgon (immatriculation, châssis, dimensions, poids, huile/batterie…)
-├── autonomie-electrique.html   Page « Calculateur d'autonomie électrique » (contenu à venir)
+├── autonomie-electrique.html   Page « Calculateur d'autonomie électrique » : batterie Ah, équipements cochables, conso Ah/j et autonomie j/h
 ├── carnet-entretient.html      Page « Carnet d'entretient » : vidange, CT, courroie, étanchéité (historique + prochaine échéance)
 ├── carburant.html              Page « Carburant » : pleins (date, L, prix, km), €/L, L/100km, stats par année
 ├── adblue.html                 Page « AdBlue » : pleins (date, L, km), km depuis dernier plein, conso par année
@@ -43,7 +43,8 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 │   ├── carburant.js            Page Carburant (LDB.Carburant, LDB.statsCarburant)
 │   ├── adblue.js               Page AdBlue (LDB.Adblue, LDB.statsAdblue)
 │   ├── pneumatique.js          Page Pneumatique (LDB.Pneus, LDB.statsPneus)
-│   └── gaz.js                  Page Gaz (LDB.Gaz : lyres, recharges)
+│   ├── gaz.js                  Page Gaz (LDB.Gaz : lyres, recharges)
+│   └── autonomie-electrique.js Page Autonomie élec. (LDB.Elec, LDB.calculElec)
 ├── manifest.webmanifest        Manifest PWA (installation sur téléphone)
 ├── sw.js                       Service worker (hors ligne ; network-first : les mises à jour de Pages sont servies dès la navigation suivante)
 ├── assets/icon.svg             Icône de l'application
@@ -72,7 +73,7 @@ Pour tester avec des données : importer `data/exemple-sejours.json` depuis la p
 
 ## Phase 2 — synchronisation NAS (WebDAV)
 
-Le module `LDB.NAS` (`js/storage.js`) parle WebDAV au NAS : un seul fichier JSON (`livre-de-bord.json`, **version 5**) est lu (GET) et écrit (PUT) sur le NAS. Il contient désormais dix blocs : `sejours`, `fiche` (données techniques), `couts`, `entretien`, `carburant`, `adblue`, `pneusAchats`, `pneusPeriodes`, `gazLyres`, `gazRecharges`. Le `localStorage` reste le cache local : l'appli fonctionne hors ligne, et se synchronise avec le NAS quand il est joignable. La fiche technique, les coûts et l'historique d'entretient sont donc aussi stockés sur le NAS et partagés entre appareils.
+Le module `LDB.NAS` (`js/storage.js`) parle WebDAV au NAS : un seul fichier JSON (`livre-de-bord.json`, **version 6**) est lu (GET) et écrit (PUT) sur le NAS. Il contient désormais douze blocs : `sejours`, `fiche` (données techniques), `couts`, `entretien`, `carburant`, `adblue`, `pneusAchats`, `pneusPeriodes`, `gazLyres`, `gazRecharges`, `elecConfig`, `elecEquipements`. Le `localStorage` reste le cache local : l'appli fonctionne hors ligne, et se synchronise avec le NAS quand il est joignable. La fiche technique, les coûts et l'historique d'entretient sont donc aussi stockés sur le NAS et partagés entre appareils.
 
 ## Carnet d'entretient
 
@@ -84,6 +85,13 @@ Règles de prochaine échéance (calculées dans `js/model.js`, `LDB.prochaineEc
 - **Contrôle d'étanchéité** : tous les ans
 
 La 1ère mise en circulation est lue dans la fiche « Données techniques » ; le kilométrage actuel est estimé au dernier trajet saisi (max des km départ/retour). Chaque type affiche un badge de statut (À jour / Bientôt ≤ 30 j ou 2 000 km / En retard) et l'historique des interventions (date, km, note), supprimable. L'historique est synchronisé sur le NAS comme le reste (bloc `entretien`).
+
+## Calculateur d'autonomie électrique
+
+- **Batterie auxiliaire** : capacité en Ah (champ dédié).
+- **Équipements** : liste avec case à cocher « inclure dans le calcul » ; par équipement : type/nom, quantité, puissance (W), temps d'utilisation/jour (h). Calculs (`js/model.js`) : consommation unitaire **A = W / 12 V**, consommation/jour **Ah/j = A × h/j × quantité**.
+- **Résultats** : consommation totale **Ah/jour** (équipements cochés uniquement), **autonomie en jours** = capacité Ah / conso Ah/j, et **autonomie en heures** (jours × 24, affichée en h min).
+- Données synchronisées sur le NAS (blocs `elecConfig`, `elecEquipements`).
 
 **Règle de synchronisation** : le champ `exporteLe` du fichier distant est comparé à l'horodatage du dernier changement local ; la version la plus récente gagne (téléchargement si le NAS est plus récent, envoi sinon). Au chargement de la page et après chaque saisie/suppression/import, une synchro est tentée automatiquement ; le bouton **Synchroniser** la force à la demande. Le statut NAS s'affiche à côté des boutons.
 
