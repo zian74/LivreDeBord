@@ -85,16 +85,43 @@ test("stockage : CRUD complet + horodatage local", function () {
   assert.strictEqual(LDB.Stockage.trouver("t1"), null);
 });
 
-test("export JSON puis reimport : aller-retour coherent", function () {
+test("export JSON v2 puis reimport : sejours + fiche + couts, aller-retour coherent", function () {
   LDB.Stockage.remplacerTout([sejourValide]);
+  LDB.Fiche.ecrire({ immatriculation: "AB-123-CD", ptac: "3500" });
+  LDB.Couts.ecrire({ achat: 42000, fraisUsage: 2500 });
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
   assert.strictEqual(exporte.application, "LivreDeBord");
+  assert.strictEqual(exporte.version, 2);
   assert.ok(exporte.exporteLe);
   assert.strictEqual(exporte.sejours.length, 1);
+  assert.strictEqual(exporte.fiche.immatriculation, "AB-123-CD");
+  assert.strictEqual(exporte.couts.achat, 42000);
   LDB.Stockage.remplacerTout([]);
+  LDB.Fiche.ecrire({});
+  LDB.Couts.ecrire({});
   const n = LDB.Stockage.importerJSON(JSON.stringify(exporte));
   assert.strictEqual(n, 1);
   assert.deepStrictEqual(LDB.valider(LDB.Stockage.trouver("t1")), []);
+  assert.strictEqual(LDB.Fiche.lire().immatriculation, "AB-123-CD");
+  assert.strictEqual(LDB.Couts.lire().fraisUsage, 2500);
+});
+
+test("import v1 (sejours seuls) : la fiche et les couts locaux sont preserves", function () {
+  LDB.Fiche.ecrire({ immatriculation: "ZZ-999-ZZ" });
+  LDB.Couts.ecrire({ achat: 1000 });
+  const texte = fs.readFileSync(path.join(ROOT, "data/exemple-sejours.json"), "utf8");
+  LDB.Stockage.importerJSON(texte);
+  assert.strictEqual(LDB.Fiche.lire().immatriculation, "ZZ-999-ZZ");
+  assert.strictEqual(LDB.Couts.lire().achat, 1000);
+});
+
+test("ecriture Fiche/Couts : bump du marqueur de synchro local", function () {
+  LDB.Stockage.marquer("2020-01-01T00:00:00.000Z");
+  LDB.Fiche.ecrire({ immatriculation: "AA-111-AA" });
+  assert.ok(LDB.Stockage.dernierSyncLocal() > "2020-01-01T00:00:00.000Z", "Fiche.ecrire doit marquer la synchro");
+  LDB.Stockage.marquer("2020-01-01T00:00:00.000Z");
+  LDB.Couts.ecrire({ fraisUsage: 10 });
+  assert.ok(LDB.Stockage.dernierSyncLocal() > "2020-01-01T00:00:00.000Z", "Couts.ecrire doit marquer la synchro");
 });
 
 test("import du fichier d'exemple : tous les sejours valides", function () {
@@ -211,6 +238,56 @@ test("NAS : synchroniser pousse quand le fichier distant est absent (404)", asyn
   const r = await LDB.NAS.synchroniser();
   assert.ok(r.ok && r.action === "envoye");
   assert.deepStrictEqual(methodes, ["GET", "PUT"]);
+});
+
+test("NAS : tirer applique aussi fiche et couts distants (format v2)", async function () {
+  LDB.Stockage.remplacerTout([sejourValide]);
+  LDB.Stockage.marquer("2020-01-01T00:00:00.000Z");
+  LDB.Fiche.ecrire({ immatriculation: "LOCAL-1" });
+  const distant = {
+    application: "LivreDeBord", version: 2, exporteLe: "2032-01-01T00:00:00.000Z",
+    sejours: [{ id: "n5", nom: "Distant", dateDebut: "2025-03-01", dateFin: "2025-03-04", kmDepart: 5, kmRetour: 305, stationnement: "Mixte", meteo: "Frais" }],
+    fiche: { immatriculation: "NAS-42", ptac: "3500" },
+    couts: { achat: 50000, fraisUsage: 3000 }
+  };
+  global.fetch = async function () {
+    return { ok: true, status: 200, text: async () => JSON.stringify(distant) };
+  };
+  LDB.NAS.configurer({ url: "https://nas.local/f.json", active: true });
+  const r = await LDB.NAS.tirer();
+  assert.ok(r.ok && r.action === "telecharge");
+  assert.strictEqual(LDB.Fiche.lire().immatriculation, "NAS-42");
+  assert.strictEqual(LDB.Fiche.lire().ptac, "3500");
+  assert.strictEqual(LDB.Couts.lire().achat, 50000);
+  assert.strictEqual(LDB.Stockage.trouver("n5").nom, "Distant");
+});
+
+test("NAS : apres modif locale de la fiche, synchroniser pousse (ne ecrase pas)", async function () {
+  LDB.Stockage.remplacerTout([sejourValide]);
+  LDB.Stockage.marquer("2020-01-01T00:00:00.000Z");
+  const distant = {
+    application: "LivreDeBord", version: 2, exporteLe: "2021-01-01T00:00:00.000Z",
+    sejours: [sejourValide],
+    fiche: { immatriculation: "ANCIEN" },
+    couts: { achat: null, fraisUsage: null }
+  };
+  const appels = [];
+  let bodyPut = null;
+  global.fetch = async function (url, opts) {
+    const m = (opts && opts.method) || "GET";
+    appels.push(m);
+    if (m === "GET") return { ok: true, status: 200, text: async () => JSON.stringify(distant) };
+    bodyPut = JSON.parse(opts.body);
+    return { ok: true, status: 201, text: async () => "" };
+  };
+  LDB.NAS.configurer({ url: "https://nas.local/f.json", active: true });
+  LDB.Fiche.ecrire({ immatriculation: "NOUVEAU" });
+  const r = await LDB.NAS.synchroniser();
+  assert.ok(r.ok && r.action === "envoye", "la modif locale de la fiche doit partir en push");
+  assert.deepStrictEqual(appels, ["GET", "PUT"]);
+  assert.strictEqual(bodyPut.version, 2);
+  assert.strictEqual(bodyPut.fiche.immatriculation, "NOUVEAU");
+  assert.strictEqual(LDB.Fiche.lire().immatriculation, "NOUVEAU");
 });
 
 test("NAS : synchroniser tire quand le distant est plus recent", async function () {

@@ -62,7 +62,14 @@ LDB.Stockage = (function () {
     },
     exporterJSON: function () {
       return JSON.stringify(
-        { application: "LivreDeBord", version: 1, exporteLe: new Date().toISOString(), sejours: lireTout() },
+        {
+          application: "LivreDeBord",
+          version: 2,
+          exporteLe: new Date().toISOString(),
+          sejours: lireTout(),
+          fiche: LDB.Fiche ? LDB.Fiche.lire() : {},
+          couts: LDB.Couts ? LDB.Couts.lire() : { achat: null, fraisUsage: null }
+        },
         null,
         2
       );
@@ -75,6 +82,10 @@ LDB.Stockage = (function () {
         .filter(function (s) { return s && s.id && s.nom; })
         .map(normaliser);
       ecrireTout(nettoyes);
+      if (!Array.isArray(data)) {
+        if (data.fiche && typeof data.fiche === "object") LDB.Fiche.ecrire(data.fiche);
+        if (data.couts && typeof data.couts === "object") LDB.Couts.ecrire(data.couts);
+      }
       marquer();
       return nettoyes.length;
     },
@@ -116,6 +127,7 @@ LDB.Fiche = (function () {
     ecrire: function (f) {
       const propre = nettoyer(f);
       localStorage.setItem(CLE, JSON.stringify(propre));
+      LDB.Stockage.marquer();
       return propre;
     }
   };
@@ -141,6 +153,7 @@ LDB.Couts = (function () {
       achat: c && c.achat !== null && c.achat !== undefined && c.achat !== "" && !isNaN(Number(c.achat)) ? Number(c.achat) : null,
       fraisUsage: c && c.fraisUsage !== null && c.fraisUsage !== undefined && c.fraisUsage !== "" && !isNaN(Number(c.fraisUsage)) ? Number(c.fraisUsage) : null
     }));
+    LDB.Stockage.marquer();
   }
 
   return { lire: lire, ecrire: ecrire };
@@ -217,6 +230,13 @@ LDB.NAS = (function () {
     return sejours.filter(function (s) { return s && s.id && s.nom; }).map(LDB.Stockage.normaliser);
   }
 
+  function appliquerExtras(donnees) {
+    if (donnees && typeof donnees === "object" && !Array.isArray(donnees)) {
+      if (donnees.fiche && typeof donnees.fiche === "object") LDB.Fiche.ecrire(donnees.fiche);
+      if (donnees.couts && typeof donnees.couts === "object") LDB.Couts.ecrire(donnees.couts);
+    }
+  }
+
   async function tirer() {
     const r = await lireDistante();
     if (!r.ok) return r;
@@ -226,6 +246,7 @@ LDB.NAS = (function () {
     const local = LDB.Stockage.dernierSyncLocal();
     if (distant > local) {
       LDB.Stockage.remplacerTout(sejours);
+      appliquerExtras(r.donnees);
       LDB.Stockage.marquer(distant || new Date().toISOString());
       return { ok: true, statut: r.statut, action: "telecharge", nb: sejours.length, exporteLe: distant };
     }

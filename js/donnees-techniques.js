@@ -33,7 +33,14 @@
       ev.preventDefault();
       LDB.Fiche.ecrire(lireForm());
       statut("Fiche enregistrée", true);
+      if (LDB.NAS.actif()) LDB.NAS.pousser();
     });
+
+    if (LDB.NAS.actif()) {
+      LDB.NAS.synchroniser().then(function (r) {
+        if (r && r.ok && r.action === "telecharge") remplir(LDB.Fiche.lire());
+      });
+    }
   }
 
   document.addEventListener("DOMContentLoaded", initialiser);
