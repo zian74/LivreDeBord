@@ -19,6 +19,17 @@
     }
   }
 
+  function activerOnglet(id) {
+    document.querySelectorAll(".onglets button").forEach(function (b) {
+      const actif = b.getAttribute("data-onglet") === id;
+      b.classList.toggle("active", actif);
+      b.setAttribute("aria-selected", actif ? "true" : "false");
+    });
+    document.querySelectorAll(".panneau").forEach(function (p) {
+      p.hidden = p.id !== "panneau-" + id;
+    });
+  }
+
   function statut(msg, ok) {
     const el = $("fiche-statut");
     if (!el) return;
@@ -27,6 +38,9 @@
   }
 
   function initialiser() {
+    document.querySelectorAll(".onglets button").forEach(function (b) {
+      b.addEventListener("click", function () { activerOnglet(b.getAttribute("data-onglet")); });
+    });
     remplir(LDB.Fiche.lire());
     ["ptac", "pvom"].forEach(function (id) { $(id).addEventListener("input", majChargeUtile); });
     $("fiche-form").addEventListener("submit", function (ev) {
