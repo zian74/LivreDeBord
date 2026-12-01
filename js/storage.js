@@ -105,7 +105,7 @@ LDB.Stockage = (function () {
       return JSON.stringify(
         {
           application: "LivreDeBord",
-          version: 4,
+          version: 5,
           exporteLe: new Date().toISOString(),
           sejours: lireTout(),
           fiche: LDB.Fiche ? LDB.Fiche.lire() : {},
@@ -114,7 +114,9 @@ LDB.Stockage = (function () {
           carburant: LDB.Carburant ? LDB.Carburant.lister() : [],
           adblue: LDB.Adblue ? LDB.Adblue.lister() : [],
           pneusAchats: LDB.Pneus ? LDB.Pneus.achats.lister() : [],
-          pneusPeriodes: LDB.Pneus ? LDB.Pneus.periodes.lister() : []
+          pneusPeriodes: LDB.Pneus ? LDB.Pneus.periodes.lister() : [],
+          gazLyres: LDB.Gaz ? LDB.Gaz.lyres.lire() : { lyre1: {}, lyre2: {} },
+          gazRecharges: LDB.Gaz ? LDB.Gaz.recharges.lister() : []
         },
         null,
         2
@@ -136,6 +138,8 @@ LDB.Stockage = (function () {
         if (Array.isArray(data.adblue)) LDB.Adblue.remplacerTout(data.adblue);
         if (Array.isArray(data.pneusAchats)) LDB.Pneus.achats.remplacerTout(data.pneusAchats);
         if (Array.isArray(data.pneusPeriodes)) LDB.Pneus.periodes.remplacerTout(data.pneusPeriodes);
+        if (data.gazLyres && typeof data.gazLyres === "object") LDB.Gaz.lyres.ecrire(data.gazLyres);
+        if (Array.isArray(data.gazRecharges)) LDB.Gaz.recharges.remplacerTout(data.gazRecharges);
       }
       marquer();
       return nettoyes.length;
@@ -301,6 +305,41 @@ LDB.Pneus = {
   })
 };
 
+function nettoyerLyre(l) {
+  return {
+    datePeremption: l && typeof l.datePeremption === "string" ? l.datePeremption : "",
+    note: l && l.note !== null && l.note !== undefined ? String(l.note) : ""
+  };
+}
+
+LDB.Gaz = {
+  lyres: {
+    CLE: "livredebord.gaz.lyres.v1",
+    lire: function () {
+      try {
+        const d = JSON.parse(localStorage.getItem(this.CLE)) || {};
+        return { lyre1: nettoyerLyre(d.lyre1), lyre2: nettoyerLyre(d.lyre2) };
+      } catch (e) {
+        return { lyre1: nettoyerLyre({}), lyre2: nettoyerLyre({}) };
+      }
+    },
+    ecrire: function (obj) {
+      localStorage.setItem(this.CLE, JSON.stringify({
+        lyre1: nettoyerLyre(obj && obj.lyre1),
+        lyre2: nettoyerLyre(obj && obj.lyre2)
+      }));
+      LDB.Stockage.marquer();
+    }
+  },
+  recharges: moduleListe("livredebord.gaz.recharges.v1", function (e) {
+    return {
+      id: String((e && e.id) || LDB.nouvelId()),
+      numero: e && e.numero !== null && e.numero !== undefined ? String(e.numero).trim() : "",
+      dateMiseEnService: e && typeof e.dateMiseEnService === "string" ? e.dateMiseEnService : ""
+    };
+  })
+};
+
 LDB.NAS = (function () {
   const CLE_CFG = "livredebord.nas.config.v1";
 
@@ -381,6 +420,8 @@ LDB.NAS = (function () {
       if (Array.isArray(donnees.adblue)) LDB.Adblue.remplacerTout(donnees.adblue);
       if (Array.isArray(donnees.pneusAchats)) LDB.Pneus.achats.remplacerTout(donnees.pneusAchats);
       if (Array.isArray(donnees.pneusPeriodes)) LDB.Pneus.periodes.remplacerTout(donnees.pneusPeriodes);
+      if (donnees.gazLyres && typeof donnees.gazLyres === "object") LDB.Gaz.lyres.ecrire(donnees.gazLyres);
+      if (Array.isArray(donnees.gazRecharges)) LDB.Gaz.recharges.remplacerTout(donnees.gazRecharges);
     }
   }
 

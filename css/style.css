@@ -254,6 +254,27 @@ body {
 .badge.statut-retard { background: #b91c1c; }
 .badge.en-cours { background: var(--accent); }
 
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--bord);
+  font-size: 0.9rem;
+}
+
+.table th {
+  color: var(--texte-doux);
+  font-weight: 600;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 .echeance {
   margin: 0.3rem 0 0.6rem;
 }
