@@ -116,36 +116,6 @@
     });
   }
 
-  function exporter() {
-    const blob = new Blob([LDB.Stockage.exporterJSON()], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    const d = new Date();
-    const pad = function (n) { return String(n).padStart(2, "0"); };
-    a.href = url;
-    a.download = "livre-de-bord-" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + ".json";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
-
-  function importer(fichier) {
-    const lecteur = new FileReader();
-    lecteur.onload = function () {
-      try {
-        const nb = LDB.Stockage.importerJSON(String(lecteur.result));
-        reinitialiserFormulaire();
-        rendreListe();
-        pousserSiNas();
-        alert(nb + " séjour(s) importé(s).");
-      } catch (e) {
-        alert("Import impossible : " + e.message);
-      }
-    };
-    lecteur.readAsText(fichier);
-  }
-
   function initialiser() {
     remplirSelects();
 
@@ -182,13 +152,6 @@
           pousserSiNas();
         }
       }
-    });
-
-    $("btn-exporter").addEventListener("click", exporter);
-    $("input-importer").addEventListener("change", function (ev) {
-      const fichier = ev.target.files && ev.target.files[0];
-      if (fichier) importer(fichier);
-      ev.target.value = "";
     });
 
     rendreListe();
