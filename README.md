@@ -67,7 +67,7 @@ Pour tester avec des données : importer `data/exemple-sejours.json` depuis la p
 
 ## Phase 2 — synchronisation NAS (WebDAV)
 
-Le module `LDB.NAS` (`js/storage.js`) parle WebDAV au NAS : un seul fichier JSON (`livre-de-bord.json`) est lu (GET) et écrit (PUT) sur le NAS. Le `localStorage` reste le cache local : l'appli fonctionne hors ligne, et se synchronise avec le NAS quand il est joignable.
+Le module `LDB.NAS` (`js/storage.js`) parle WebDAV au NAS : un seul fichier JSON (`livre-de-bord.json`, **version 2**) est lu (GET) et écrit (PUT) sur le NAS. Il contient désormais trois blocs : `sejours`, `fiche` (données techniques du fourgon) et `couts` (achat + frais d'usage). Le `localStorage` reste le cache local : l'appli fonctionne hors ligne, et se synchronise avec le NAS quand il est joignable. La fiche technique et les coûts sont donc aussi stockés sur le NAS et partagés entre appareils.
 
 **Règle de synchronisation** : le champ `exporteLe` du fichier distant est comparé à l'horodatage du dernier changement local ; la version la plus récente gagne (téléchargement si le NAS est plus récent, envoi sinon). Au chargement de la page et après chaque saisie/suppression/import, une synchro est tentée automatiquement ; le bouton **Synchroniser** la force à la demande. Le statut NAS s'affiche à côté des boutons.
 
