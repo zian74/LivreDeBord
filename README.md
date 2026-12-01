@@ -29,7 +29,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 ├── carburant.html              Page « Carburant » : pleins (date, L, prix, km), €/L, L/100km, stats par année
 ├── adblue.html                 Page « AdBlue » : pleins (date, L, km), km depuis dernier plein, conso par année
 ├── pneumatique.html            Page « Pneumatique » : achats de pneus + jeux été/hiver (pose/retrait, km, jours)
-├── gaz.html                    Page « Gaz » : tuile Bouteilles (13 kg) en haut + onglets Equipements (péremption des 2 lyres, recharges) et Autonomie (calculateur de conso gaz, bouteilles 13 kg et autonomie)
+├── gaz.html                    Page « Gaz » : tuile Bouteilles (13 kg) en haut (capacités restantes + autonomie) + onglets Equipements (lyres, recharges auto-numérotées avec bouteille concernée remise à 100 %) et Autonomie (calculateur de conso gaz)
 ├── css/style.css               Feuille de style responsive (mobile → PC)
 ├── js/
 │   ├── model.js                Enums, validation et calculs (durée, nuits, km)
@@ -43,7 +43,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 │   ├── carburant.js            Page Carburant (LDB.Carburant, LDB.statsCarburant)
 │   ├── adblue.js               Page AdBlue (LDB.Adblue, LDB.statsAdblue)
 │   ├── pneumatique.js          Page Pneumatique (LDB.Pneus, LDB.statsPneus)
-│   ├── gaz.js                  Page Gaz (LDB.Gaz : lyres, recharges ; onglet Autonomie : appareils gaz cochables LDB.Cellule.consoGaz, LDB.calculGaz, bouteilles 13 kg)
+│   ├── gaz.js                  Page Gaz (LDB.Gaz : lyres, recharges avec n° auto LDB.prochainNumeroRecharge ; tuile Bouteilles 13 kg ; onglet Autonomie : appareils gaz cochables LDB.Cellule.consoGaz, LDB.calculGaz)
 │   └── autonomie-electrique.js Page Autonomie élec. (LDB.Elec, LDB.calculElec)
 ├── manifest.webmanifest        Manifest PWA (installation sur téléphone)
 ├── sw.js                       Service worker (hors ligne ; network-first : les mises à jour de Pages sont servies dès la navigation suivante)

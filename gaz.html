@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#1f6feb">
-  <meta name="description" content="Livre de bord — Gaz : tuile Bouteilles (13 kg), onglets Equipements (lyres, recharges) et Autonomie (calculateur de conso gaz, bouteilles).">
+  <meta name="description" content="Livre de bord — Gaz : tuile Bouteilles (13 kg) avec capacités restantes, onglets Equipements (lyres, recharges) et Autonomie (calculateur de conso gaz).">
   <title>Livre de Bord — Gaz</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -20,8 +20,20 @@
     <section class="card">
       <div class="card-head">
         <h2>Bouteilles (13 kg)</h2>
+        <div class="actions">
+          <span id="bouteilles-statut" class="nas-statut"></span>
+          <button type="submit" form="bouteilles-form" class="btn primaire">Enregistrer</button>
+        </div>
       </div>
-      <div id="bouteilles-resume" class="stats-grid"></div>
+      <form id="bouteilles-form" class="grid" novalidate>
+        <label class="champ">Bouteille 1 — capacité restante (%)
+          <input type="number" id="bouteille1-niveau" min="0" max="100" step="1" inputmode="numeric" placeholder="Ex. : 45">
+        </label>
+        <label class="champ">Bouteille 2 — capacité restante (%)
+          <input type="number" id="bouteille2-niveau" min="0" max="100" step="1" inputmode="numeric" placeholder="Ex. : 80">
+        </label>
+      </form>
+      <div id="bouteilles-resultats" class="stats-grid"></div>
     </section>
 
     <div class="onglets" role="tablist">
@@ -62,12 +74,16 @@
       <section class="card" id="recharge-carte" hidden>
         <h2>Ajouter une recharge</h2>
         <form id="recharge-form" class="grid" novalidate>
-          <label class="champ">Numéro de bouteille
-            <input type="text" id="r-numero" maxlength="30" placeholder="Ex. : 13 kg n° 48213" required>
+          <label class="champ">Bouteille concernée
+            <select id="r-bouteille" required>
+              <option value="1">Bouteille 1</option>
+              <option value="2">Bouteille 2</option>
+            </select>
           </label>
           <label class="champ">Date de mise en service
             <input type="date" id="r-date" required>
           </label>
+          <p class="note">Le numéro de bouteille est attribué automatiquement (incrémenté à chaque recharge). La recharge remet la capacité restante de la bouteille concernée à 100 %.</p>
           <div class="actions">
             <button type="submit" class="btn primaire">Enregistrer</button>
             <button type="button" class="btn" id="btn-recharge-annuler">Annuler</button>
@@ -84,7 +100,7 @@
         </div>
         <table class="table" id="recharges-table">
           <thead>
-            <tr><th>Numéro de bouteille</th><th>Mise en service</th><th>Âge</th><th></th></tr>
+            <tr><th>Numéro</th><th>Bouteille</th><th>Mise en service</th><th>Âge</th><th></th></tr>
           </thead>
           <tbody id="recharges-body"></tbody>
         </table>
@@ -131,25 +147,6 @@
             <button type="button" class="btn" id="btn-gz-annuler">Annuler</button>
           </div>
         </form>
-      </section>
-
-      <section class="card">
-        <div class="card-head">
-          <h2>Bouteilles de gaz (13 kg)</h2>
-          <div class="actions">
-            <span id="autonomie-statut" class="nas-statut"></span>
-            <button type="submit" form="bouteilles-form" class="btn primaire">Enregistrer</button>
-          </div>
-        </div>
-        <form id="bouteilles-form" class="grid" novalidate>
-          <label class="champ">Bouteille 1 — capacité restante (%)
-            <input type="number" id="bouteille1-niveau" min="0" max="100" step="1" inputmode="numeric" placeholder="Ex. : 45">
-          </label>
-          <label class="champ">Bouteille 2 — capacité restante (%)
-            <input type="number" id="bouteille2-niveau" min="0" max="100" step="1" inputmode="numeric" placeholder="Ex. : 80">
-          </label>
-        </form>
-        <div id="bouteilles-resultats" class="stats-grid"></div>
       </section>
     </div>
   </main>

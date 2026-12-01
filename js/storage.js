@@ -345,6 +345,7 @@ LDB.Gaz = {
     return {
       id: String((e && e.id) || LDB.nouvelId()),
       numero: e && e.numero !== null && e.numero !== undefined ? String(e.numero).trim() : "",
+      bouteille: e && String(e.bouteille) === "2" ? "2" : "1",
       dateMiseEnService: e && typeof e.dateMiseEnService === "string" ? e.dateMiseEnService : ""
     };
   })

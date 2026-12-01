@@ -235,6 +235,15 @@ LDB.statsPneus = function (achats, periodes, kmActuel, aujourdhui) {
   return { parJeu: parJeu, achatsNb: (achats || []).length, achatsCoutTotal: achatsTotal };
 };
 
+LDB.prochainNumeroRecharge = function (recharges) {
+  let max = 0;
+  (recharges || []).forEach(function (r) {
+    const n = parseInt(r && r.numero, 10);
+    if (!isNaN(n) && n > max) max = n;
+  });
+  return String(max + 1);
+};
+
 LDB.JOURS_ALERTE_PEREMPTION = 60;
 
 LDB.statutPeremption = function (datePeremption, aujourdhui) {
