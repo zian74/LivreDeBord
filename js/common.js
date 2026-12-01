@@ -31,6 +31,14 @@ LDB.fmtNuits = function (nuits) {
   return nuits + (nuits > 1 ? " nuits" : " nuit");
 };
 
+LDB.fmtHeures = function (h) {
+  if (h === null || h === undefined || isNaN(Number(h))) return "—";
+  const total = Number(h);
+  const hh = Math.floor(total);
+  const mm = Math.round((total - hh) * 60);
+  return hh + " h " + String(mm).padStart(2, "0") + " min";
+};
+
 LDB.fmtEuros = function (n) {
   if (n === null || n === undefined || isNaN(Number(n))) return "—";
   return Number(n).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";

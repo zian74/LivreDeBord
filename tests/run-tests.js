@@ -33,7 +33,7 @@ const sejourValide = {
 };
 
 test("syntaxe de tous les fichiers JS", function () {
-  const fichiers = ["js/model.js", "js/storage.js", "js/common.js", "js/app.js", "js/stats.js", "js/parametres.js", "js/donnees-techniques.js", "js/carnet-entretient.js", "js/carburant.js", "js/adblue.js", "js/pneumatique.js", "js/gaz.js", "sw.js", "tests/run-tests.js"];
+  const fichiers = ["js/model.js", "js/storage.js", "js/common.js", "js/app.js", "js/stats.js", "js/parametres.js", "js/donnees-techniques.js", "js/carnet-entretient.js", "js/carburant.js", "js/adblue.js", "js/pneumatique.js", "js/gaz.js", "js/autonomie-electrique.js", "sw.js", "tests/run-tests.js"];
   for (const f of fichiers) {
     execFileSync(process.execPath, ["--check", path.join(ROOT, f)]);
   }
@@ -85,14 +85,14 @@ test("stockage : CRUD complet + horodatage local", function () {
   assert.strictEqual(LDB.Stockage.trouver("t1"), null);
 });
 
-test("export JSON v5 puis reimport : sejours + fiche + couts + entretien + carburant/adblue/pneus, aller-retour coherent", function () {
+test("export JSON v6 puis reimport : sejours + fiche + couts + entretien + carburant/adblue/pneus + gaz + elec, aller-retour coherent", function () {
   LDB.Stockage.remplacerTout([sejourValide]);
   LDB.Fiche.ecrire({ immatriculation: "AB-123-CD", ptac: "3500" });
   LDB.Couts.ecrire({ achat: 42000, fraisUsage: 2500 });
   LDB.Entretien.remplacerTout([{ id: "e1", type: "vidange", date: "2024-01-10", km: 50000, note: "5W30" }]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
   assert.strictEqual(exporte.application, "LivreDeBord");
-  assert.strictEqual(exporte.version, 5);
+  assert.strictEqual(exporte.version, 6);
   assert.ok(exporte.exporteLe);
   assert.strictEqual(exporte.sejours.length, 1);
   assert.strictEqual(exporte.fiche.immatriculation, "AB-123-CD");
@@ -372,7 +372,7 @@ test("NAS : apres modif locale de la fiche, synchroniser pousse (ne ecrase pas)"
   const r = await LDB.NAS.synchroniser();
   assert.ok(r.ok && r.action === "envoye", "la modif locale de la fiche doit partir en push");
   assert.deepStrictEqual(appels, ["GET", "PUT"]);
-  assert.strictEqual(bodyPut.version, 5);
+  assert.strictEqual(bodyPut.version, 6);
   assert.strictEqual(bodyPut.fiche.immatriculation, "NOUVEAU");
   assert.strictEqual(LDB.Fiche.lire().immatriculation, "NOUVEAU");
 });
@@ -616,7 +616,7 @@ test("Gaz : lyres (lire/ecrire + marqueur synchro) et recharges (CRUD + nettoyag
   assert.strictEqual(LDB.Gaz.recharges.lister().length, 1);
 });
 
-test("export v5 : blocs gaz (lyres + recharges) presents ; reimport les applique ; v4 preserve le gaz local", function () {
+test("export v6 : blocs gaz (lyres + recharges) presents ; reimport les applique ; v5 preserve le gaz local", function () {
   LDB.Gaz.lyres.ecrire({ lyre1: { datePeremption: "2027-05-01" }, lyre2: { datePeremption: "" } });
   LDB.Gaz.recharges.remplacerTout([{ id: "g1", numero: "13kg n°1", dateMiseEnService: "2025-02-01" }]);
   LDB.Carburant.remplacerTout([{ id: "c1", date: "2025-01-10", litres: 40, prixTotal: 60, km: 10000 }]);
@@ -624,7 +624,7 @@ test("export v5 : blocs gaz (lyres + recharges) presents ; reimport les applique
   LDB.Pneus.achats.remplacerTout([{ id: "pa1", date: "2025-03-01", marque: "Michelin", modele: "Agilis", dimension: "225/75 R16C", charge: "121", vitesse: "R", prix: 520 }]);
   LDB.Pneus.periodes.remplacerTout([{ id: "p1", jeu: "ete", poseDate: "2025-03-01", poseKm: 10000, retraitDate: "2025-11-01", retraitKm: 12000 }]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
-  assert.strictEqual(exporte.version, 5);
+  assert.strictEqual(exporte.version, 6);
   assert.strictEqual(exporte.gazLyres.lyre1.datePeremption, "2027-05-01");
   assert.strictEqual(exporte.gazRecharges.length, 1);
   assert.strictEqual(exporte.carburant.length, 1);
@@ -651,13 +651,13 @@ test("page Gaz : lyres, bouton Ajouter une recharge, formulaire, tableau + scrip
   assert.ok(sw.includes('"js/gaz.js"'), "js/gaz.js absent du cache SW");
 });
 
-test("export v5 : blocs carburant/adblue/pneus presents ; reimport les applique", function () {
+test("export v6 : blocs carburant/adblue/pneus presents ; reimport les applique", function () {
   LDB.Carburant.remplacerTout([{ id: "c1", date: "2025-01-10", litres: 40, prixTotal: 60, km: 10000 }]);
   LDB.Adblue.remplacerTout([{ id: "a1", date: "2025-01-05", litres: 10, km: 10000 }]);
   LDB.Pneus.achats.remplacerTout([{ id: "pa1", date: "2025-03-01", marque: "Michelin", modele: "Agilis", dimension: "225/75 R16C", charge: "121", vitesse: "R", prix: 520 }]);
   LDB.Pneus.periodes.remplacerTout([{ id: "p1", jeu: "ete", poseDate: "2025-03-01", poseKm: 10000, retraitDate: "2025-11-01", retraitKm: 12000 }]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
-  assert.strictEqual(exporte.version, 5);
+  assert.strictEqual(exporte.version, 6);
   assert.strictEqual(exporte.carburant.length, 1);
   assert.strictEqual(exporte.adblue.length, 1);
   assert.strictEqual(exporte.pneusAchats[0].marque, "Michelin");
@@ -687,6 +687,83 @@ test("pages Carburant/AdBlue/Pneumatique : formulaires + scripts charges et en c
     }
     assert.ok(sw.includes('"' + ids[ids.length - 1] + '"'), "sw.js ne cache pas " + ids[ids.length - 1]);
   }
+});
+
+test("calcul elec : A = W/12, Ah/j = A*h*qté, autonomie jours/heures sur batterie Ah", function () {
+  assert.strictEqual(LDB.consoUnitaireA(120), 10);
+  assert.strictEqual(LDB.consoUnitaireA(0), null);
+  assert.strictEqual(LDB.consoUnitaireA("abc"), null);
+  assert.strictEqual(LDB.consoJourAh({ puissanceW: 120, tempsH: 2, quantite: 3 }), 60);
+  const equips = [
+    { id: "e1", nom: "Frigo", actif: true, quantite: 1, puissanceW: 120, tempsH: 2 },
+    { id: "e2", nom: "TV", actif: false, quantite: 1, puissanceW: 60, tempsH: 5 },
+    { id: "e3", nom: "LED", actif: true, quantite: 2, puissanceW: 60, tempsH: 1 }
+  ];
+  const r = LDB.calculElec(100, equips);
+  assert.strictEqual(r.nbActifs, 2);
+  assert.strictEqual(r.totalAhJour, 20 + 10);
+  assert.ok(Math.abs(r.autonomieJours - 100 / 30) < 1e-9);
+  assert.ok(Math.abs(r.autonomieHeures - 100 / 30 * 24) < 1e-9);
+  assert.strictEqual(r.parEquipement.e1, 20);
+  assert.strictEqual(r.parEquipement.e3, 10);
+  assert.ok(!("e2" in r.parEquipement), "équipement décoché exclu");
+  const vide = LDB.calculElec(100, []);
+  assert.strictEqual(vide.totalAhJour, 0);
+  assert.strictEqual(vide.autonomieJours, null);
+  assert.strictEqual(LDB.calculElec(null, equips).autonomieJours, null);
+  assert.strictEqual(LDB.fmtHeures(80), "80 h 00 min");
+  assert.strictEqual(LDB.fmtHeures(3.5), "3 h 30 min");
+  assert.strictEqual(LDB.fmtHeures(null), "—");
+});
+
+test("Elec : config batterie + equipements (CRUD, nettoyage, actif, marqueur synchro)", function () {
+  LDB.Stockage.marquer("2020-01-01T00:00:00.000Z");
+  LDB.Elec.config.ecrire({ capaciteAh: "100" });
+  assert.ok(LDB.Stockage.dernierSyncLocal() > "2020-01-01T00:00:00.000Z");
+  assert.strictEqual(LDB.Elec.config.lire().capaciteAh, 100);
+  LDB.Elec.config.ecrire({ capaciteAh: -5 });
+  assert.strictEqual(LDB.Elec.config.lire().capaciteAh, null);
+  LDB.Elec.equipements.remplacerTout([]);
+  LDB.Elec.equipements.enregistrer({ id: "e1", nom: " Frigo ", actif: 1, quantite: "2", puissanceW: "60", tempsH: "3.5" });
+  const e = LDB.Elec.equipements.lister()[0];
+  assert.strictEqual(e.nom, "Frigo");
+  assert.strictEqual(e.actif, true);
+  assert.strictEqual(e.quantite, 2);
+  assert.strictEqual(e.puissanceW, 60);
+  assert.strictEqual(e.tempsH, 3.5);
+  LDB.Elec.equipements.enregistrer({ id: "e1", actif: false });
+  assert.strictEqual(LDB.Elec.equipements.lister()[0].actif, false);
+});
+
+test("export v6 inclut elecConfig/elecEquipements ; reimport les applique ; v5 preserve l'elec local", function () {
+  LDB.Elec.config.ecrire({ capaciteAh: 100 });
+  LDB.Elec.equipements.remplacerTout([{ id: "e1", nom: "Frigo", actif: true, quantite: 1, puissanceW: 120, tempsH: 2 }]);
+  LDB.Carburant.remplacerTout([{ id: "c1", date: "2025-01-10", litres: 40, prixTotal: 60, km: 10000 }]);
+  const exporte = JSON.parse(LDB.Stockage.exporterJSON());
+  assert.strictEqual(exporte.version, 6);
+  assert.strictEqual(exporte.elecConfig.capaciteAh, 100);
+  assert.strictEqual(exporte.elecEquipements.length, 1);
+  LDB.Elec.config.ecrire({ capaciteAh: null });
+  LDB.Elec.equipements.remplacerTout([]);
+  LDB.Stockage.importerJSON(JSON.stringify(exporte));
+  assert.strictEqual(LDB.Elec.config.lire().capaciteAh, 100);
+  assert.strictEqual(LDB.Elec.equipements.lister().length, 1);
+  const v5 = JSON.parse(JSON.stringify(exporte));
+  delete v5.elecConfig;
+  delete v5.elecEquipements;
+  LDB.Elec.config.ecrire({ capaciteAh: 200 });
+  LDB.Stockage.importerJSON(JSON.stringify(v5));
+  assert.strictEqual(LDB.Elec.config.lire().capaciteAh, 200, "import v5 ne doit pas ecraser l'elec local");
+});
+
+test("page Autonomie electrique : batterie, formulaire equipement masque, tableau, resultats + script en cache SW", function () {
+  const html = fs.readFileSync(path.join(ROOT, "autonomie-electrique.html"), "utf8");
+  for (const id of ["batterie-form", "b-capacite", "equipement-carte", "equipement-form", "e-nom", "e-quantite", "e-puissance", "e-temps", "e-actif", "btn-ajouter-equipement", "equipements-body", "elec-resultats", "js/autonomie-electrique.js"]) {
+    assert.ok(html.includes(id), "autonomie-electrique.html manque " + id);
+  }
+  assert.ok(/id="equipement-carte"[^>]*hidden/.test(html), "la carte équipement doit etre masquee au depart");
+  const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  assert.ok(sw.includes('"js/autonomie-electrique.js"'), "js/autonomie-electrique.js absent du cache SW");
 });
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {

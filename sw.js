@@ -23,6 +23,7 @@ const COFFRE = [
   "js/adblue.js",
   "js/pneumatique.js",
   "js/gaz.js",
+  "js/autonomie-electrique.js",
   "manifest.webmanifest",
   "assets/icon.svg"
 ];

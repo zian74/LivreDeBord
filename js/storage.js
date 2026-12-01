@@ -105,7 +105,7 @@ LDB.Stockage = (function () {
       return JSON.stringify(
         {
           application: "LivreDeBord",
-          version: 5,
+          version: 6,
           exporteLe: new Date().toISOString(),
           sejours: lireTout(),
           fiche: LDB.Fiche ? LDB.Fiche.lire() : {},
@@ -116,7 +116,9 @@ LDB.Stockage = (function () {
           pneusAchats: LDB.Pneus ? LDB.Pneus.achats.lister() : [],
           pneusPeriodes: LDB.Pneus ? LDB.Pneus.periodes.lister() : [],
           gazLyres: LDB.Gaz ? LDB.Gaz.lyres.lire() : { lyre1: {}, lyre2: {} },
-          gazRecharges: LDB.Gaz ? LDB.Gaz.recharges.lister() : []
+          gazRecharges: LDB.Gaz ? LDB.Gaz.recharges.lister() : [],
+          elecConfig: LDB.Elec ? LDB.Elec.config.lire() : { capaciteAh: null },
+          elecEquipements: LDB.Elec ? LDB.Elec.equipements.lister() : []
         },
         null,
         2
@@ -140,6 +142,8 @@ LDB.Stockage = (function () {
         if (Array.isArray(data.pneusPeriodes)) LDB.Pneus.periodes.remplacerTout(data.pneusPeriodes);
         if (data.gazLyres && typeof data.gazLyres === "object") LDB.Gaz.lyres.ecrire(data.gazLyres);
         if (Array.isArray(data.gazRecharges)) LDB.Gaz.recharges.remplacerTout(data.gazRecharges);
+        if (data.elecConfig && typeof data.elecConfig === "object") LDB.Elec.config.ecrire(data.elecConfig);
+        if (Array.isArray(data.elecEquipements)) LDB.Elec.equipements.remplacerTout(data.elecEquipements);
       }
       marquer();
       return nettoyes.length;
@@ -340,6 +344,34 @@ LDB.Gaz = {
   })
 };
 
+LDB.Elec = {
+  config: {
+    CLE: "livredebord.elec.config.v1",
+    lire: function () {
+      try {
+        const d = JSON.parse(localStorage.getItem(this.CLE)) || {};
+        return { capaciteAh: LDB.numPositif(d.capaciteAh) };
+      } catch (e) {
+        return { capaciteAh: null };
+      }
+    },
+    ecrire: function (c) {
+      localStorage.setItem(this.CLE, JSON.stringify({ capaciteAh: LDB.numPositif(c && c.capaciteAh) }));
+      LDB.Stockage.marquer();
+    }
+  },
+  equipements: moduleListe("livredebord.elec.equipements.v1", function (e) {
+    return {
+      id: String((e && e.id) || LDB.nouvelId()),
+      nom: e && e.nom !== null && e.nom !== undefined ? String(e.nom).trim() : "",
+      actif: !!(e && e.actif),
+      quantite: LDB.numPositif(e && e.quantite),
+      puissanceW: LDB.numPositif(e && e.puissanceW),
+      tempsH: LDB.numPositif(e && e.tempsH)
+    };
+  })
+};
+
 LDB.NAS = (function () {
   const CLE_CFG = "livredebord.nas.config.v1";
 
@@ -422,6 +454,8 @@ LDB.NAS = (function () {
       if (Array.isArray(donnees.pneusPeriodes)) LDB.Pneus.periodes.remplacerTout(donnees.pneusPeriodes);
       if (donnees.gazLyres && typeof donnees.gazLyres === "object") LDB.Gaz.lyres.ecrire(donnees.gazLyres);
       if (Array.isArray(donnees.gazRecharges)) LDB.Gaz.recharges.remplacerTout(donnees.gazRecharges);
+      if (donnees.elecConfig && typeof donnees.elecConfig === "object") LDB.Elec.config.ecrire(donnees.elecConfig);
+      if (Array.isArray(donnees.elecEquipements)) LDB.Elec.equipements.remplacerTout(donnees.elecEquipements);
     }
   }
 
