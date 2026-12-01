@@ -20,20 +20,30 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 ## Structure du dépôt
 
 ```
-├── index.html                  Page « Séjours » : formulaire de saisie + liste
+├── index.html                  Page « Séjours » : liste + carte « Nouveau séjour » (bouton, masquée au chargement)
 ├── stats.html                  Page « Tableau de bord » : statistiques
+├── parametres.html             Page « Paramètres » : statut NAS, Synchroniser, configuration WebDAV
+├── donnees-techniques.html     Page « Données techniques » (contenu à venir)
+├── carnet-entretient.html      Page « Carnet d'entretient » (contenu à venir)
+├── carburant.html              Page « Carburant » (contenu à venir)
+├── adblue.html                 Page « AdBlue » (contenu à venir)
+├── pneumatique.html            Page « Pneumatique » (contenu à venir)
+├── gaz.html                    Page « Gaz » (contenu à venir)
 ├── css/style.css               Feuille de style responsive (mobile → PC)
 ├── js/
 │   ├── model.js                Enums, validation et calculs (durée, nuits, km)
 │   ├── storage.js              Stockage local (localStorage) + export/import JSON + adaptateur NAS WebDAV (LDB.NAS)
-│   ├── common.js               Mise en forme (dates, km) + enregistrement du service worker
+│   ├── common.js               Mise en forme (dates, km), navigation (LDB.PAGES) + service worker
 │   ├── app.js                  Interface de la page Séjours (CRUD)
-│   └── stats.js                Interface du tableau de bord
+│   ├── stats.js                Interface du tableau de bord
+│   └── parametres.js           Interface de la page Paramètres (NAS)
 ├── manifest.webmanifest        Manifest PWA (installation sur téléphone)
 ├── sw.js                       Service worker (fonctionnement hors ligne)
 ├── assets/icon.svg             Icône de l'application
 └── data/exemple-sejours.json   Exemple de fichier importable
 ```
+
+La barre de navigation est générée par `js/common.js` à partir de `LDB.PAGES` : chaque page déclare `<nav class="app-nav" data-page="…"></nav>`.
 
 ## Utilisation
 

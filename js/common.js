@@ -31,6 +31,35 @@ LDB.fmtNuits = function (nuits) {
   return nuits + (nuits > 1 ? " nuits" : " nuit");
 };
 
+LDB.PAGES = [
+  { id: "sejours", href: "index.html", label: "Séjours" },
+  { id: "tbo", href: "stats.html", label: "Tableau de bord" },
+  { id: "donnees-techniques", href: "donnees-techniques.html", label: "Données techniques" },
+  { id: "entretient", href: "carnet-entretient.html", label: "Carnet d'entretient" },
+  { id: "carburant", href: "carburant.html", label: "Carburant" },
+  { id: "adblue", href: "adblue.html", label: "AdBlue" },
+  { id: "pneumatique", href: "pneumatique.html", label: "Pneumatique" },
+  { id: "gaz", href: "gaz.html", label: "Gaz" },
+  { id: "parametres", href: "parametres.html", label: "Paramètres" }
+];
+
+LDB.rendreNav = function () {
+  const nav = document.querySelector(".app-nav");
+  if (!nav) return;
+  const parFichier = {};
+  LDB.PAGES.forEach(function (p) { parFichier[p.href] = p.id; });
+  const fichier = location.pathname.split("/").pop() || "index.html";
+  const id = nav.getAttribute("data-page") || parFichier[fichier] || "sejours";
+  nav.innerHTML = LDB.PAGES.map(function (p) {
+    const actif = p.id === id;
+    return '<a href="' + p.href + '"' + (actif ? ' class="active" aria-current="page"' : "") + ">" + LDB.echapper(p.label) + "</a>";
+  }).join("");
+};
+
+if (typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", LDB.rendreNav);
+}
+
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener("load", function () {
     navigator.serviceWorker.register("sw.js").catch(function () {});

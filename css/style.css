@@ -41,7 +41,15 @@ body {
   margin: 0;
 }
 
-.app-nav { display: flex; gap: 0.5rem; }
+.app-nav {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: none;
+}
+
+.app-nav::-webkit-scrollbar { display: none; }
 
 .app-nav a {
   color: var(--texte-doux);
@@ -49,6 +57,8 @@ body {
   padding: 0.4rem 0.9rem;
   border-radius: 999px;
   font-size: 0.95rem;
+  white-space: nowrap;
+  flex: 0 0 auto;
 }
 
 .app-nav a.active,

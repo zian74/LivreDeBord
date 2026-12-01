@@ -33,7 +33,7 @@ const sejourValide = {
 };
 
 test("syntaxe de tous les fichiers JS", function () {
-  const fichiers = ["js/model.js", "js/storage.js", "js/common.js", "js/app.js", "js/stats.js", "sw.js", "tests/run-tests.js"];
+  const fichiers = ["js/model.js", "js/storage.js", "js/common.js", "js/app.js", "js/stats.js", "js/parametres.js", "sw.js", "tests/run-tests.js"];
   for (const f of fichiers) {
     execFileSync(process.execPath, ["--check", path.join(ROOT, f)]);
   }
@@ -110,8 +110,20 @@ test("import d'un format invalide : erreur claire", function () {
   assert.throws(function () { LDB.Stockage.importerJSON('{"foo": 1}'); }, /sejours/);
 });
 
+const PAGES = ["index.html", "stats.html", "parametres.html", "donnees-techniques.html", "carnet-entretient.html", "carburant.html", "adblue.html", "pneumatique.html", "gaz.html"];
+
+test("toutes les pages existent et ont une nav dynamique (data-page + common.js)", function () {
+  for (const page of PAGES) {
+    const p = path.join(ROOT, page);
+    assert.ok(fs.existsSync(p), "page absente : " + page);
+    const html = fs.readFileSync(p, "utf8");
+    assert.ok(/class="app-nav" data-page="[^"]+"/.test(html), page + " : nav sans data-page");
+    assert.ok(html.includes('src="js/common.js"'), page + " : js/common.js non charge");
+  }
+});
+
 test("toutes les ressources referencees par les pages existent", function () {
-  for (const page of ["index.html", "stats.html"]) {
+  for (const page of PAGES) {
     const html = fs.readFileSync(path.join(ROOT, page), "utf8");
     const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]).filter((r) => !r.startsWith("http"));
     for (const r of refs) {
@@ -235,11 +247,26 @@ test("NAS : HTTP 500 distant remonte le statut", async function () {
   assert.ok(!r.ok && r.statut === 500);
 });
 
-test("page d'accueil : Mes sejours en premier, formulaire masque derriere le bouton Nouveau sejour", function () {
+test("page Sejours : carte Nouveau sejour masquee en haut, au-dessus de Mes sejours", function () {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   assert.ok(html.includes('id="btn-nouveau"'), "bouton Nouveau sejour absent");
   assert.ok(/id="formulaire-carte"[^>]*hidden/.test(html), "la carte formulaire doit etre masquee au chargement");
-  assert.ok(html.indexOf('id="liste-sejours"') < html.indexOf('id="formulaire-carte"'), "Mes sejours doit apparaitre avant le formulaire");
+  assert.ok(html.indexOf('id="formulaire-carte"') < html.indexOf('id="liste-sejours"'), "la carte formulaire doit se trouver avant Mes sejours dans le DOM");
+});
+
+test("page Sejours : les elements NAS sont retires (statut, Synchroniser, NAS...)", function () {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  for (const id of ["nas-statut", "btn-sync", "btn-nas-config", "nas-dialog"]) {
+    assert.ok(!html.includes('id="' + id + '"'), "index.html contient encore #" + id);
+  }
+});
+
+test("page Parametres : statut NAS + boutons Synchroniser/NAS + dialogue presents", function () {
+  const html = fs.readFileSync(path.join(ROOT, "parametres.html"), "utf8");
+  for (const id of ["nas-statut", "btn-sync", "btn-nas-config", "nas-dialog", "nas-form", "btn-nas-test"]) {
+    assert.ok(html.includes('id="' + id + '"'), "parametres.html manque #" + id);
+  }
+  assert.ok(html.includes('src="js/parametres.js"'), "parametres.html : js/parametres.js non charge");
 });
 
 (async function () {
