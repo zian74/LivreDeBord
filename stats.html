@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1f6feb">
+  <meta name="description" content="Tableau de bord et statistiques du livre de bord des roadtrips en fourgon aménagé.">
+  <title>Livre de Bord — Tableau de bord</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>🚐 Livre de Bord</h1>
+    <nav class="app-nav">
+      <a href="index.html">Séjours</a>
+      <a href="stats.html" class="active" aria-current="page">Tableau de bord</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card" aria-labelledby="tbo-titre">
+      <h2 id="tbo-titre">Tableau de bord</h2>
+      <div id="stats-resume" class="stats-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>Par type de stationnement</h2>
+      <div id="stats-stationnement" class="barres"></div>
+    </section>
+
+    <section class="card">
+      <h2>Par météo</h2>
+      <div id="stats-meteo" class="barres"></div>
+    </section>
+
+    <section class="card">
+      <h2>Par année</h2>
+      <div id="stats-annees" class="barres"></div>
+    </section>
+
+    <p id="stats-vide" class="vide" hidden>Aucune donnée : renseignez d'abord des séjours dans l'onglet « Séjours ».</p>
+  </main>
+
+  <script src="js/model.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/stats.js"></script>
+</body>
+</html>

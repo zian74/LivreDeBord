@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1f6feb">
+  <meta name="description" content="Livre de bord des roadtrips en fourgon aménagé : séjours, stationnement, météo et kilométrage.">
+  <title>Livre de Bord — Séjours</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>🚐 Livre de Bord</h1>
+    <nav class="app-nav">
+      <a href="index.html" class="active" aria-current="page">Séjours</a>
+      <a href="stats.html">Tableau de bord</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card" aria-labelledby="form-titre">
+      <h2 id="form-titre">Nouveau séjour</h2>
+      <form id="sejour-form" novalidate>
+        <div class="grid">
+          <label class="champ large">Nom du séjour
+            <input type="text" id="nom" required maxlength="120" placeholder="Ex. : Côte Atlantique 2025">
+          </label>
+          <label class="champ">Type de stationnement
+            <select id="stationnement" required></select>
+          </label>
+          <label class="champ">Météo
+            <select id="meteo" required></select>
+          </label>
+          <label class="champ">Date de début
+            <input type="date" id="dateDebut" required>
+          </label>
+          <label class="champ">Date de fin
+            <input type="date" id="dateFin" required>
+          </label>
+          <label class="champ">Kilométrage au départ
+            <input type="number" id="kmDepart" min="0" step="1" inputmode="numeric" placeholder="Ex. : 45210" required>
+          </label>
+          <label class="champ">Kilométrage au retour
+            <input type="number" id="kmRetour" min="0" step="1" inputmode="numeric" placeholder="Ex. : 46890" required>
+          </label>
+        </div>
+        <p class="erreurs" id="form-erreurs" hidden></p>
+        <div class="actions">
+          <button type="submit" class="btn primaire" id="btn-enregistrer">Enregistrer</button>
+          <button type="button" class="btn" id="btn-annuler" hidden>Annuler la modification</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="liste-titre">
+      <div class="card-head">
+        <h2 id="liste-titre">Mes séjours</h2>
+        <div class="actions">
+          <button type="button" class="btn" id="btn-exporter">Exporter JSON</button>
+          <label class="btn" for="input-importer">Importer JSON</label>
+          <input type="file" id="input-importer" accept="application/json,.json" hidden>
+        </div>
+      </div>
+      <p class="note">Exportez régulièrement ce fichier JSON : il pourra être déposé sur votre NAS (MyCloudEX2Ultra) pour la sauvegarde et le partage entre appareils.</p>
+      <div id="liste-sejours" class="liste"></div>
+      <p id="liste-vide" class="vide" hidden>Aucun séjour pour le moment : saisissez votre premier voyage ci-dessus, ou importez un fichier JSON (voir <code>data/exemple-sejours.json</code>).</p>
+    </section>
+  </main>
+
+  <script src="js/model.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

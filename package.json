@@ -1,0 +1,10 @@
+{
+  "name": "livedebord",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Livre de bord des roadtrips en fourgon aménagé (webapp statique sans dépendance).",
+  "scripts": {
+    "test": "node tests/run-tests.js",
+    "start": "python3 -m http.server 8000"
+  }
+}
