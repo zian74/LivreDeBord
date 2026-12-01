@@ -35,8 +35,52 @@
     LDB.NAS.synchroniser().then(afficherNas);
   }
 
+  function statutStockage(msg, ok) {
+    const el = $("stockage-statut");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "nas-statut" + (ok === false ? " ko" : ok ? " ok" : "");
+  }
+
+  function exporter() {
+    const blob = new Blob([LDB.Stockage.exporterJSON()], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const d = new Date();
+    const pad = function (n) { return String(n).padStart(2, "0"); };
+    a.href = url;
+    a.download = "livre-de-bord-" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    statutStockage("Export JSON téléchargé (toutes les données, v7)", true);
+  }
+
+  function importer(fichier) {
+    const lecteur = new FileReader();
+    lecteur.onload = function () {
+      try {
+        const nb = LDB.Stockage.importerJSON(String(lecteur.result));
+        statutStockage("Import OK : " + nb + " séjour(s) + blocs associés", true);
+        if (LDB.NAS.actif()) LDB.NAS.pousser();
+      } catch (e) {
+        statutStockage("Import impossible : " + e.message, false);
+      }
+    };
+    lecteur.onerror = function () { statutStockage("Lecture du fichier impossible", false); };
+    lecteur.readAsText(fichier);
+  }
+
   function initialiser() {
     $("btn-sync").addEventListener("click", synchroniserNas);
+
+    $("btn-exporter").addEventListener("click", exporter);
+    $("input-importer").addEventListener("change", function (ev) {
+      const fichier = ev.target.files && ev.target.files[0];
+      if (fichier) importer(fichier);
+      ev.target.value = "";
+    });
 
     const dialog = $("nas-dialog");
     $("btn-nas-config").addEventListener("click", function () {

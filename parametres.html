@@ -26,12 +26,20 @@
           <button type="button" class="btn petit" id="btn-nas-config">NAS…</button>
         </div>
       </div>
-      <p class="note">Un fichier JSON unique (version 2 : <code>sejours</code> + <code>fiche</code> données techniques + <code>couts</code>) est lu/écrit sur votre NAS MyCloudEX2Ultra (WebDAV). La version la plus récente gagne (horodatage <code>exporteLe</code>). Tout reste d'abord stocké en local dans le navigateur : l'application fonctionne hors ligne. Voir le README pour la configuration du NAS.</p>
+      <p class="note">Un fichier JSON unique (version 7 : séjours, fiche, coûts, entretien, carburant, AdBlue, pneus, gaz, élec, cellule) est lu/écrit sur votre NAS MyCloudEX2Ultra (WebDAV). La version la plus récente gagne (horodatage <code>exporteLe</code>). Tout reste d'abord stocké en local dans le navigateur : l'application fonctionne hors ligne. Voir le README pour la configuration du NAS.</p>
     </section>
 
     <section class="card">
-      <h2>Stockage</h2>
-      <p class="note">Export/import JSON manuel disponibles dans l'onglet <strong>Séjours</strong> (boutons « Exporter JSON » / « Importer JSON »).</p>
+      <div class="card-head">
+        <h2>Sauvegarde (export / import JSON)</h2>
+        <div class="actions">
+          <span id="stockage-statut" class="nas-statut"></span>
+          <button type="button" class="btn" id="btn-exporter">Exporter JSON</button>
+          <label class="btn" for="input-importer">Importer JSON</label>
+          <input type="file" id="input-importer" accept="application/json,.json" hidden>
+        </div>
+      </div>
+      <p class="note">Exporte <strong>l'ensemble des données de l'application</strong> (séjours, fiche, coûts, entretien, carburant, AdBlue, pneus, gaz, autonomie électrique, équipements de la cellule et conso gaz — format JSON version 7) dans un fichier téléchargeable, et réimporte un tel fichier : les blocs absents d'une ancienne version sont préservés en local. Disponible aussi dans l'onglet <strong>Séjours</strong>.</p>
     </section>
   </main>
 
