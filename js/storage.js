@@ -64,11 +64,12 @@ LDB.Stockage = (function () {
       return JSON.stringify(
         {
           application: "LivreDeBord",
-          version: 2,
+          version: 3,
           exporteLe: new Date().toISOString(),
           sejours: lireTout(),
           fiche: LDB.Fiche ? LDB.Fiche.lire() : {},
-          couts: LDB.Couts ? LDB.Couts.lire() : { achat: null, fraisUsage: null }
+          couts: LDB.Couts ? LDB.Couts.lire() : { achat: null, fraisUsage: null },
+          entretien: LDB.Entretien ? LDB.Entretien.lister() : []
         },
         null,
         2
@@ -85,6 +86,7 @@ LDB.Stockage = (function () {
       if (!Array.isArray(data)) {
         if (data.fiche && typeof data.fiche === "object") LDB.Fiche.ecrire(data.fiche);
         if (data.couts && typeof data.couts === "object") LDB.Couts.ecrire(data.couts);
+        if (Array.isArray(data.entretien)) LDB.Entretien.remplacerTout(data.entretien);
       }
       marquer();
       return nettoyes.length;
@@ -157,6 +159,53 @@ LDB.Couts = (function () {
   }
 
   return { lire: lire, ecrire: ecrire };
+})();
+
+LDB.Entretien = (function () {
+  const CLE = "livredebord.entretien.v1";
+
+  function nettoyer(e) {
+    return {
+      id: String((e && e.id) || LDB.nouvelId()),
+      type: LDB.TYPES_ENTRETIEN.some(function (t) { return t.id === (e && e.type); }) ? e.type : "",
+      date: e && typeof e.date === "string" ? e.date : "",
+      km: e && e.km !== null && e.km !== undefined && e.km !== "" && !isNaN(Number(e.km)) ? Number(e.km) : null,
+      note: e && e.note !== null && e.note !== undefined ? String(e.note) : ""
+    };
+  }
+
+  function lireTout() {
+    try {
+      const d = JSON.parse(localStorage.getItem(CLE));
+      return Array.isArray(d) ? d : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function ecrireTout(liste) {
+    localStorage.setItem(CLE, JSON.stringify(liste));
+    LDB.Stockage.marquer();
+  }
+
+  return {
+    TYPES: LDB.TYPES_ENTRETIEN.map(function (t) { return t.id; }),
+    lister: function () { return lireTout(); },
+    enregistrer: function (e) {
+      const n = nettoyer(e);
+      const tout = lireTout();
+      const i = tout.findIndex(function (x) { return x.id === n.id; });
+      if (i >= 0) tout[i] = n; else tout.push(n);
+      ecrireTout(tout);
+      return n;
+    },
+    supprimer: function (id) {
+      ecrireTout(lireTout().filter(function (x) { return x.id !== id; }));
+    },
+    remplacerTout: function (liste) {
+      ecrireTout((liste || []).map(nettoyer));
+    }
+  };
 })();
 
 LDB.NAS = (function () {
@@ -234,6 +283,7 @@ LDB.NAS = (function () {
     if (donnees && typeof donnees === "object" && !Array.isArray(donnees)) {
       if (donnees.fiche && typeof donnees.fiche === "object") LDB.Fiche.ecrire(donnees.fiche);
       if (donnees.couts && typeof donnees.couts === "object") LDB.Couts.ecrire(donnees.couts);
+      if (Array.isArray(donnees.entretien)) LDB.Entretien.remplacerTout(donnees.entretien);
     }
   }
 

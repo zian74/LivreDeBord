@@ -33,7 +33,7 @@ const sejourValide = {
 };
 
 test("syntaxe de tous les fichiers JS", function () {
-  const fichiers = ["js/model.js", "js/storage.js", "js/common.js", "js/app.js", "js/stats.js", "js/parametres.js", "js/donnees-techniques.js", "sw.js", "tests/run-tests.js"];
+  const fichiers = ["js/model.js", "js/storage.js", "js/common.js", "js/app.js", "js/stats.js", "js/parametres.js", "js/donnees-techniques.js", "js/carnet-entretient.js", "sw.js", "tests/run-tests.js"];
   for (const f of fichiers) {
     execFileSync(process.execPath, ["--check", path.join(ROOT, f)]);
   }
@@ -85,25 +85,109 @@ test("stockage : CRUD complet + horodatage local", function () {
   assert.strictEqual(LDB.Stockage.trouver("t1"), null);
 });
 
-test("export JSON v2 puis reimport : sejours + fiche + couts, aller-retour coherent", function () {
+test("export JSON v3 puis reimport : sejours + fiche + couts + entretien, aller-retour coherent", function () {
   LDB.Stockage.remplacerTout([sejourValide]);
   LDB.Fiche.ecrire({ immatriculation: "AB-123-CD", ptac: "3500" });
   LDB.Couts.ecrire({ achat: 42000, fraisUsage: 2500 });
+  LDB.Entretien.remplacerTout([{ id: "e1", type: "vidange", date: "2024-01-10", km: 50000, note: "5W30" }]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
   assert.strictEqual(exporte.application, "LivreDeBord");
-  assert.strictEqual(exporte.version, 2);
+  assert.strictEqual(exporte.version, 3);
   assert.ok(exporte.exporteLe);
   assert.strictEqual(exporte.sejours.length, 1);
   assert.strictEqual(exporte.fiche.immatriculation, "AB-123-CD");
   assert.strictEqual(exporte.couts.achat, 42000);
+  assert.strictEqual(exporte.entretien.length, 1);
   LDB.Stockage.remplacerTout([]);
   LDB.Fiche.ecrire({});
   LDB.Couts.ecrire({});
+  LDB.Entretien.remplacerTout([]);
   const n = LDB.Stockage.importerJSON(JSON.stringify(exporte));
   assert.strictEqual(n, 1);
   assert.deepStrictEqual(LDB.valider(LDB.Stockage.trouver("t1")), []);
   assert.strictEqual(LDB.Fiche.lire().immatriculation, "AB-123-CD");
   assert.strictEqual(LDB.Couts.lire().fraisUsage, 2500);
+  assert.strictEqual(LDB.Entretien.lister()[0].type, "vidange");
+});
+
+test("Entretien : CRUD + nettoyage (type invalide rejete, km invalide -> null) + marqueur synchro", function () {
+  LDB.Entretien.remplacerTout([]);
+  LDB.Stockage.marquer("2020-01-01T00:00:00.000Z");
+  LDB.Entretien.enregistrer({ id: "e1", type: "vidange", date: "2024-01-10", km: 50000, note: "5W30" });
+  assert.ok(LDB.Stockage.dernierSyncLocal() > "2020-01-01T00:00:00.000Z", "Entretien doit marquer la synchro");
+  LDB.Entretien.enregistrer({ id: "e2", type: "pirate", date: "2024-02-01", km: "abc", note: null });
+  const e2 = LDB.Entretien.lister().find(function (x) { return x.id === "e2"; });
+  assert.strictEqual(e2.type, "");
+  assert.strictEqual(e2.km, null);
+  assert.strictEqual(e2.note, "");
+  LDB.Entretien.supprimer("e1");
+  assert.strictEqual(LDB.Entretien.lister().length, 1);
+});
+
+test("echeances : vidange tous les 2 ans ou 48000 km depuis la derniere intervention", function () {
+  const fiche = { premiereMiseEnCirculation: "2020-06-15" };
+  const entrees = [{ id: "e1", type: "vidange", date: "2024-01-10", km: 50000, note: "" }];
+  const e = LDB.prochaineEcheance("vidange", entrees, fiche, 60000, "2025-06-01");
+  assert.strictEqual(e.prochaineDate, "2026-01-10");
+  assert.strictEqual(e.prochaineKm, 98000);
+  assert.strictEqual(e.statut, "ok");
+  assert.strictEqual(LDB.prochaineEcheance("vidange", entrees, fiche, 60000, "2026-02-01").statut, "retard");
+  assert.strictEqual(LDB.prochaineEcheance("vidange", entrees, fiche, 98500, "2025-06-01").statut, "retard");
+  const sansHist = LDB.prochaineEcheance("vidange", [], fiche, null, "2025-06-01");
+  assert.strictEqual(sansHist.prochaineDate, "2022-06-15");
+  assert.strictEqual(sansHist.prochaineKm, null);
+});
+
+test("echeances : CT 4 ans apres 1ere mise en circulation puis tous les 2 ans", function () {
+  const fiche = { premiereMiseEnCirculation: "2020-06-15" };
+  const sansCt = LDB.prochaineEcheance("ct", [], fiche, null, "2025-01-01");
+  assert.strictEqual(sansCt.prochaineDate, "2024-06-15");
+  assert.strictEqual(sansCt.statut, "retard");
+  const avecCt = LDB.prochaineEcheance("ct", [{ id: "c1", type: "ct", date: "2024-06-20", km: 90000, note: "" }], fiche, null, "2025-01-01");
+  assert.strictEqual(avecCt.prochaineDate, "2026-06-20");
+  assert.strictEqual(avecCt.statut, "ok");
+});
+
+test("echeances : courroie 5 ans apres 1ere mise en circulation ou 144000 km", function () {
+  const fiche = { premiereMiseEnCirculation: "2020-06-15" };
+  const e = LDB.prochaineEcheance("courroie", [], fiche, 100000, "2025-06-01");
+  assert.strictEqual(e.prochaineDate, "2025-06-15");
+  assert.strictEqual(e.prochaineKm, 144000);
+  assert.strictEqual(e.statut, "bientot");
+  assert.strictEqual(LDB.prochaineEcheance("courroie", [], fiche, 100000, "2025-01-01").statut, "ok");
+  assert.strictEqual(LDB.prochaineEcheance("courroie", [], fiche, 145000, "2025-01-01").statut, "retard");
+  const apres = LDB.prochaineEcheance("courroie", [{ id: "b1", type: "courroie", date: "2025-06-01", km: 120000, note: "" }], fiche, 130000, "2025-08-01");
+  assert.strictEqual(apres.prochaineDate, "2030-06-01");
+  assert.strictEqual(apres.prochaineKm, 264000);
+  assert.strictEqual(apres.statut, "ok");
+});
+
+test("echeances : etancheite tous les ans", function () {
+  const fiche = { premiereMiseEnCirculation: "2020-06-15" };
+  const e = LDB.prochaineEcheance("etancheite", [{ id: "t1", type: "etancheite", date: "2025-03-01", km: 95000, note: "" }], fiche, null, "2025-06-01");
+  assert.strictEqual(e.prochaineDate, "2026-03-01");
+  assert.strictEqual(e.statut, "ok");
+  const sans = LDB.prochaineEcheance("etancheite", [], fiche, null, "2025-06-01");
+  assert.strictEqual(sans.prochaineDate, "2021-06-15");
+  assert.strictEqual(sans.statut, "retard");
+});
+
+test("kmActuel : max des km saisis dans les sejours", function () {
+  assert.strictEqual(LDB.kmActuel([{ kmDepart: 100, kmRetour: 500 }, { kmDepart: 500, kmRetour: 900 }]), 900);
+  assert.strictEqual(LDB.kmActuel([]), null);
+  assert.strictEqual(LDB.kmActuel([{ kmDepart: null, kmRetour: null }]), null);
+});
+
+test("page Carnet d'entretient : 4 types, formulaire, script charge et en cache SW", function () {
+  const html = fs.readFileSync(path.join(ROOT, "carnet-entretient.html"), "utf8");
+  for (const id of ["entretien-form", "e-type", "e-date", "e-km", "e-note", "entretien-types", "km-actuel"]) {
+    assert.ok(html.includes('id="' + id + '"'), "carnet-entretient.html manque #" + id);
+  }
+  assert.ok(html.includes('src="js/carnet-entretient.js"'));
+  const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  assert.ok(sw.includes('"js/carnet-entretient.js"'), "script absent du cache SW");
+  const js = fs.readFileSync(path.join(ROOT, "js/carnet-entretient.js"), "utf8");
+  for (const t of LDB.TYPES_ENTRETIEN) assert.ok(js.includes("prochaineEcheance"), "rendu des échéances absent");
 });
 
 test("import v1 (sejours seuls) : la fiche et les couts locaux sont preserves", function () {
@@ -245,10 +329,11 @@ test("NAS : tirer applique aussi fiche et couts distants (format v2)", async fun
   LDB.Stockage.marquer("2020-01-01T00:00:00.000Z");
   LDB.Fiche.ecrire({ immatriculation: "LOCAL-1" });
   const distant = {
-    application: "LivreDeBord", version: 2, exporteLe: "2032-01-01T00:00:00.000Z",
+    application: "LivreDeBord", version: 3, exporteLe: "2032-01-01T00:00:00.000Z",
     sejours: [{ id: "n5", nom: "Distant", dateDebut: "2025-03-01", dateFin: "2025-03-04", kmDepart: 5, kmRetour: 305, stationnement: "Mixte", meteo: "Frais" }],
     fiche: { immatriculation: "NAS-42", ptac: "3500" },
-    couts: { achat: 50000, fraisUsage: 3000 }
+    couts: { achat: 50000, fraisUsage: 3000 },
+    entretien: [{ id: "e9", type: "ct", date: "2024-06-20", km: 90000, note: "OK" }]
   };
   global.fetch = async function () {
     return { ok: true, status: 200, text: async () => JSON.stringify(distant) };
@@ -260,16 +345,18 @@ test("NAS : tirer applique aussi fiche et couts distants (format v2)", async fun
   assert.strictEqual(LDB.Fiche.lire().ptac, "3500");
   assert.strictEqual(LDB.Couts.lire().achat, 50000);
   assert.strictEqual(LDB.Stockage.trouver("n5").nom, "Distant");
+  assert.strictEqual(LDB.Entretien.lister()[0].id, "e9");
 });
 
 test("NAS : apres modif locale de la fiche, synchroniser pousse (ne ecrase pas)", async function () {
   LDB.Stockage.remplacerTout([sejourValide]);
   LDB.Stockage.marquer("2020-01-01T00:00:00.000Z");
   const distant = {
-    application: "LivreDeBord", version: 2, exporteLe: "2021-01-01T00:00:00.000Z",
+    application: "LivreDeBord", version: 3, exporteLe: "2021-01-01T00:00:00.000Z",
     sejours: [sejourValide],
     fiche: { immatriculation: "ANCIEN" },
-    couts: { achat: null, fraisUsage: null }
+    couts: { achat: null, fraisUsage: null },
+    entretien: []
   };
   const appels = [];
   let bodyPut = null;
@@ -285,7 +372,7 @@ test("NAS : apres modif locale de la fiche, synchroniser pousse (ne ecrase pas)"
   const r = await LDB.NAS.synchroniser();
   assert.ok(r.ok && r.action === "envoye", "la modif locale de la fiche doit partir en push");
   assert.deepStrictEqual(appels, ["GET", "PUT"]);
-  assert.strictEqual(bodyPut.version, 2);
+  assert.strictEqual(bodyPut.version, 3);
   assert.strictEqual(bodyPut.fiche.immatriculation, "NOUVEAU");
   assert.strictEqual(LDB.Fiche.lire().immatriculation, "NOUVEAU");
 });

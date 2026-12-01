@@ -25,7 +25,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 ├── parametres.html             Page « Paramètres » : statut NAS, Synchroniser, configuration WebDAV
 ├── donnees-techniques.html     Page « Données techniques » : fiche du fourgon (immatriculation, châssis, dimensions, poids, huile/batterie…)
 ├── autonomie-electrique.html   Page « Calculateur d'autonomie électrique » (contenu à venir)
-├── carnet-entretient.html      Page « Carnet d'entretient » (contenu à venir)
+├── carnet-entretient.html      Page « Carnet d'entretient » : vidange, CT, courroie, étanchéité (historique + prochaine échéance)
 ├── carburant.html              Page « Carburant » (contenu à venir)
 ├── adblue.html                 Page « AdBlue » (contenu à venir)
 ├── pneumatique.html            Page « Pneumatique » (contenu à venir)
@@ -38,7 +38,8 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 │   ├── app.js                  Interface de la page Séjours (CRUD)
 │   ├── stats.js                Interface du tableau de bord
 │   ├── parametres.js           Interface de la page Paramètres (NAS)
-│   └── donnees-techniques.js   Interface de la page Données techniques (fiche, LDB.Fiche)
+│   ├── donnees-techniques.js   Interface de la page Données techniques (fiche, LDB.Fiche)
+│   └── carnet-entretient.js    Interface du carnet d'entretient (LDB.Entretien, échéances)
 ├── manifest.webmanifest        Manifest PWA (installation sur téléphone)
 ├── sw.js                       Service worker (hors ligne ; network-first : les mises à jour de Pages sont servies dès la navigation suivante)
 ├── assets/icon.svg             Icône de l'application
@@ -67,7 +68,18 @@ Pour tester avec des données : importer `data/exemple-sejours.json` depuis la p
 
 ## Phase 2 — synchronisation NAS (WebDAV)
 
-Le module `LDB.NAS` (`js/storage.js`) parle WebDAV au NAS : un seul fichier JSON (`livre-de-bord.json`, **version 2**) est lu (GET) et écrit (PUT) sur le NAS. Il contient désormais trois blocs : `sejours`, `fiche` (données techniques du fourgon) et `couts` (achat + frais d'usage). Le `localStorage` reste le cache local : l'appli fonctionne hors ligne, et se synchronise avec le NAS quand il est joignable. La fiche technique et les coûts sont donc aussi stockés sur le NAS et partagés entre appareils.
+Le module `LDB.NAS` (`js/storage.js`) parle WebDAV au NAS : un seul fichier JSON (`livre-de-bord.json`, **version 3**) est lu (GET) et écrit (PUT) sur le NAS. Il contient désormais quatre blocs : `sejours`, `fiche` (données techniques du fourgon), `couts` (achat + frais d'usage) et `entretien` (historique du carnet d'entretient). Le `localStorage` reste le cache local : l'appli fonctionne hors ligne, et se synchronise avec le NAS quand il est joignable. La fiche technique, les coûts et l'historique d'entretient sont donc aussi stockés sur le NAS et partagés entre appareils.
+
+## Carnet d'entretient
+
+Règles de prochaine échéance (calculées dans `js/model.js`, `LDB.prochaineEcheance`) :
+
+- **Vidange huile moteur** : tous les 2 ans ou 48 000 km (depuis la dernière vidange, ou la 1ère mise en circulation)
+- **Contrôle technique** : 4 ans après la 1ère mise en circulation, puis tous les 2 ans
+- **Courroie de distribution** : 5 ans après la 1ère mise en circulation ou 144 000 km
+- **Contrôle d'étanchéité** : tous les ans
+
+La 1ère mise en circulation est lue dans la fiche « Données techniques » ; le kilométrage actuel est estimé au dernier trajet saisi (max des km départ/retour). Chaque type affiche un badge de statut (À jour / Bientôt ≤ 30 j ou 2 000 km / En retard) et l'historique des interventions (date, km, note), supprimable. L'historique est synchronisé sur le NAS comme le reste (bloc `entretien`).
 
 **Règle de synchronisation** : le champ `exporteLe` du fichier distant est comparé à l'horodatage du dernier changement local ; la version la plus récente gagne (téléchargement si le NAS est plus récent, envoi sinon). Au chargement de la page et après chaque saisie/suppression/import, une synchro est tentée automatiquement ; le bouton **Synchroniser** la force à la demande. Le statut NAS s'affiche à côté des boutons.
 
