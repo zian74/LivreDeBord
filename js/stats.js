@@ -15,9 +15,9 @@
     return groupes;
   }
 
-  function carte(label, valeur, sous) {
+  function carte(label, valeur, sous, large) {
     return (
-      '<div class="stat">' +
+      '<div class="stat' + (large ? " large" : "") + '">' +
         '<span class="stat-valeur">' + LDB.echapper(valeur) + "</span>" +
         '<span class="stat-label">' + LDB.echapper(label) + "</span>" +
         (sous ? '<span class="stat-sous">' + LDB.echapper(sous) + "</span>" : "") +
@@ -71,7 +71,7 @@
       carte("Durée totale", LDB.fmtDuree(a.dureeTotale), a.nb ? "moy. " + (a.dureeTotale / a.nb).toFixed(1) + " jours / séjour" : "") +
       carte("Nuits passées", LDB.fmtNuits(a.nuitsTotal), a.nb ? "moy. " + (a.nuitsTotal / a.nb).toFixed(1) + " / séjour" : "") +
       carte("Utilisation", a.joursParMois !== null ? a.joursParMois.toFixed(1) + " j/mois · " + a.joursParAn.toFixed(1) + " j/an" : "—",
-        a.periode ? "période couverte : " + a.periode.mois + " mois (" + LDB.fmtDate(a.periode.debut) + " → " + LDB.fmtDate(a.periode.fin) + ")" : "") +
+        a.periode ? "période couverte : " + a.periode.mois + " mois (" + LDB.fmtDate(a.periode.debut) + " → " + LDB.fmtDate(a.periode.fin) + ")" : "", true) +
       carte("Coût brut / jour d'utilisation", coutsDefnis ? LDB.fmtEuros(cj.brutParJour) : "—",
         coutsDefnis ? "achat " + LDB.fmtEuros(couts.achat) + " + frais d'usage " + LDB.fmtEuros(couts.fraisUsage) : "à définir : achat + frais d'usage") +
       carte("Coût net / jour d'utilisation", coutsDefnis ? LDB.fmtEuros(cj.netParJour) : "—",

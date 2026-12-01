@@ -33,7 +33,7 @@ const sejourValide = {
 };
 
 test("syntaxe de tous les fichiers JS", function () {
-  const fichiers = ["js/model.js", "js/storage.js", "js/common.js", "js/app.js", "js/stats.js", "js/parametres.js", "sw.js", "tests/run-tests.js"];
+  const fichiers = ["js/model.js", "js/storage.js", "js/common.js", "js/app.js", "js/stats.js", "js/parametres.js", "js/donnees-techniques.js", "sw.js", "tests/run-tests.js"];
   for (const f of fichiers) {
     execFileSync(process.execPath, ["--check", path.join(ROOT, f)]);
   }
@@ -310,6 +310,37 @@ test("page TBO : Par annee juste sous le TBO, avec jours ajoutes", function () {
   assert.ok(js.includes("g.jours") && js.includes("fmtDuree(g.jours)"), "Par annee doit afficher les jours");
   assert.ok(js.includes("joursParMois") && js.includes("joursParAn"), "utilisation j/mois et j/an absente");
   assert.ok(js.includes("calculerCouts") && js.includes("Coût brut") && js.includes("Coût net"), "couts par jour absents");
+});
+
+test("Fiche technique : champs par defaut vides, aller-retour lire/ecrire, cles inconnues ignorees", function () {
+  localStorage.removeItem("livredebord.fiche.v1");
+  const vide = LDB.Fiche.lire();
+  assert.strictEqual(LDB.Fiche.CHAMPS.length, 18);
+  for (const k of LDB.Fiche.CHAMPS) assert.strictEqual(vide[k], "", "champ non vide par defaut : " + k);
+  LDB.Fiche.ecrire({ immatriculation: "AB-123-CD", ptac: "3500", pvom: "2750", chargeUtile: "750", hack: "x" });
+  const relue = LDB.Fiche.lire();
+  assert.strictEqual(relue.immatriculation, "AB-123-CD");
+  assert.strictEqual(relue.ptac, "3500");
+  assert.ok(!("hack" in relue), "cle inconnue non nettoyee");
+});
+
+test("page Donnees techniques : tous les champs LDB.Fiche.CHAMPS presents + script charge + en cache SW", function () {
+  const html = fs.readFileSync(path.join(ROOT, "donnees-techniques.html"), "utf8");
+  assert.ok(html.includes('id="fiche-form"'), "formulaire absent");
+  for (const k of LDB.Fiche.CHAMPS) {
+    assert.ok(html.includes('id="' + k + '"'), "champ absent du formulaire : " + k);
+  }
+  assert.ok(html.includes('src="js/donnees-techniques.js"'), "script de la page non charge");
+  const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  assert.ok(sw.includes('"js/donnees-techniques.js"'), "js/donnees-techniques.js absent du cache SW");
+});
+
+test("TBO : la 5e tuile (Utilisation) est large : nouvelle ligne, double largeur", function () {
+  const js = fs.readFileSync(path.join(ROOT, "js/stats.js"), "utf8");
+  assert.ok(/carte\("Utilisation",[\s\S]*?,\s*true\)/.test(js), "la tuile Utilisation ne recoit pas large=true");
+  assert.ok(js.includes('" large"'), "la classe large n'est pas appliquee");
+  const css = fs.readFileSync(path.join(ROOT, "css/style.css"), "utf8");
+  assert.ok(css.includes(".stat.large") && css.includes("1 / span 2"), "CSS .stat.large avec 1 / span 2 absent");
 });
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {

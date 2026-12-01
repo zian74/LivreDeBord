@@ -23,7 +23,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 ├── index.html                  Page « Séjours » : liste + carte « Nouveau séjour » (bouton, masquée au chargement)
 ├── stats.html                  Page « Tableau de bord » : statistiques
 ├── parametres.html             Page « Paramètres » : statut NAS, Synchroniser, configuration WebDAV
-├── donnees-techniques.html     Page « Données techniques » (contenu à venir)
+├── donnees-techniques.html     Page « Données techniques » : fiche du fourgon (immatriculation, châssis, dimensions, poids, huile/batterie…)
 ├── autonomie-electrique.html   Page « Calculateur d'autonomie électrique » (contenu à venir)
 ├── carnet-entretient.html      Page « Carnet d'entretient » (contenu à venir)
 ├── carburant.html              Page « Carburant » (contenu à venir)
@@ -37,7 +37,8 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 │   ├── common.js               Mise en forme (dates, km), navigation (LDB.PAGES) + service worker
 │   ├── app.js                  Interface de la page Séjours (CRUD)
 │   ├── stats.js                Interface du tableau de bord
-│   └── parametres.js           Interface de la page Paramètres (NAS)
+│   ├── parametres.js           Interface de la page Paramètres (NAS)
+│   └── donnees-techniques.js   Interface de la page Données techniques (fiche, LDB.Fiche)
 ├── manifest.webmanifest        Manifest PWA (installation sur téléphone)
 ├── sw.js                       Service worker (hors ligne ; network-first : les mises à jour de Pages sont servies dès la navigation suivante)
 ├── assets/icon.svg             Icône de l'application

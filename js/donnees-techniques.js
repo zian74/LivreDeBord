@@ -1,0 +1,40 @@
+(function () {
+  const $ = function (id) { return document.getElementById(id); };
+
+  function remplir(f) {
+    LDB.Fiche.CHAMPS.forEach(function (k) { $(k).value = f[k] || ""; });
+  }
+
+  function lireForm() {
+    const f = {};
+    LDB.Fiche.CHAMPS.forEach(function (k) { f[k] = $(k).value.trim(); });
+    return f;
+  }
+
+  function majChargeUtile() {
+    const ptac = parseFloat($("ptac").value);
+    const pvom = parseFloat($("pvom").value);
+    if (!isNaN(ptac) && !isNaN(pvom) && $("chargeUtile").value === "") {
+      $("chargeUtile").value = String(Math.max(0, Math.round(ptac - pvom)));
+    }
+  }
+
+  function statut(msg, ok) {
+    const el = $("fiche-statut");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "nas-statut" + (ok ? " ok" : "");
+  }
+
+  function initialiser() {
+    remplir(LDB.Fiche.lire());
+    ["ptac", "pvom"].forEach(function (id) { $(id).addEventListener("input", majChargeUtile); });
+    $("fiche-form").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      LDB.Fiche.ecrire(lireForm());
+      statut("Fiche enregistrée", true);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", initialiser);
+})();

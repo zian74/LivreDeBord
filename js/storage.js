@@ -86,6 +86,41 @@ LDB.Stockage = (function () {
   };
 })();
 
+LDB.Fiche = (function () {
+  const CLE = "livredebord.fiche.v1";
+  const CHAMPS = [
+    "generation", "immatriculation", "numeroChassis", "puissance", "cylindree", "boite",
+    "premiereMiseEnCirculation", "prochaineVisiteTechnique",
+    "longueur", "largeur", "hauteur",
+    "ptac", "pvom", "chargeUtile", "ptra",
+    "huileMoteur", "batterieMoteur", "garantieBatterieMoteur"
+  ];
+
+  function nettoyer(d) {
+    const f = {};
+    CHAMPS.forEach(function (k) {
+      f[k] = d && d[k] !== null && d[k] !== undefined ? String(d[k]) : "";
+    });
+    return f;
+  }
+
+  return {
+    CHAMPS: CHAMPS,
+    lire: function () {
+      try {
+        return nettoyer(JSON.parse(localStorage.getItem(CLE)) || {});
+      } catch (e) {
+        return nettoyer({});
+      }
+    },
+    ecrire: function (f) {
+      const propre = nettoyer(f);
+      localStorage.setItem(CLE, JSON.stringify(propre));
+      return propre;
+    }
+  };
+})();
+
 LDB.Couts = (function () {
   const CLE = "livredebord.couts.v1";
 
