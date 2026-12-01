@@ -85,14 +85,14 @@ test("stockage : CRUD complet + horodatage local", function () {
   assert.strictEqual(LDB.Stockage.trouver("t1"), null);
 });
 
-test("export JSON v6 puis reimport : sejours + fiche + couts + entretien + carburant/adblue/pneus + gaz + elec, aller-retour coherent", function () {
+test("export JSON v7 puis reimport : sejours + fiche + couts + entretien + carburant/adblue/pneus + gaz + elec, aller-retour coherent", function () {
   LDB.Stockage.remplacerTout([sejourValide]);
   LDB.Fiche.ecrire({ immatriculation: "AB-123-CD", ptac: "3500" });
   LDB.Couts.ecrire({ achat: 42000, fraisUsage: 2500 });
   LDB.Entretien.remplacerTout([{ id: "e1", type: "vidange", date: "2024-01-10", km: 50000, note: "5W30" }]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
   assert.strictEqual(exporte.application, "LivreDeBord");
-  assert.strictEqual(exporte.version, 6);
+  assert.strictEqual(exporte.version, 7);
   assert.ok(exporte.exporteLe);
   assert.strictEqual(exporte.sejours.length, 1);
   assert.strictEqual(exporte.fiche.immatriculation, "AB-123-CD");
@@ -372,7 +372,7 @@ test("NAS : apres modif locale de la fiche, synchroniser pousse (ne ecrase pas)"
   const r = await LDB.NAS.synchroniser();
   assert.ok(r.ok && r.action === "envoye", "la modif locale de la fiche doit partir en push");
   assert.deepStrictEqual(appels, ["GET", "PUT"]);
-  assert.strictEqual(bodyPut.version, 6);
+  assert.strictEqual(bodyPut.version, 7);
   assert.strictEqual(bodyPut.fiche.immatriculation, "NOUVEAU");
   assert.strictEqual(LDB.Fiche.lire().immatriculation, "NOUVEAU");
 });
@@ -616,7 +616,7 @@ test("Gaz : lyres (lire/ecrire + marqueur synchro) et recharges (CRUD + nettoyag
   assert.strictEqual(LDB.Gaz.recharges.lister().length, 1);
 });
 
-test("export v6 : blocs gaz (lyres + recharges) presents ; reimport les applique ; v5 preserve le gaz local", function () {
+test("export v7 : blocs gaz (lyres + recharges) presents ; reimport les applique ; v5 preserve le gaz local", function () {
   LDB.Gaz.lyres.ecrire({ lyre1: { datePeremption: "2027-05-01" }, lyre2: { datePeremption: "" } });
   LDB.Gaz.recharges.remplacerTout([{ id: "g1", numero: "13kg n°1", dateMiseEnService: "2025-02-01" }]);
   LDB.Carburant.remplacerTout([{ id: "c1", date: "2025-01-10", litres: 40, prixTotal: 60, km: 10000 }]);
@@ -624,7 +624,7 @@ test("export v6 : blocs gaz (lyres + recharges) presents ; reimport les applique
   LDB.Pneus.achats.remplacerTout([{ id: "pa1", date: "2025-03-01", marque: "Michelin", modele: "Agilis", dimension: "225/75 R16C", charge: "121", vitesse: "R", prix: 520 }]);
   LDB.Pneus.periodes.remplacerTout([{ id: "p1", jeu: "ete", poseDate: "2025-03-01", poseKm: 10000, retraitDate: "2025-11-01", retraitKm: 12000 }]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
-  assert.strictEqual(exporte.version, 6);
+  assert.strictEqual(exporte.version, 7);
   assert.strictEqual(exporte.gazLyres.lyre1.datePeremption, "2027-05-01");
   assert.strictEqual(exporte.gazRecharges.length, 1);
   assert.strictEqual(exporte.carburant.length, 1);
@@ -651,13 +651,13 @@ test("page Gaz : lyres, bouton Ajouter une recharge, formulaire, tableau + scrip
   assert.ok(sw.includes('"js/gaz.js"'), "js/gaz.js absent du cache SW");
 });
 
-test("export v6 : blocs carburant/adblue/pneus presents ; reimport les applique", function () {
+test("export v7 : blocs carburant/adblue/pneus presents ; reimport les applique", function () {
   LDB.Carburant.remplacerTout([{ id: "c1", date: "2025-01-10", litres: 40, prixTotal: 60, km: 10000 }]);
   LDB.Adblue.remplacerTout([{ id: "a1", date: "2025-01-05", litres: 10, km: 10000 }]);
   LDB.Pneus.achats.remplacerTout([{ id: "pa1", date: "2025-03-01", marque: "Michelin", modele: "Agilis", dimension: "225/75 R16C", charge: "121", vitesse: "R", prix: 520 }]);
   LDB.Pneus.periodes.remplacerTout([{ id: "p1", jeu: "ete", poseDate: "2025-03-01", poseKm: 10000, retraitDate: "2025-11-01", retraitKm: 12000 }]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
-  assert.strictEqual(exporte.version, 6);
+  assert.strictEqual(exporte.version, 7);
   assert.strictEqual(exporte.carburant.length, 1);
   assert.strictEqual(exporte.adblue.length, 1);
   assert.strictEqual(exporte.pneusAchats[0].marque, "Michelin");
@@ -735,12 +735,12 @@ test("Elec : config batterie + equipements (CRUD, nettoyage, actif, marqueur syn
   assert.strictEqual(LDB.Elec.equipements.lister()[0].actif, false);
 });
 
-test("export v6 inclut elecConfig/elecEquipements ; reimport les applique ; v5 preserve l'elec local", function () {
+test("export v7 inclut elecConfig/elecEquipements ; reimport les applique ; v5 preserve l'elec local", function () {
   LDB.Elec.config.ecrire({ capaciteAh: 100 });
   LDB.Elec.equipements.remplacerTout([{ id: "e1", nom: "Frigo", actif: true, quantite: 1, puissanceW: 120, tempsH: 2 }]);
   LDB.Carburant.remplacerTout([{ id: "c1", date: "2025-01-10", litres: 40, prixTotal: 60, km: 10000 }]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
-  assert.strictEqual(exporte.version, 6);
+  assert.strictEqual(exporte.version, 7);
   assert.strictEqual(exporte.elecConfig.capaciteAh, 100);
   assert.strictEqual(exporte.elecEquipements.length, 1);
   LDB.Elec.config.ecrire({ capaciteAh: null });
@@ -788,9 +788,137 @@ test("page Données techniques : onglets Porteur/Cellule, fiche actuelle dans l'
   assert.ok(js.includes("activerOnglet"), "bascule des onglets absente de js/donnees-techniques.js");
 });
 
+test("Cellule : équipements CRUD + nettoyage (type invalide -> '', dimensions/litrage invalides -> null, champs texte tronqués)", function () {
+  LDB.Stockage.marquer("2020-01-01T00:00:00.000Z");
+  LDB.Cellule.equipements.remplacerTout([]);
+  LDB.Cellule.equipements.enregistrer({ id: "q1", type: "frigo", marque: " Dometic ", modele: "CBX 40", largeur: "50", longueur: "abc", hauteur: "-3", litrage: "40.5", numeroSerie: " SN123 ", garantie: "2027-01-01", extra: "ignore" });
+  assert.ok(LDB.Stockage.dernierSyncLocal() > "2020-01-01T00:00:00.000Z", "equipements.enregistrer doit marquer la synchro");
+  const e = LDB.Cellule.equipements.lister().find(function (x) { return x.id === "q1"; });
+  assert.strictEqual(e.type, "frigo");
+  assert.strictEqual(e.marque, "Dometic");
+  assert.strictEqual(e.largeur, 50);
+  assert.strictEqual(e.longueur, null);
+  assert.strictEqual(e.hauteur, null);
+  assert.strictEqual(e.litrage, 40.5);
+  assert.strictEqual(e.numeroSerie, "SN123");
+  assert.strictEqual(e.garantie, "2027-01-01");
+  assert.ok(!("extra" in e));
+  LDB.Cellule.equipements.enregistrer({ id: "q2", type: "pirate" });
+  assert.strictEqual(LDB.Cellule.equipements.lister().find(function (x) { return x.id === "q2"; }).type, "");
+  LDB.Cellule.equipements.supprimer("q1");
+  assert.strictEqual(LDB.Cellule.equipements.lister().length, 1);
+});
+
+test("Cellule : conso gaz CRUD + nettoyage + marqueur synchro", function () {
+  LDB.Stockage.marquer("2020-01-01T00:00:00.000Z");
+  LDB.Cellule.consoGaz.remplacerTout([]);
+  LDB.Cellule.consoGaz.enregistrer({ id: "g1", nom: " Chauffage ", consoGrH: "250", heuresParJour: "4" });
+  assert.ok(LDB.Stockage.dernierSyncLocal() > "2020-01-01T00:00:00.000Z");
+  let a = LDB.Cellule.consoGaz.lister().find(function (x) { return x.id === "g1"; });
+  assert.strictEqual(a.nom, "Chauffage");
+  assert.strictEqual(a.consoGrH, 250);
+  assert.strictEqual(a.heuresParJour, 4);
+  LDB.Cellule.consoGaz.enregistrer({ id: "g2", nom: "", consoGrH: "abc", heuresParJour: -1 });
+  a = LDB.Cellule.consoGaz.lister().find(function (x) { return x.id === "g2"; });
+  assert.strictEqual(a.consoGrH, null);
+  assert.strictEqual(a.heuresParJour, null);
+  LDB.Cellule.consoGaz.supprimer("g1");
+  assert.strictEqual(LDB.Cellule.consoGaz.lister().length, 1);
+});
+
+test("calculGaz : conso gr/h et gr/j, gaz restant (bouteille 13 kg) selon %, autonomie heures/jours par lyre", function () {
+  assert.strictEqual(LDB.CAPACITE_BOUTEILLE_G, 13000);
+  assert.strictEqual(LDB.gazRestantGr(50), 6500);
+  assert.strictEqual(LDB.gazRestantGr(0), 0);
+  assert.strictEqual(LDB.gazRestantGr(120), null);
+  assert.strictEqual(LDB.gazRestantGr("abc"), null);
+  const appareils = [
+    { id: "a1", nom: "Chauffage", consoGrH: 250, heuresParJour: 4 },
+    { id: "a2", nom: "Plaques", consoGrH: 120, heuresParJour: 0.5 },
+    { id: "a3", nom: "Invalide", consoGrH: null, heuresParJour: null }
+  ];
+  const r = LDB.calculGaz(appareils, { lyre1: { niveauPct: 100 }, lyre2: { niveauPct: 50 } });
+  assert.strictEqual(r.consoGrH, 370);
+  assert.strictEqual(r.consoGrJour, 250 * 4 + 120 * 0.5);
+  assert.strictEqual(r.parAppareil.a1, 1000);
+  assert.strictEqual(r.parAppareil.a2, 60);
+  assert.strictEqual(r.parAppareil.a3, 0);
+  assert.strictEqual(r.lyre1.gazRestantGr, 13000);
+  assert.ok(Math.abs(r.lyre1.autonomieHeures - 13000 / 370) < 1e-9);
+  assert.ok(Math.abs(r.lyre1.autonomieJours - 13000 / 1060) < 1e-9);
+  assert.strictEqual(r.lyre2.gazRestantGr, 6500);
+  assert.ok(Math.abs(r.lyre2.autonomieHeures - 6500 / 370) < 1e-9);
+  const vide = LDB.calculGaz([], { lyre1: { niveauPct: null }, lyre2: {} });
+  assert.strictEqual(vide.consoGrH, 0);
+  assert.strictEqual(vide.consoGrJour, 0);
+  assert.strictEqual(vide.lyre1.niveauPct, null);
+  assert.strictEqual(vide.lyre1.gazRestantGr, null);
+  assert.strictEqual(vide.lyre1.autonomieHeures, null);
+});
+
+test("lyres : niveauPct persiste (lire/ecrire + nettoyage) et hors plage -> null", function () {
+  LDB.Stockage.marquer("2020-01-01T00:00:00.000Z");
+  LDB.Gaz.lyres.ecrire({ lyre1: { datePeremption: "2027-05-01", note: " neuve ", niveauPct: "45" }, lyre2: { niveauPct: 150 } });
+  assert.ok(LDB.Stockage.dernierSyncLocal() > "2020-01-01T00:00:00.000Z");
+  const l = LDB.Gaz.lyres.lire();
+  assert.strictEqual(l.lyre1.datePeremption, "2027-05-01");
+  assert.strictEqual(l.lyre1.note, " neuve ");
+  assert.strictEqual(l.lyre1.niveauPct, 45);
+  assert.strictEqual(l.lyre2.niveauPct, null);
+});
+
+test("export v7 inclut celluleEquipements/celluleConsoGaz + niveauPct des lyres ; reimport applique ; v6 preserve la cellule locale", function () {
+  LDB.Cellule.equipements.remplacerTout([{ id: "q1", type: "frigo", marque: "Dometic" }]);
+  LDB.Cellule.consoGaz.remplacerTout([{ id: "g1", nom: "Chauffage", consoGrH: 250, heuresParJour: 4 }]);
+  LDB.Gaz.lyres.ecrire({ lyre1: { datePeremption: "2027-05-01", niveauPct: 45 }, lyre2: { niveauPct: 80 } });
+  const exporte = JSON.parse(LDB.Stockage.exporterJSON());
+  assert.strictEqual(exporte.version, 7);
+  assert.strictEqual(exporte.celluleEquipements.length, 1);
+  assert.strictEqual(exporte.celluleEquipements[0].marque, "Dometic");
+  assert.strictEqual(exporte.celluleConsoGaz[0].consoGrH, 250);
+  assert.strictEqual(exporte.gazLyres.lyre1.niveauPct, 45);
+  LDB.Cellule.equipements.remplacerTout([]);
+  LDB.Cellule.consoGaz.remplacerTout([]);
+  LDB.Gaz.lyres.ecrire({ lyre1: { niveauPct: null }, lyre2: { niveauPct: null } });
+  LDB.Stockage.importerJSON(JSON.stringify(exporte));
+  assert.strictEqual(LDB.Cellule.equipements.lister()[0].marque, "Dometic");
+  assert.strictEqual(LDB.Cellule.consoGaz.lister().length, 1);
+  assert.strictEqual(LDB.Gaz.lyres.lire().lyre1.niveauPct, 45);
+  const v6 = JSON.parse(JSON.stringify(exporte));
+  delete v6.celluleEquipements;
+  delete v6.celluleConsoGaz;
+  delete v6.gazLyres;
+  LDB.Cellule.equipements.remplacerTout([{ id: "local", type: "four" }]);
+  LDB.Cellule.consoGaz.remplacerTout([{ id: "l1", nom: "Four", consoGrH: 300, heuresParJour: 1 }]);
+  LDB.Gaz.lyres.ecrire({ lyre1: { niveauPct: 10 }, lyre2: { niveauPct: null } });
+  LDB.Stockage.importerJSON(JSON.stringify(v6));
+  assert.strictEqual(LDB.Cellule.equipements.lister().length, 1);
+  assert.strictEqual(LDB.Cellule.equipements.lister()[0].id, "local", "import v6 ne doit pas écraser les équipements locaux");
+  assert.strictEqual(LDB.Cellule.consoGaz.lister().length, 1, "import v6 ne doit pas écraser la conso gaz locale");
+  assert.strictEqual(LDB.Gaz.lyres.lire().lyre1.niveauPct, 10, "import v6 sans gazLyres preserve le niveau local");
+});
+
+test("page Données techniques (onglet Cellule) : équipements, calculateur gaz, bouteilles 13 kg + gaz.html niveaux + script en cache SW", function () {
+  const html = fs.readFileSync(path.join(ROOT, "donnees-techniques.html"), "utf8");
+  for (const id of ["panneau-cellule", "equipements-table", "equipements-body", "equipements-vide", "equip-carte", "equip-form", "eq-type", "eq-marque", "eq-modele", "eq-largeur", "eq-longueur", "eq-hauteur", "eq-litrage", "eq-serie", "eq-garantie", "btn-ajouter-equip", "gaz-table", "gaz-body", "gaz-vide", "gaz-resultats", "gaz-form-carte", "gaz-form", "gz-nom", "gz-conso", "gz-heures", "btn-ajouter-gaz", "bouteilles-form", "lyre1-niveau", "lyre2-niveau", "bouteilles-resultats", "cellule-statut"]) {
+    assert.ok(html.includes('id="' + id + '"'), "donnees-techniques.html manque #" + id);
+  }
+  assert.ok(html.includes('src="js/donnees-techniques.js"'), "script de la page non chargé");
+  const js = fs.readFileSync(path.join(ROOT, "js/donnees-techniques.js"), "utf8");
+  for (const ref of ["LDB.Cellule.equipements", "LDB.Cellule.consoGaz", "LDB.calculGaz", "LDB.Gaz.lyres"]) {
+    assert.ok(js.includes(ref), "js/donnees-techniques.js : référence manquante " + ref);
+  }
+  const gazHtml = fs.readFileSync(path.join(ROOT, "gaz.html"), "utf8");
+  for (const id of ["lyre1-niveau", "lyre2-niveau"]) {
+    assert.ok(gazHtml.includes('id="' + id + '"'), "gaz.html manque #" + id);
+  }
+  const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  assert.ok(sw.includes('"js/donnees-techniques.js"'), "js/donnees-techniques.js absent du cache SW");
+});
+
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v3"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v4"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.indexOf("fetch(e.request)") > -1 && sw.indexOf("fetch(e.request)") < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
   for (const p of LDB.PAGES) {

@@ -20,15 +20,18 @@
 
   function carteLyre(nom, lyre) {
     const date = lyre.datePeremption ? LDB.fmtDate(lyre.datePeremption) : "non renseignée";
+    const niveau = lyre.niveauPct === null ? "" : " · " + lyre.niveauPct + " % restant";
     return '<div class="stat"><span class="stat-valeur">' + LDB.echapper(nom) + '</span>' +
       '<span class="stat-label">' + LDB.echapper(date) + '</span>' +
-      '<span class="stat-sous">' + badgePeremption(lyre.datePeremption) + '</span></div>';
+      '<span class="stat-sous">' + badgePeremption(lyre.datePeremption) + niveau + '</span></div>';
   }
 
   function rendreLyres() {
     const lyres = LDB.Gaz.lyres.lire();
     $("lyre1-date").value = lyres.lyre1.datePeremption || "";
+    $("lyre1-niveau").value = lyres.lyre1.niveauPct === null ? "" : lyres.lyre1.niveauPct;
     $("lyre2-date").value = lyres.lyre2.datePeremption || "";
+    $("lyre2-niveau").value = lyres.lyre2.niveauPct === null ? "" : lyres.lyre2.niveauPct;
     $("lyres-badges").innerHTML = carteLyre("Lyre 1", lyres.lyre1) + carteLyre("Lyre 2", lyres.lyre2);
   }
 
@@ -59,7 +62,10 @@
   function initialiser() {
     $("lyres-form").addEventListener("submit", function (ev) {
       ev.preventDefault();
-      LDB.Gaz.lyres.ecrire({ lyre1: { datePeremption: $("lyre1-date").value }, lyre2: { datePeremption: $("lyre2-date").value } });
+      LDB.Gaz.lyres.ecrire({
+        lyre1: { datePeremption: $("lyre1-date").value, niveauPct: $("lyre1-niveau").value },
+        lyre2: { datePeremption: $("lyre2-date").value, niveauPct: $("lyre2-niveau").value }
+      });
       rendreLyres();
       statut("Lyres enregistrées", true);
       if (LDB.NAS.actif()) LDB.NAS.pousser();

@@ -103,10 +103,117 @@
       </form>
     </section>
 
-    <section class="card panneau" id="panneau-cellule" role="tabpanel" hidden>
-      <h2>Cellule</h2>
-      <p class="vide">Aucune donnée cellule renseignée pour le moment.</p>
-    </section>
+    <div class="panneau panneau-groupe" id="panneau-cellule" role="tabpanel" hidden>
+      <section class="card">
+        <div class="card-head">
+          <h2>Équipements de la cellule</h2>
+          <div class="actions">
+            <button type="button" class="btn primaire" id="btn-ajouter-equip">+ Ajouter un équipement</button>
+          </div>
+        </div>
+        <table class="table" id="equipements-table">
+          <thead>
+            <tr><th>Type</th><th>Marque</th><th>Modèle</th><th>Dimensions (cm)</th><th>Litrage</th><th>N° de série</th><th>Garantie</th><th></th></tr>
+          </thead>
+          <tbody id="equipements-body"></tbody>
+        </table>
+        <p id="equipements-vide" class="vide" hidden>Aucun équipement renseigné.</p>
+      </section>
+
+      <section class="card" id="equip-carte" hidden>
+        <h2 id="equip-titre">Ajouter un équipement</h2>
+        <form id="equip-form" class="grid" novalidate>
+          <label class="champ">Type
+            <select id="eq-type" required>
+              <option value="">Choisir…</option>
+            </select>
+          </label>
+          <label class="champ">Marque
+            <input type="text" id="eq-marque" maxlength="60" placeholder="Ex. : Dometic">
+          </label>
+          <label class="champ">Modèle
+            <input type="text" id="eq-modele" maxlength="60" placeholder="Ex. : CoolMatic CBX 40">
+          </label>
+          <label class="champ">Largeur (cm)
+            <input type="number" id="eq-largeur" min="0" step="0.1" inputmode="decimal" placeholder="Ex. : 50">
+          </label>
+          <label class="champ">Longueur (cm)
+            <input type="number" id="eq-longueur" min="0" step="0.1" inputmode="decimal" placeholder="Ex. : 80">
+          </label>
+          <label class="champ">Hauteur (cm)
+            <input type="number" id="eq-hauteur" min="0" step="0.1" inputmode="decimal" placeholder="Ex. : 40">
+          </label>
+          <label class="champ">Litrage (L)
+            <input type="number" id="eq-litrage" min="0" step="0.1" inputmode="decimal" placeholder="Ex. : 40">
+          </label>
+          <label class="champ">N° de série
+            <input type="text" id="eq-serie" maxlength="40">
+          </label>
+          <label class="champ">Garantie (jusqu'au)
+            <input type="date" id="eq-garantie">
+          </label>
+          <div class="actions">
+            <button type="submit" class="btn primaire" id="btn-eq-enregistrer">Enregistrer</button>
+            <button type="button" class="btn" id="btn-eq-annuler">Annuler</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Calculateur de consommation de gaz</h2>
+          <div class="actions">
+            <button type="button" class="btn primaire" id="btn-ajouter-gaz">+ Ajouter un appareil</button>
+          </div>
+        </div>
+        <table class="table" id="gaz-table">
+          <thead>
+            <tr><th>Appareil</th><th>Conso (gr/h)</th><th>Utilisation (h/j)</th><th>Conso (gr/j)</th><th></th></tr>
+          </thead>
+          <tbody id="gaz-body"></tbody>
+        </table>
+        <p id="gaz-vide" class="vide" hidden>Aucun appareil renseigné.</p>
+        <div id="gaz-resultats" class="stats-grid"></div>
+      </section>
+
+      <section class="card" id="gaz-form-carte" hidden>
+        <h2 id="gaz-titre">Ajouter un appareil</h2>
+        <form id="gaz-form" class="grid" novalidate>
+          <label class="champ large">Nom de l'équipement
+            <input type="text" id="gz-nom" maxlength="60" placeholder="Ex. : Chauffage Truma" required>
+          </label>
+          <label class="champ">Consommation (gr/h)
+            <input type="number" id="gz-conso" min="0.1" step="0.1" inputmode="decimal" placeholder="Ex. : 250" required>
+          </label>
+          <label class="champ">Heures d'utilisation / jour
+            <input type="number" id="gz-heures" min="0" step="0.1" inputmode="decimal" placeholder="Ex. : 4" required>
+          </label>
+          <div class="actions">
+            <button type="submit" class="btn primaire" id="btn-gz-enregistrer">Enregistrer</button>
+            <button type="button" class="btn" id="btn-gz-annuler">Annuler</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Bouteilles de gaz (13 kg)</h2>
+          <div class="actions">
+            <span id="cellule-statut" class="nas-statut"></span>
+            <button type="submit" form="bouteilles-form" class="btn primaire">Enregistrer</button>
+          </div>
+        </div>
+        <form id="bouteilles-form" class="grid" novalidate>
+          <label class="champ">Lyre 1 — capacité restante (%)
+            <input type="number" id="lyre1-niveau" min="0" max="100" step="1" inputmode="numeric" placeholder="Ex. : 45">
+          </label>
+          <label class="champ">Lyre 2 — capacité restante (%)
+            <input type="number" id="lyre2-niveau" min="0" max="100" step="1" inputmode="numeric" placeholder="Ex. : 80">
+          </label>
+        </form>
+        <div id="bouteilles-resultats" class="stats-grid"></div>
+      </section>
+    </div>
   </main>
 
   <script src="js/model.js"></script>

@@ -23,7 +23,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 ├── index.html                  Page « Séjours » : liste + carte « Nouveau séjour » (bouton, masquée au chargement)
 ├── stats.html                  Page « Tableau de bord » : statistiques
 ├── parametres.html             Page « Paramètres » : statut NAS, Synchroniser, configuration WebDAV
-├── donnees-techniques.html     Page « Données techniques » : fiche du fourgon (immatriculation, châssis, dimensions, poids, huile/batterie…)
+├── donnees-techniques.html     Page « Données techniques » : onglets Porteur (fiche du fourgon : immatriculation, châssis, dimensions, poids, huile/batterie…) et Cellule (équipements, calculateur de conso gaz, autonomie des bouteilles 13 kg)
 ├── autonomie-electrique.html   Page « Calculateur d'autonomie électrique » : batterie Ah, équipements cochables, conso Ah/j et autonomie j/h
 ├── carnet-entretient.html      Page « Carnet d'entretient » : vidange, CT, courroie, étanchéité (historique + prochaine échéance)
 ├── carburant.html              Page « Carburant » : pleins (date, L, prix, km), €/L, L/100km, stats par année
@@ -38,7 +38,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 │   ├── app.js                  Interface de la page Séjours (CRUD)
 │   ├── stats.js                Interface du tableau de bord
 │   ├── parametres.js           Interface de la page Paramètres (NAS)
-│   ├── donnees-techniques.js   Interface de la page Données techniques (fiche, LDB.Fiche)
+│   ├── donnees-techniques.js   Interface de la page Données techniques (fiche LDB.Fiche + onglets Porteur/Cellule : LDB.Cellule, LDB.calculGaz)
 │   ├── carnet-entretient.js    Interface du carnet d'entretient (LDB.Entretien, échéances)
 │   ├── carburant.js            Page Carburant (LDB.Carburant, LDB.statsCarburant)
 │   ├── adblue.js               Page AdBlue (LDB.Adblue, LDB.statsAdblue)
