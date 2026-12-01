@@ -123,6 +123,14 @@ body {
   color: #fff;
 }
 
+.panneau[hidden] { display: none; }
+
+.panneau-groupe {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
 .grid {
   display: grid;
   grid-template-columns: 1fr;

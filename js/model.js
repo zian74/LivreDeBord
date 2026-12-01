@@ -245,6 +245,58 @@ LDB.statutPeremption = function (datePeremption, aujourdhui) {
   return { statut: statut, joursRestants: d };
 };
 
+LDB.TYPES_EQUIP_CELLULE = [
+  { id: "frigo", label: "Frigo" },
+  { id: "chauffage", label: "Chauffage" },
+  { id: "plaques", label: "Plaques de cuisson" },
+  { id: "four", label: "Four" },
+  { id: "chauffe-eau", label: "Chauffe-eau" },
+  { id: "clim", label: "Climatisation" },
+  { id: "autre", label: "Autre" }
+];
+
+LDB.CAPACITE_BOUTEILLE_G = 13000;
+
+LDB.gazRestantGr = function (niveauPct, capaciteGr) {
+  if (niveauPct === null || niveauPct === undefined || niveauPct === "") return null;
+  const cap = capaciteGr === undefined || capaciteGr === null ? LDB.CAPACITE_BOUTEILLE_G : Number(capaciteGr);
+  const p = Number(niveauPct);
+  if (isNaN(p) || p < 0 || p > 100 || isNaN(cap) || cap <= 0) return null;
+  return (p / 100) * cap;
+};
+
+LDB.calculGaz = function (appareils, lyres) {
+  let consoGrH = 0;
+  let consoGrJour = 0;
+  const parAppareil = {};
+  (appareils || []).forEach(function (a) {
+    const g = Number(a && a.consoGrH);
+    const h = Number(a && a.heuresParJour);
+    const gh = !isNaN(g) && g > 0 ? g : 0;
+    const hj = !isNaN(h) && h >= 0 ? h : 0;
+    if (a && a.id) parAppareil[a.id] = gh * hj;
+    consoGrH += gh;
+    consoGrJour += gh * hj;
+  });
+  function infosLyre(lyre) {
+    const pct = lyre && lyre.niveauPct !== null && lyre.niveauPct !== undefined && !isNaN(Number(lyre.niveauPct)) ? Number(lyre.niveauPct) : null;
+    const restant = LDB.gazRestantGr(pct);
+    return {
+      niveauPct: pct,
+      gazRestantGr: restant,
+      autonomieHeures: restant !== null && consoGrH > 0 ? restant / consoGrH : null,
+      autonomieJours: restant !== null && consoGrJour > 0 ? restant / consoGrJour : null
+    };
+  }
+  return {
+    consoGrH: consoGrH,
+    consoGrJour: consoGrJour,
+    parAppareil: parAppareil,
+    lyre1: infosLyre(lyres && lyres.lyre1),
+    lyre2: infosLyre(lyres && lyres.lyre2)
+  };
+};
+
 LDB.TENSION_BATTERIE = 12;
 
 LDB.consoUnitaireA = function (puissanceW) {
