@@ -11,8 +11,8 @@
     el.className = "nas-statut" + (ok ? " ok" : " ko");
   }
 
-  function statutAuto(msg, ok) {
-    const el = $("autonomie-statut");
+  function statutBouteilles(msg, ok) {
+    const el = $("bouteilles-statut");
     if (!el) return;
     el.textContent = msg;
     el.className = "nas-statut" + (ok ? " ok" : " ko");
@@ -45,7 +45,8 @@
       const tr = document.createElement("tr");
       const age = r.dateMiseEnService ? Math.round((new Date() - new Date(r.dateMiseEnService + "T00:00:00")) / 86400000) : null;
       tr.innerHTML =
-        "<td>" + LDB.echapper(r.numero || "—") + "</td>" +
+        "<td>n° " + LDB.echapper(r.numero || "—") + "</td>" +
+        "<td>Bouteille " + LDB.echapper(r.bouteille || "1") + "</td>" +
         "<td>" + LDB.fmtDate(r.dateMiseEnService) + "</td>" +
         "<td>" + (age !== null && age >= 0 ? age + " j" : "—") + "</td>" +
         '<td><button type="button" class="btn petit danger icone" data-id="' + LDB.echapper(r.id) + '" title="Supprimer" aria-label="Supprimer">' + LDB.ICONE_POUBELLE + "</button></td>";
@@ -137,7 +138,6 @@
     $("bouteille2-niveau").value = lyres.lyre2.niveauPct === null ? "" : lyres.lyre2.niveauPct;
     const r = res || LDB.calculGaz(LDB.Cellule.consoGaz.lister(), lyres);
     $("bouteilles-resultats").innerHTML = carteBouteille("Bouteille 1", r.lyre1) + carteBouteille("Bouteille 2", r.lyre2) + carteTotal(r.total);
-    $("bouteilles-resume").innerHTML = carteBouteille("Bouteille 1", r.lyre1) + carteBouteille("Bouteille 2", r.lyre2) + carteTotal(r.total);
   }
 
   function rendreAutonomie() {
@@ -171,7 +171,7 @@
       const carte = $("recharge-carte");
       carte.hidden = false;
       carte.scrollIntoView({ behavior: "smooth", block: "start" });
-      $("r-numero").focus();
+      $("r-bouteille").focus();
     });
     $("btn-recharge-annuler").addEventListener("click", function () {
       $("recharge-form").reset();
@@ -180,15 +180,23 @@
 
     $("recharge-form").addEventListener("submit", function (ev) {
       ev.preventDefault();
-      const numero = $("r-numero").value.trim();
       const date = $("r-date").value;
-      if (!numero) { statut("Le numéro de bouteille est obligatoire.", false); return; }
       if (!date) { statut("La date de mise en service est obligatoire.", false); return; }
-      LDB.Gaz.recharges.enregistrer({ id: LDB.nouvelId(), numero: numero, dateMiseEnService: date });
+      const bouteille = $("r-bouteille").value === "2" ? "2" : "1";
+      const numero = LDB.prochainNumeroRecharge(LDB.Gaz.recharges.lister());
+      LDB.Gaz.recharges.enregistrer({ id: LDB.nouvelId(), numero: numero, bouteille: bouteille, dateMiseEnService: date });
+      const l = LDB.Gaz.lyres.lire();
+      const maj = {
+        lyre1: { datePeremption: l.lyre1.datePeremption, note: l.lyre1.note, niveauPct: l.lyre1.niveauPct },
+        lyre2: { datePeremption: l.lyre2.datePeremption, note: l.lyre2.note, niveauPct: l.lyre2.niveauPct }
+      };
+      maj["lyre" + bouteille].niveauPct = 100;
+      LDB.Gaz.lyres.ecrire(maj);
       $("recharge-form").reset();
       $("recharge-carte").hidden = true;
-      rendreRecharges();
-      statut("Recharge enregistrée", true);
+      rendre();
+      statut("Recharge n° " + numero + " enregistrée", true);
+      statutBouteilles("Bouteille " + bouteille + " passée à 100 %", true);
       if (LDB.NAS.actif()) LDB.NAS.pousser();
     });
 
@@ -209,14 +217,14 @@
       const nom = $("gz-nom").value.trim();
       const conso = LDB.numPositif($("gz-conso").value);
       const heures = LDB.numPositif($("gz-heures").value);
-      if (!nom) { statutAuto("Le nom de l'équipement est obligatoire.", false); return; }
-      if (conso === null || conso <= 0) { statutAuto("Consommation en gr/h invalide.", false); return; }
-      if (heures === null) { statutAuto("Heures d'utilisation invalides.", false); return; }
+      if (!nom) { statutBouteilles("Le nom de l'équipement est obligatoire.", false); return; }
+      if (conso === null || conso <= 0) { statutBouteilles("Consommation en gr/h invalide.", false); return; }
+      if (heures === null) { statutBouteilles("Heures d'utilisation invalides.", false); return; }
       const modif = !!editionGazId;
       LDB.Cellule.consoGaz.enregistrer({ id: editionGazId || LDB.nouvelId(), nom: nom, actif: $("gz-actif").checked, consoGrH: conso, heuresParJour: heures });
       fermerFormGaz();
       rendreAutonomie();
-      statutAuto(modif ? "Appareil modifié" : "Appareil ajouté", true);
+      statutBouteilles(modif ? "Appareil modifié" : "Appareil ajouté", true);
       if (LDB.NAS.actif()) LDB.NAS.pousser();
     });
     $("gaz-body").addEventListener("click", function (ev) {
@@ -253,7 +261,7 @@
         lyre2: { datePeremption: l.lyre2.datePeremption, note: l.lyre2.note, niveauPct: $("bouteille2-niveau").value }
       });
       rendreAutonomie();
-      statutAuto("Niveaux enregistrés", true);
+      statutBouteilles("Niveaux enregistrés", true);
       if (LDB.NAS.actif()) LDB.NAS.pousser();
     });
 
