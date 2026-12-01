@@ -35,6 +35,7 @@ LDB.PAGES = [
   { id: "sejours", href: "index.html", label: "Séjours" },
   { id: "tbo", href: "stats.html", label: "Tableau de bord" },
   { id: "donnees-techniques", href: "donnees-techniques.html", label: "Données techniques" },
+  { id: "autonomie-electrique", href: "autonomie-electrique.html", label: "Autonomie élec." },
   { id: "entretient", href: "carnet-entretient.html", label: "Carnet d'entretient" },
   { id: "carburant", href: "carburant.html", label: "Carburant" },
   { id: "adblue", href: "adblue.html", label: "AdBlue" },

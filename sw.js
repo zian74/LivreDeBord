@@ -4,6 +4,7 @@ const COFFRE = [
   "stats.html",
   "parametres.html",
   "donnees-techniques.html",
+  "autonomie-electrique.html",
   "carnet-entretient.html",
   "carburant.html",
   "adblue.html",

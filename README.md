@@ -24,6 +24,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 ├── stats.html                  Page « Tableau de bord » : statistiques
 ├── parametres.html             Page « Paramètres » : statut NAS, Synchroniser, configuration WebDAV
 ├── donnees-techniques.html     Page « Données techniques » (contenu à venir)
+├── autonomie-electrique.html   Page « Calculateur d'autonomie électrique » (contenu à venir)
 ├── carnet-entretient.html      Page « Carnet d'entretient » (contenu à venir)
 ├── carburant.html              Page « Carburant » (contenu à venir)
 ├── adblue.html                 Page « AdBlue » (contenu à venir)

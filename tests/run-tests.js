@@ -110,7 +110,7 @@ test("import d'un format invalide : erreur claire", function () {
   assert.throws(function () { LDB.Stockage.importerJSON('{"foo": 1}'); }, /sejours/);
 });
 
-const PAGES = ["index.html", "stats.html", "parametres.html", "donnees-techniques.html", "carnet-entretient.html", "carburant.html", "adblue.html", "pneumatique.html", "gaz.html"];
+const PAGES = ["index.html", "stats.html", "parametres.html", "donnees-techniques.html", "autonomie-electrique.html", "carnet-entretient.html", "carburant.html", "adblue.html", "pneumatique.html", "gaz.html"];
 
 test("toutes les pages existent et ont une nav dynamique (data-page + common.js)", function () {
   for (const page of PAGES) {
