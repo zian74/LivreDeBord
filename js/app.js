@@ -88,8 +88,8 @@
         "<div><dt>Retour</dt><dd>" + LDB.fmtKm(s.kmRetour) + "</dd></div>" +
       "</dl>" +
       '<div class="actions">' +
-        '<button type="button" class="btn petit" data-action="modifier" data-id="' + LDB.echapper(s.id) + '">Modifier</button>' +
-        '<button type="button" class="btn petit danger" data-action="supprimer" data-id="' + LDB.echapper(s.id) + '">Supprimer</button>' +
+        '<button type="button" class="btn petit icone" data-action="modifier" data-id="' + LDB.echapper(s.id) + '" title="Modifier" aria-label="Modifier">' + LDB.ICONE_CRAYON + "</button>" +
+        '<button type="button" class="btn petit danger icone" data-action="supprimer" data-id="' + LDB.echapper(s.id) + '" title="Supprimer" aria-label="Supprimer">' + LDB.ICONE_POUBELLE + "</button>" +
       "</div>";
     return el;
   }

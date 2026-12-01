@@ -42,6 +42,49 @@ LDB.valider = function (s) {
   return erreurs;
 };
 
+LDB.aggreger = function (sejours) {
+  const avecC = sejours.map(function (s) { return LDB.calculs(s); });
+  const kmTotal = avecC.reduce(function (acc, c) { return acc + (c.kmParcourus || 0); }, 0);
+  const nuitsTotal = avecC.reduce(function (acc, c) { return acc + (c.nuits || 0); }, 0);
+  const dureeTotale = avecC.reduce(function (acc, c) { return acc + (c.dureeJours || 0); }, 0);
+  const durees = avecC.map(function (c) { return c.dureeJours; }).filter(function (d) { return d !== null; });
+  const dureeMin = durees.length ? Math.min.apply(null, durees) : null;
+  const dureeMax = durees.length ? Math.max.apply(null, durees) : null;
+
+  const debuts = sejours.map(function (s) { return s.dateDebut; }).filter(Boolean).sort();
+  const fins = sejours.map(function (s) { return s.dateFin; }).filter(Boolean).sort();
+  let periode = null;
+  if (debuts.length && fins.length) {
+    const d0 = new Date(debuts[0] + "T00:00:00");
+    const d1 = new Date(fins[fins.length - 1] + "T00:00:00");
+    const mois = Math.max(1, (d1.getFullYear() - d0.getFullYear()) * 12 + (d1.getMonth() - d0.getMonth()) + 1);
+    periode = { debut: debuts[0], fin: fins[fins.length - 1], mois: mois, annees: mois / 12 };
+  }
+
+  const nb = sejours.length;
+  return {
+    nb: nb,
+    kmTotal: kmTotal,
+    nuitsTotal: nuitsTotal,
+    dureeTotale: dureeTotale,
+    dureeMin: dureeMin,
+    dureeMax: dureeMax,
+    kmParSejour: nb ? kmTotal / nb : null,
+    kmParMois: periode ? kmTotal / periode.mois : null,
+    kmParAn: periode ? (kmTotal * 12) / periode.mois : null,
+    joursParMois: periode ? dureeTotale / periode.mois : null,
+    joursParAn: periode ? (dureeTotale * 12) / periode.mois : null,
+    periode: periode
+  };
+};
+
+LDB.calculerCouts = function (achat, fraisUsage, joursUtilisation) {
+  if (!joursUtilisation || joursUtilisation <= 0) return { brutParJour: null, netParJour: null };
+  const a = achat === null || achat === undefined || isNaN(Number(achat)) ? 0 : Number(achat);
+  const f = fraisUsage === null || fraisUsage === undefined || isNaN(Number(fraisUsage)) ? 0 : Number(fraisUsage);
+  return { brutParJour: (a + f) / joursUtilisation, netParJour: f / joursUtilisation };
+};
+
 LDB.calculs = function (s) {
   const debut = s.dateDebut ? new Date(s.dateDebut + "T00:00:00") : null;
   const fin = s.dateFin ? new Date(s.dateFin + "T00:00:00") : null;

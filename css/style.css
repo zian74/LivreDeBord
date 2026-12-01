@@ -177,6 +177,15 @@ body {
   font-size: 0.85rem;
 }
 
+.btn.icone {
+  padding: 0.4rem 0.55rem;
+  line-height: 0;
+}
+
+.btn.icone svg {
+  display: block;
+}
+
 .erreurs {
   background: rgba(220, 38, 38, 0.15);
   border: 1px solid var(--danger);

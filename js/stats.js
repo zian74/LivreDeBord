@@ -1,19 +1,16 @@
 (function () {
   const $ = function (id) { return document.getElementById(id); };
 
-  function sommer(sejours, cle) {
-    return sejours.reduce(function (acc, s) { return acc + (cle(s) || 0); }, 0);
-  }
-
   function regrouper(sejours, cle) {
     const groupes = {};
     sejours.forEach(function (s) {
       const k = cle(s);
-      if (!groupes[k]) groupes[k] = { count: 0, km: 0, nuits: 0 };
+      if (!groupes[k]) groupes[k] = { count: 0, km: 0, nuits: 0, jours: 0 };
       groupes[k].count += 1;
       const c = LDB.calculs(s);
       groupes[k].km += c.kmParcourus || 0;
       groupes[k].nuits += c.nuits || 0;
+      groupes[k].jours += c.dureeJours || 0;
     });
     return groupes;
   }
@@ -49,29 +46,41 @@
 
   function rendre() {
     const sejours = LDB.Stockage.lister();
-    const avecCalculs = sejours.map(function (s) {
-      return { s: s, c: LDB.calculs(s) };
-    });
 
     $("stats-vide").hidden = sejours.length > 0;
     if (!sejours.length) {
       $("stats-resume").innerHTML = "";
+      $("stats-annees").innerHTML = "";
       $("stats-stationnement").innerHTML = "";
       $("stats-meteo").innerHTML = "";
-      $("stats-annees").innerHTML = "";
       return;
     }
 
-    const kmTotal = sommer(avecCalculs, function (x) { return x.c.kmParcourus || 0; });
-    const nuitsTotal = sommer(avecCalculs, function (x) { return x.c.nuits || 0; });
-    const dureeTotale = sommer(avecCalculs, function (x) { return x.c.dureeJours || 0; });
-    const nb = sejours.length;
+    const a = LDB.aggreger(sejours);
+    const couts = LDB.Couts.lire();
+    const coutsDefnis = couts.achat !== null || couts.fraisUsage !== null;
+    const cj = LDB.calculerCouts(couts.achat, couts.fraisUsage, a.dureeTotale);
+
+    const kmSous = (a.kmParSejour !== null ? LDB.fmtKm(Math.round(a.kmParSejour)) + "/séjour" : "—") +
+      " · " + (a.kmParMois !== null ? LDB.fmtKm(Math.round(a.kmParMois)) + "/mois" : "—") +
+      " · " + (a.kmParAn !== null ? LDB.fmtKm(Math.round(a.kmParAn)) + "/an" : "—");
 
     $("stats-resume").innerHTML =
-      carte("Séjours", String(nb)) +
-      carte("Kilomètres parcourus", LDB.fmtKm(kmTotal), nb ? "moy. " + LDB.fmtKm(Math.round(kmTotal / nb)) + " / séjour" : "") +
-      carte("Nuits passées", LDB.fmtNuits(nuitsTotal), "moy. " + (nb ? (nuitsTotal / nb).toFixed(1) : "0") + " / séjour") +
-      carte("Durée totale", LDB.fmtDuree(dureeTotale), "moy. " + (nb ? (dureeTotale / nb).toFixed(1) : "0") + " jours / séjour");
+      carte("Séjours", String(a.nb), a.dureeMin !== null ? "durée min " + a.dureeMin + " j · max " + a.dureeMax + " j" : "") +
+      carte("Kilométrage", LDB.fmtKm(a.kmTotal), kmSous) +
+      carte("Durée totale", LDB.fmtDuree(a.dureeTotale), a.nb ? "moy. " + (a.dureeTotale / a.nb).toFixed(1) + " jours / séjour" : "") +
+      carte("Nuits passées", LDB.fmtNuits(a.nuitsTotal), a.nb ? "moy. " + (a.nuitsTotal / a.nb).toFixed(1) + " / séjour" : "") +
+      carte("Utilisation", a.joursParMois !== null ? a.joursParMois.toFixed(1) + " j/mois · " + a.joursParAn.toFixed(1) + " j/an" : "—",
+        a.periode ? "période couverte : " + a.periode.mois + " mois (" + LDB.fmtDate(a.periode.debut) + " → " + LDB.fmtDate(a.periode.fin) + ")" : "") +
+      carte("Coût brut / jour d'utilisation", coutsDefnis ? LDB.fmtEuros(cj.brutParJour) : "—",
+        coutsDefnis ? "achat " + LDB.fmtEuros(couts.achat) + " + frais d'usage " + LDB.fmtEuros(couts.fraisUsage) : "à définir : achat + frais d'usage") +
+      carte("Coût net / jour d'utilisation", coutsDefnis ? LDB.fmtEuros(cj.netParJour) : "—",
+        coutsDefnis ? "frais d'usage seuls : " + LDB.fmtEuros(couts.fraisUsage) : "à définir : frais d'usage");
+
+    $("stats-annees").innerHTML = barres(
+      regrouper(sejours, function (s) { return String(s.dateDebut || "").slice(0, 4) || "Inconnue"; }),
+      function (g) { return g.count + " séjour(s) · " + LDB.fmtKm(g.km) + " · " + LDB.fmtNuits(g.nuits) + " · " + LDB.fmtDuree(g.jours); }
+    );
 
     $("stats-stationnement").innerHTML = barres(
       regrouper(sejours, function (s) { return s.stationnement || "Non renseigné"; }),
@@ -81,11 +90,6 @@
     $("stats-meteo").innerHTML = barres(
       regrouper(sejours, function (s) { return s.meteo || "Non renseignée"; }),
       function (g) { return g.count + " séjour(s) · " + LDB.fmtKm(g.km); }
-    );
-
-    $("stats-annees").innerHTML = barres(
-      regrouper(sejours, function (s) { return String(s.dateDebut || "").slice(0, 4) || "Inconnue"; }),
-      function (g) { return g.count + " séjour(s) · " + LDB.fmtKm(g.km) + " · " + LDB.fmtNuits(g.nuits); }
     );
   }
 
