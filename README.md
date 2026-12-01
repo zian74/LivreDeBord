@@ -15,14 +15,14 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
   - **nuits** = fin − début (en jours)
   - **kilomètres parcourus** = retour − départ
 - Tableau de bord (TBO) : totaux et moyennes (séjours, km, nuits, durée), répartitions par stationnement, par météo et par année.
-- Export / import JSON pour sauvegarder et transférer les données.
+- Export / import JSON de **toutes** les données (séjours, fiche, coûts, entretien, carburant, AdBlue, pneus, gaz, élec, cellule) depuis la page « Paramètres » (et « Séjours »).
 
 ## Structure du dépôt
 
 ```
 ├── index.html                  Page « Séjours » : liste + carte « Nouveau séjour » (bouton, masquée au chargement)
 ├── stats.html                  Page « Tableau de bord » : statistiques
-├── parametres.html             Page « Paramètres » : statut NAS, Synchroniser, configuration WebDAV
+├── parametres.html             Page « Paramètres » : statut NAS, Synchroniser, configuration WebDAV + export/import JSON de toutes les données
 ├── donnees-techniques.html     Page « Données techniques » : onglets Porteur (fiche du fourgon : immatriculation, châssis, dimensions, poids, huile/batterie…) et Cellule (équipements de la cellule)
 ├── autonomie-electrique.html   Page « Calculateur d'autonomie électrique » : batterie Ah, équipements cochables, conso Ah/j et autonomie j/h
 ├── carnet-entretient.html      Page « Carnet d'entretient » : vidange, CT, courroie, étanchéité (historique + prochaine échéance)
@@ -37,7 +37,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 │   ├── common.js               Mise en forme (dates, km), navigation (LDB.PAGES) + service worker
 │   ├── app.js                  Interface de la page Séjours (CRUD)
 │   ├── stats.js                Interface du tableau de bord
-│   ├── parametres.js           Interface de la page Paramètres (NAS)
+│   ├── parametres.js           Interface de la page Paramètres (NAS + export/import JSON complet)
 │   ├── donnees-techniques.js   Interface de la page Données techniques (fiche LDB.Fiche + onglets Porteur/Cellule : LDB.Cellule, LDB.calculGaz)
 │   ├── carnet-entretient.js    Interface du carnet d'entretient (LDB.Entretien, échéances)
 │   ├── carburant.js            Page Carburant (LDB.Carburant, LDB.statsCarburant)

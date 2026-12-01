@@ -961,7 +961,7 @@ test("page Données techniques (onglet Cellule) : équipements seuls, calculateu
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v6"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v7"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.indexOf("fetch(e.request)") > -1 && sw.indexOf("fetch(e.request)") < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
   for (const p of LDB.PAGES) {
@@ -984,12 +984,20 @@ test("page Sejours : les elements NAS sont retires (statut, Synchroniser, NAS...
   }
 });
 
-test("page Parametres : statut NAS + boutons Synchroniser/NAS + dialogue presents", function () {
+test("page Parametres : statut NAS + boutons Synchroniser/NAS + dialogue + export/import JSON de toutes les données presents", function () {
   const html = fs.readFileSync(path.join(ROOT, "parametres.html"), "utf8");
-  for (const id of ["nas-statut", "btn-sync", "btn-nas-config", "nas-dialog", "nas-form", "btn-nas-test"]) {
+  for (const id of ["nas-statut", "btn-sync", "btn-nas-config", "nas-dialog", "nas-form", "btn-nas-test", "stockage-statut", "btn-exporter", "input-importer"]) {
     assert.ok(html.includes('id="' + id + '"'), "parametres.html manque #" + id);
   }
+  assert.ok(/<label class="btn" for="input-importer">/.test(html), "le label Importer JSON doit cibler #input-importer");
+  assert.ok(html.includes('accept="application/json,.json"'), "le sélecteur de fichier doit accepter le JSON");
   assert.ok(html.includes('src="js/parametres.js"'), "parametres.html : js/parametres.js non charge");
+  const js = fs.readFileSync(path.join(ROOT, "js/parametres.js"), "utf8");
+  for (const ref of ["LDB.Stockage.exporterJSON", "LDB.Stockage.importerJSON", "btn-exporter", "input-importer", "FileReader"]) {
+    assert.ok(js.includes(ref), "js/parametres.js : référence manquante " + ref);
+  }
+  const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  assert.ok(sw.includes('"js/parametres.js"'), "js/parametres.js absent du cache SW");
 });
 
 (async function () {
