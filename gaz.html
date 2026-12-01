@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#1f6feb">
-  <meta name="description" content="Livre de bord — Gaz : dates de péremption des 2 lyres et historique des recharges de bouteilles.">
+  <meta name="description" content="Livre de bord — Gaz : tuile Bouteilles (13 kg), onglets Equipements (lyres, recharges) et Autonomie (calculateur de conso gaz, bouteilles).">
   <title>Livre de Bord — Gaz</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -19,60 +19,135 @@
   <main class="container">
     <section class="card">
       <div class="card-head">
-        <h2>Lyres de gaz — dates de péremption</h2>
-        <div class="actions">
-          <span id="gaz-statut" class="nas-statut"></span>
-          <button type="submit" form="lyres-form" class="btn primaire">Enregistrer</button>
-        </div>
+        <h2>Bouteilles (13 kg)</h2>
       </div>
-      <form id="lyres-form" class="grid" novalidate>
-        <label class="champ">Lyre 1 — date de péremption
-          <input type="date" id="lyre1-date">
-        </label>
-        <label class="champ">Lyre 1 — capacité restante (%)
-          <input type="number" id="lyre1-niveau" min="0" max="100" step="1" inputmode="numeric" placeholder="Ex. : 45">
-        </label>
-        <label class="champ">Lyre 2 — date de péremption
-          <input type="date" id="lyre2-date">
-        </label>
-        <label class="champ">Lyre 2 — capacité restante (%)
-          <input type="number" id="lyre2-niveau" min="0" max="100" step="1" inputmode="numeric" placeholder="Ex. : 80">
-        </label>
-      </form>
-      <div id="lyres-badges" class="stats-grid"></div>
+      <div id="bouteilles-resume" class="stats-grid"></div>
     </section>
 
-    <section class="card" id="recharge-carte" hidden>
-      <h2>Ajouter une recharge</h2>
-      <form id="recharge-form" class="grid" novalidate>
-        <label class="champ">Numéro de bouteille
-          <input type="text" id="r-numero" maxlength="30" placeholder="Ex. : 13 kg n° 48213" required>
-        </label>
-        <label class="champ">Date de mise en service
-          <input type="date" id="r-date" required>
-        </label>
-        <div class="actions">
-          <button type="submit" class="btn primaire">Enregistrer</button>
-          <button type="button" class="btn" id="btn-recharge-annuler">Annuler</button>
-        </div>
-      </form>
-    </section>
+    <div class="onglets" role="tablist">
+      <button type="button" role="tab" aria-selected="true" class="active" data-onglet="equipements">Equipements</button>
+      <button type="button" role="tab" aria-selected="false" data-onglet="autonomie">Autonomie</button>
+    </div>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>Historique des recharges</h2>
-        <div class="actions">
-          <button type="button" class="btn primaire" id="btn-ajouter-recharge">+ Ajouter une recharge</button>
+    <div class="panneau panneau-groupe" id="panneau-equipements" data-panneau="equipements" role="tabpanel">
+      <section class="card">
+        <div class="card-head">
+          <h2>Lyres de gaz — dates de péremption</h2>
+          <div class="actions">
+            <span id="gaz-statut" class="nas-statut"></span>
+            <button type="submit" form="lyres-form" class="btn primaire">Enregistrer</button>
+          </div>
         </div>
-      </div>
-      <table class="table" id="recharges-table">
-        <thead>
-          <tr><th>Numéro de bouteille</th><th>Mise en service</th><th>Âge</th><th></th></tr>
-        </thead>
-        <tbody id="recharges-body"></tbody>
-      </table>
-      <p id="recharges-vide" class="vide" hidden>Aucune recharge enregistrée.</p>
-    </section>
+        <form id="lyres-form" novalidate>
+          <table class="table" id="lyres-table">
+            <thead>
+              <tr><th>Lyre</th><th>Date de péremption</th><th>Statut</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Lyre 1</td>
+                <td><input type="date" id="lyre1-date"></td>
+                <td id="badge-lyre1"></td>
+              </tr>
+              <tr>
+                <td>Lyre 2</td>
+                <td><input type="date" id="lyre2-date"></td>
+                <td id="badge-lyre2"></td>
+              </tr>
+            </tbody>
+          </table>
+        </form>
+      </section>
+
+      <section class="card" id="recharge-carte" hidden>
+        <h2>Ajouter une recharge</h2>
+        <form id="recharge-form" class="grid" novalidate>
+          <label class="champ">Numéro de bouteille
+            <input type="text" id="r-numero" maxlength="30" placeholder="Ex. : 13 kg n° 48213" required>
+          </label>
+          <label class="champ">Date de mise en service
+            <input type="date" id="r-date" required>
+          </label>
+          <div class="actions">
+            <button type="submit" class="btn primaire">Enregistrer</button>
+            <button type="button" class="btn" id="btn-recharge-annuler">Annuler</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Historique des recharges</h2>
+          <div class="actions">
+            <button type="button" class="btn primaire" id="btn-ajouter-recharge">+ Ajouter une recharge</button>
+          </div>
+        </div>
+        <table class="table" id="recharges-table">
+          <thead>
+            <tr><th>Numéro de bouteille</th><th>Mise en service</th><th>Âge</th><th></th></tr>
+          </thead>
+          <tbody id="recharges-body"></tbody>
+        </table>
+        <p id="recharges-vide" class="vide" hidden>Aucune recharge enregistrée.</p>
+      </section>
+    </div>
+
+    <div class="panneau panneau-groupe" id="panneau-autonomie" data-panneau="autonomie" role="tabpanel" hidden>
+      <section class="card">
+        <div class="card-head">
+          <h2>Calculateur de consommation de gaz</h2>
+          <div class="actions">
+            <button type="button" class="btn primaire" id="btn-ajouter-gaz">+ Ajouter un appareil</button>
+          </div>
+        </div>
+        <table class="table" id="gaz-table">
+          <thead>
+            <tr><th>Appareil</th><th>Conso (gr/h)</th><th>Utilisation (h/j)</th><th>Conso (gr/j)</th><th></th></tr>
+          </thead>
+          <tbody id="gaz-body"></tbody>
+        </table>
+        <p id="gaz-vide" class="vide" hidden>Aucun appareil renseigné.</p>
+        <div id="gaz-resultats" class="stats-grid"></div>
+      </section>
+
+      <section class="card" id="gaz-form-carte" hidden>
+        <h2 id="gaz-titre">Ajouter un appareil</h2>
+        <form id="gaz-form" class="grid" novalidate>
+          <label class="champ large">Nom de l'équipement
+            <input type="text" id="gz-nom" maxlength="60" placeholder="Ex. : Chauffage Truma" required>
+          </label>
+          <label class="champ">Consommation (gr/h)
+            <input type="number" id="gz-conso" min="0.1" step="0.1" inputmode="decimal" placeholder="Ex. : 250" required>
+          </label>
+          <label class="champ">Heures d'utilisation / jour
+            <input type="number" id="gz-heures" min="0" step="0.1" inputmode="decimal" placeholder="Ex. : 4" required>
+          </label>
+          <div class="actions">
+            <button type="submit" class="btn primaire" id="btn-gz-enregistrer">Enregistrer</button>
+            <button type="button" class="btn" id="btn-gz-annuler">Annuler</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Bouteilles de gaz (13 kg)</h2>
+          <div class="actions">
+            <span id="autonomie-statut" class="nas-statut"></span>
+            <button type="submit" form="bouteilles-form" class="btn primaire">Enregistrer</button>
+          </div>
+        </div>
+        <form id="bouteilles-form" class="grid" novalidate>
+          <label class="champ">Bouteille 1 — capacité restante (%)
+            <input type="number" id="bouteille1-niveau" min="0" max="100" step="1" inputmode="numeric" placeholder="Ex. : 45">
+          </label>
+          <label class="champ">Bouteille 2 — capacité restante (%)
+            <input type="number" id="bouteille2-niveau" min="0" max="100" step="1" inputmode="numeric" placeholder="Ex. : 80">
+          </label>
+        </form>
+        <div id="bouteilles-resultats" class="stats-grid"></div>
+      </section>
+    </div>
   </main>
 
   <script src="js/model.js"></script>

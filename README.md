@@ -23,13 +23,13 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 ├── index.html                  Page « Séjours » : liste + carte « Nouveau séjour » (bouton, masquée au chargement)
 ├── stats.html                  Page « Tableau de bord » : statistiques
 ├── parametres.html             Page « Paramètres » : statut NAS, Synchroniser, configuration WebDAV
-├── donnees-techniques.html     Page « Données techniques » : onglets Porteur (fiche du fourgon : immatriculation, châssis, dimensions, poids, huile/batterie…) et Cellule (équipements, calculateur de conso gaz, autonomie des bouteilles 13 kg)
+├── donnees-techniques.html     Page « Données techniques » : onglets Porteur (fiche du fourgon : immatriculation, châssis, dimensions, poids, huile/batterie…) et Cellule (équipements de la cellule)
 ├── autonomie-electrique.html   Page « Calculateur d'autonomie électrique » : batterie Ah, équipements cochables, conso Ah/j et autonomie j/h
 ├── carnet-entretient.html      Page « Carnet d'entretient » : vidange, CT, courroie, étanchéité (historique + prochaine échéance)
 ├── carburant.html              Page « Carburant » : pleins (date, L, prix, km), €/L, L/100km, stats par année
 ├── adblue.html                 Page « AdBlue » : pleins (date, L, km), km depuis dernier plein, conso par année
 ├── pneumatique.html            Page « Pneumatique » : achats de pneus + jeux été/hiver (pose/retrait, km, jours)
-├── gaz.html                    Page « Gaz » : péremption des 2 lyres + historique des recharges de bouteilles
+├── gaz.html                    Page « Gaz » : tuile Bouteilles (13 kg) en haut + onglets Equipements (péremption des 2 lyres, recharges) et Autonomie (calculateur de conso gaz, bouteilles 13 kg et autonomie)
 ├── css/style.css               Feuille de style responsive (mobile → PC)
 ├── js/
 │   ├── model.js                Enums, validation et calculs (durée, nuits, km)
@@ -43,7 +43,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 │   ├── carburant.js            Page Carburant (LDB.Carburant, LDB.statsCarburant)
 │   ├── adblue.js               Page AdBlue (LDB.Adblue, LDB.statsAdblue)
 │   ├── pneumatique.js          Page Pneumatique (LDB.Pneus, LDB.statsPneus)
-│   ├── gaz.js                  Page Gaz (LDB.Gaz : lyres, recharges)
+│   ├── gaz.js                  Page Gaz (LDB.Gaz : lyres, recharges ; onglet Autonomie : LDB.Cellule.consoGaz, LDB.calculGaz, bouteilles 13 kg)
 │   └── autonomie-electrique.js Page Autonomie élec. (LDB.Elec, LDB.calculElec)
 ├── manifest.webmanifest        Manifest PWA (installation sur téléphone)
 ├── sw.js                       Service worker (hors ligne ; network-first : les mises à jour de Pages sont servies dès la navigation suivante)
@@ -73,7 +73,7 @@ Pour tester avec des données : importer `data/exemple-sejours.json` depuis la p
 
 ## Phase 2 — synchronisation NAS (WebDAV)
 
-Le module `LDB.NAS` (`js/storage.js`) parle WebDAV au NAS : un seul fichier JSON (`livre-de-bord.json`, **version 6**) est lu (GET) et écrit (PUT) sur le NAS. Il contient désormais douze blocs : `sejours`, `fiche` (données techniques), `couts`, `entretien`, `carburant`, `adblue`, `pneusAchats`, `pneusPeriodes`, `gazLyres`, `gazRecharges`, `elecConfig`, `elecEquipements`. Le `localStorage` reste le cache local : l'appli fonctionne hors ligne, et se synchronise avec le NAS quand il est joignable. La fiche technique, les coûts et l'historique d'entretient sont donc aussi stockés sur le NAS et partagés entre appareils.
+Le module `LDB.NAS` (`js/storage.js`) parle WebDAV au NAS : un seul fichier JSON (`livre-de-bord.json`, **version 7**) est lu (GET) et écrit (PUT) sur le NAS. Il contient désormais quatorze blocs : `sejours`, `fiche` (données techniques), `couts`, `entretien`, `carburant`, `adblue`, `pneusAchats`, `pneusPeriodes`, `gazLyres`, `gazRecharges`, `elecConfig`, `elecEquipements`, `celluleEquipements`, `celluleConsoGaz`. Le `localStorage` reste le cache local : l'appli fonctionne hors ligne, et se synchronise avec le NAS quand il est joignable. La fiche technique, les coûts et l'historique d'entretient sont donc aussi stockés sur le NAS et partagés entre appareils.
 
 ## Carnet d'entretient
 
