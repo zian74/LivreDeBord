@@ -86,6 +86,31 @@ LDB.Stockage = (function () {
   };
 })();
 
+LDB.Couts = (function () {
+  const CLE = "livredebord.couts.v1";
+
+  function lire() {
+    try {
+      const c = JSON.parse(localStorage.getItem(CLE)) || {};
+      return {
+        achat: c.achat !== null && c.achat !== undefined && c.achat !== "" && !isNaN(Number(c.achat)) ? Number(c.achat) : null,
+        fraisUsage: c.fraisUsage !== null && c.fraisUsage !== undefined && c.fraisUsage !== "" && !isNaN(Number(c.fraisUsage)) ? Number(c.fraisUsage) : null
+      };
+    } catch (e) {
+      return { achat: null, fraisUsage: null };
+    }
+  }
+
+  function ecrire(c) {
+    localStorage.setItem(CLE, JSON.stringify({
+      achat: c && c.achat !== null && c.achat !== undefined && c.achat !== "" && !isNaN(Number(c.achat)) ? Number(c.achat) : null,
+      fraisUsage: c && c.fraisUsage !== null && c.fraisUsage !== undefined && c.fraisUsage !== "" && !isNaN(Number(c.fraisUsage)) ? Number(c.fraisUsage) : null
+    }));
+  }
+
+  return { lire: lire, ecrire: ecrire };
+})();
+
 LDB.NAS = (function () {
   const CLE_CFG = "livredebord.nas.config.v1";
 

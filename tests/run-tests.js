@@ -247,6 +247,71 @@ test("NAS : HTTP 500 distant remonte le statut", async function () {
   assert.ok(!r.ok && r.statut === 500);
 });
 
+test("agregats TBO : totaux, durees min/max, km et jours par mois/an", function () {
+  const sejours = JSON.parse(fs.readFileSync(path.join(ROOT, "data/exemple-sejours.json"), "utf8")).sejours;
+  const a = LDB.aggreger(sejours);
+  assert.strictEqual(a.nb, 3);
+  assert.strictEqual(a.kmTotal, 3680);
+  assert.strictEqual(a.nuitsTotal, 23);
+  assert.strictEqual(a.dureeTotale, 26);
+  assert.strictEqual(a.dureeMin, 3);
+  assert.strictEqual(a.dureeMax, 15);
+  assert.ok(Math.abs(a.kmParSejour - 3680 / 3) < 1e-9);
+  assert.strictEqual(a.periode.mois, 4);
+  assert.strictEqual(a.kmParMois, 920);
+  assert.strictEqual(a.kmParAn, 11040);
+  assert.strictEqual(a.joursParMois, 6.5);
+  assert.strictEqual(a.joursParAn, 78);
+});
+
+test("agregats TBO : sans sejour, rien ne plante", function () {
+  const a = LDB.aggreger([]);
+  assert.strictEqual(a.nb, 0);
+  assert.strictEqual(a.kmTotal, 0);
+  assert.strictEqual(a.dureeMin, null);
+  assert.strictEqual(a.periode, null);
+  assert.strictEqual(a.kmParMois, null);
+});
+
+test("calcul des couts par jour d'utilisation : brut = achat + frais, net = frais", function () {
+  const c = LDB.calculerCouts(30000, 1200, 26);
+  assert.ok(Math.abs(c.brutParJour - 31200 / 26) < 1e-9);
+  assert.ok(Math.abs(c.netParJour - 1200 / 26) < 1e-9);
+  assert.deepStrictEqual(LDB.calculerCouts(30000, 1200, 0), { brutParJour: null, netParJour: null });
+  const c2 = LDB.calculerCouts(null, 600, 10);
+  assert.strictEqual(c2.brutParJour, 60);
+  assert.strictEqual(c2.netParJour, 60);
+});
+
+test("Couts : lecture/ecriture avec valeurs nulles par defaut", function () {
+  localStorage.removeItem("livredebord.couts.v1");
+  assert.deepStrictEqual(LDB.Couts.lire(), { achat: null, fraisUsage: null });
+  LDB.Couts.ecrire({ achat: 42000, fraisUsage: "2500.5" });
+  assert.deepStrictEqual(LDB.Couts.lire(), { achat: 42000, fraisUsage: 2500.5 });
+  LDB.Couts.ecrire({ achat: "abc", fraisUsage: null });
+  assert.deepStrictEqual(LDB.Couts.lire(), { achat: null, fraisUsage: null });
+});
+
+test("page Sejours : boutons Modifier/Supprimer en icones (crayon, poubelle)", function () {
+  const app = fs.readFileSync(path.join(ROOT, "js/app.js"), "utf8");
+  assert.ok(app.includes("LDB.ICONE_CRAYON") && app.includes('data-action="modifier"'), "bouton modifier sans icone crayon");
+  assert.ok(app.includes("LDB.ICONE_POUBELLE") && app.includes('data-action="supprimer"'), "bouton supprimer sans icone poubelle");
+  assert.ok(!app.includes(">Modifier</button>") && !app.includes(">Supprimer</button>"), "anciens textes encore presents");
+  const common = fs.readFileSync(path.join(ROOT, "js/common.js"), "utf8");
+  assert.ok(common.includes("ICONE_CRAYON") && common.includes("ICONE_POUBELLE"), "icones non definies dans common.js");
+  assert.ok(LDB.ICONE_CRAYON.includes("<svg") && LDB.ICONE_POUBELLE.includes("<svg"));
+});
+
+test("page TBO : Par annee juste sous le TBO, avec jours ajoutes", function () {
+  const html = fs.readFileSync(path.join(ROOT, "stats.html"), "utf8");
+  assert.ok(html.indexOf('id="stats-resume"') < html.indexOf('id="stats-annees"'), "Par annee doit suivre le TBO");
+  assert.ok(html.indexOf('id="stats-annees"') < html.indexOf('id="stats-stationnement"'), "Par annee doit etre avant Par stationnement");
+  const js = fs.readFileSync(path.join(ROOT, "js/stats.js"), "utf8");
+  assert.ok(js.includes("g.jours") && js.includes("fmtDuree(g.jours)"), "Par annee doit afficher les jours");
+  assert.ok(js.includes("joursParMois") && js.includes("joursParAn"), "utilisation j/mois et j/an absente");
+  assert.ok(js.includes("calculerCouts") && js.includes("Coût brut") && js.includes("Coût net"), "couts par jour absents");
+});
+
 test("page Sejours : carte Nouveau sejour masquee en haut, au-dessus de Mes sejours", function () {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   assert.ok(html.includes('id="btn-nouveau"'), "bouton Nouveau sejour absent");
