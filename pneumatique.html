@@ -18,11 +18,41 @@
 
   <main class="container">
     <div class="onglets" role="tablist">
-      <button type="button" role="tab" aria-selected="true" class="active" data-onglet="achat">Achat</button>
-      <button type="button" role="tab" aria-selected="false" data-onglet="utilisation">Utilisation</button>
+      <button type="button" role="tab" aria-selected="true" class="active" data-onglet="utilisation">Utilisation</button>
+      <button type="button" role="tab" aria-selected="false" data-onglet="achat">Achat</button>
     </div>
 
-    <div class="panneau panneau-groupe" id="panneau-achat" data-panneau="achat" role="tabpanel">
+    <div class="panneau panneau-groupe" id="panneau-utilisation" data-panneau="utilisation" role="tabpanel">
+    <div class="card-head">
+      <h2>Jeux de pneus</h2>
+      <div class="actions">
+        <button type="button" class="btn primaire" id="btn-permutation">+ Permutation</button>
+      </div>
+    </div>
+    <p class="note">Kilométrage actuel estimé : <strong id="km-actuel">—</strong> (une période sans retrait est considérée « en cours » jusqu'au km actuel).</p>
+
+    <section class="card" id="perm-carte" hidden>
+      <div class="card-head">
+        <h2 id="perm-titre">Permutation des jeux de pneus</h2>
+        <div class="actions">
+          <span id="perm-statut" class="nas-statut"></span>
+          <button type="button" class="btn" id="btn-perm-annuler">Annuler</button>
+          <button type="submit" form="perm-form" class="btn primaire">Enregistrer</button>
+        </div>
+      </div>
+      <form id="perm-form" class="grid" novalidate>
+        <label class="champ">Date de permutation
+          <input type="date" id="perm-date" required>
+        </label>
+        <label class="champ">Km au compteur
+          <input type="number" id="perm-km" min="0" step="1" inputmode="numeric" placeholder="Ex. : 52300" required>
+        </label>
+      </form>
+    </section>
+
+    <div id="pneus-jeux"></div>
+    </div>
+    <div class="panneau panneau-groupe" id="panneau-achat" data-panneau="achat" role="tabpanel" hidden>
     <section class="card" id="achat-carte" hidden>
       <div class="card-head">
         <h2>Ajouter un achat de pneus</h2>
@@ -69,36 +99,6 @@
     </section>
     </div>
 
-    <div class="panneau panneau-groupe" id="panneau-utilisation" data-panneau="utilisation" role="tabpanel" hidden>
-    <div class="card-head">
-      <h2>Jeux de pneus</h2>
-      <div class="actions">
-        <button type="button" class="btn primaire" id="btn-permutation">+ Permutation</button>
-      </div>
-    </div>
-    <p class="note">Kilométrage actuel estimé : <strong id="km-actuel">—</strong> (une période sans retrait est considérée « en cours » jusqu'au km actuel).</p>
-
-    <section class="card" id="perm-carte" hidden>
-      <div class="card-head">
-        <h2 id="perm-titre">Permutation des jeux de pneus</h2>
-        <div class="actions">
-          <span id="perm-statut" class="nas-statut"></span>
-          <button type="button" class="btn" id="btn-perm-annuler">Annuler</button>
-          <button type="submit" form="perm-form" class="btn primaire">Enregistrer</button>
-        </div>
-      </div>
-      <form id="perm-form" class="grid" novalidate>
-        <label class="champ">Date de permutation
-          <input type="date" id="perm-date" required>
-        </label>
-        <label class="champ">Km au compteur
-          <input type="number" id="perm-km" min="0" step="1" inputmode="numeric" placeholder="Ex. : 52300" required>
-        </label>
-      </form>
-    </section>
-
-    <div id="pneus-jeux"></div>
-    </div>
   </main>
 
   <script src="js/model.js"></script>

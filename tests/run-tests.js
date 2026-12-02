@@ -997,7 +997,7 @@ test("page Données techniques (onglet Cellule) : équipements seuls, calculateu
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v18"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v19"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.includes('fetch(e.request, { cache: "reload" })'), "le SW doit ignorer le cache HTTP (cache: reload) pour toujours servir la version reseau");
   assert.ok(sw.indexOf('fetch(e.request, { cache: "reload" })') > -1 && sw.indexOf('fetch(e.request, { cache: "reload" })') < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
@@ -1110,9 +1110,10 @@ test("page Pneumatique : 2 onglets Achat / Utilisation (boutons data-onglet + pa
   const html = fs.readFileSync(path.join(ROOT, "pneumatique.html"), "utf8");
   assert.ok(html.includes('data-onglet="achat"') && html.includes('data-onglet="utilisation"'), "boutons d'onglets absents");
   assert.ok(html.includes('id="panneau-achat" data-panneau="achat"') && html.includes('id="panneau-utilisation" data-panneau="utilisation"'), "panneaux absents");
-  assert.ok(/id="panneau-utilisation"[^>]*hidden/.test(html), "le panneau Utilisation doit etre masque au depart");
-  assert.ok(html.indexOf('id="panneau-achat"') < html.indexOf('id="pneus-achats"'), "Achats de pneus doit etre dans l'onglet Achat");
-  assert.ok(html.indexOf('id="panneau-utilisation"') < html.indexOf('id="perm-form"') && html.indexOf('pose-form') < html.indexOf('id="pneus-jeux"'), "la fenetre perm + jeux doivent etre dans l'onglet Utilisation");
+  assert.ok(/id="panneau-achat"[^>]*hidden/.test(html), "le panneau Achat doit etre masque au depart (Utilisation actif par defaut)");
+  assert.ok(html.indexOf('data-onglet="utilisation"') < html.indexOf('data-onglet="achat"'), "l'onglet Utilisation doit etre avant Achat");
+  assert.ok(html.indexOf('id="panneau-utilisation"') < html.indexOf('id="panneau-achat"'), "le panneau Utilisation doit etre avant le panneau Achat");
+  assert.ok(html.indexOf('id="panneau-utilisation"') < html.indexOf('id="pneus-jeux"') && html.indexOf('id="panneau-achat"') < html.indexOf('id="pneus-achats"'), "chaque panneau contient son contenu (jeux / achats)");
   const js = fs.readFileSync(path.join(ROOT, "js/pneumatique.js"), "utf8");
   assert.ok(js.includes("LDB.lierOnglets()"), "js/pneumatique.js n'active pas les onglets");
 });
