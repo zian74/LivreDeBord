@@ -40,9 +40,17 @@
 
     const annees = Object.keys(stats.parAnnee).sort(function (a, b) { return b.localeCompare(a); });
     $("carbu-annees-vide").hidden = annees.length > 0;
+    const maxL = Math.max.apply(null, annees.map(function (a) { return stats.parAnnee[a].litres; }).concat([1]));
     $("carbu-annees").innerHTML = annees.map(function (a) {
       const p = stats.parAnnee[a];
-      return carte(a, fmtL100(p.consoL100), fmtL(p.litres) + " · coût " + LDB.fmtEuros(p.cout) + (p.km > 0 ? " · " + LDB.fmtKm(p.km) : ""));
+      const pct = Math.round((p.litres / maxL) * 100);
+      return (
+        '<div class="barre-ligne">' +
+          '<span class="barre-titre">' + LDB.echapper(a) + "</span>" +
+          '<span class="barre-piste"><span class="barre-remplissage" style="width:' + pct + '%"></span></span>' +
+          '<span class="barre-valeur">' + LDB.echapper(fmtL100(p.consoL100) + " · " + fmtL(p.litres) + " · coût " + LDB.fmtEuros(p.cout) + (p.km > 0 ? " · " + LDB.fmtKm(p.km) : "")) + "</span>" +
+        "</div>"
+      );
     }).join("");
 
     const trie = entrees.slice().sort(function (a, b) {
