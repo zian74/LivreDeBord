@@ -11,6 +11,7 @@ LDB.nouvelId = function () {
 LDB.nouveauSejour = function () {
   return {
     id: LDB.nouvelId(),
+    numero: null,
     nom: "",
     dateDebut: "",
     dateFin: "",
@@ -19,6 +20,15 @@ LDB.nouveauSejour = function () {
     stationnement: "",
     meteo: ""
   };
+};
+
+LDB.prochainNumeroSejour = function (sejours) {
+  let max = 0;
+  (sejours || []).forEach(function (s) {
+    const n = parseInt(s && s.numero, 10);
+    if (!isNaN(n) && n > max) max = n;
+  });
+  return max + 1;
 };
 
 LDB.valider = function (s) {

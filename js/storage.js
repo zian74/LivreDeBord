@@ -70,6 +70,7 @@ LDB.Stockage = (function () {
   function normaliser(s) {
     return {
       id: String(s.id),
+      numero: s.numero !== null && s.numero !== undefined && s.numero !== "" && !isNaN(Number(s.numero)) && Number(s.numero) > 0 ? Math.floor(Number(s.numero)) : null,
       nom: String(s.nom || ""),
       dateDebut: s.dateDebut || "",
       dateFin: s.dateFin || "",

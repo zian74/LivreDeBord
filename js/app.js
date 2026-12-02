@@ -13,8 +13,10 @@
   }
 
   function lireFormulaire() {
+    const existant = editionId ? LDB.Stockage.trouver(editionId) : null;
     return {
       id: editionId || LDB.nouvelId(),
+      numero: existant ? existant.numero : LDB.prochainNumeroSejour(LDB.Stockage.lister()),
       nom: $("nom").value.trim(),
       dateDebut: $("dateDebut").value,
       dateFin: $("dateFin").value,
@@ -75,7 +77,7 @@
     el.className = "sejour";
     el.innerHTML =
       '<div class="sejour-titre">' +
-        '<h3>' + LDB.echapper(s.nom) + "</h3>" +
+        '<h3>' + (s.numero ? "N° " + s.numero + " \u00b7 " : "") + LDB.echapper(s.nom) + "</h3>" +
         '<span class="badge">' + LDB.echapper(s.stationnement || "—") + "</span>" +
         '<span class="badge meteo">' + LDB.echapper(s.meteo || "—") + "</span>" +
       "</div>" +
@@ -96,7 +98,7 @@
 
   function rendreListe() {
     const sejours = LDB.Stockage.lister().sort(function (a, b) {
-      return String(b.dateDebut || "").localeCompare(String(a.dateDebut || ""));
+      return String(b.dateDebut || "").localeCompare(String(a.dateDebut || "")) || (Number(b.numero) || 0) - (Number(a.numero) || 0);
     });
     const liste = $("liste-sejours");
     liste.innerHTML = "";
