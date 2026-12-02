@@ -997,7 +997,7 @@ test("page Données techniques (onglet Cellule) : équipements seuls, calculateu
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v16"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v17"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.includes('fetch(e.request, { cache: "reload" })'), "le SW doit ignorer le cache HTTP (cache: reload) pour toujours servir la version reseau");
   assert.ok(sw.indexOf('fetch(e.request, { cache: "reload" })') > -1 && sw.indexOf('fetch(e.request, { cache: "reload" })') < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
@@ -1128,6 +1128,13 @@ test("page Pneumatique (Utilisation) : tuile pose masquee, boutons Pose/Retrait 
   assert.ok(js.includes('data-pose="') && js.includes('data-retrait="'), "boutons Pose/Retrait absents du rendu des jeux");
   assert.ok(js.includes("derniere.enCours"), "le choix Pose vs Retrait doit se faire sur la derniere periode (enCours)");
   assert.ok(js.includes("ouvrirPose") && js.includes('"retrait"') && js.includes('"pose"'), "ouverture contextuelle pose/retrait absente");
+});
+
+
+
+test("page Pneumatique : periode en cours = jours affiches mais PAS le km", function () {
+  const js = fs.readFileSync(path.join(ROOT, "js/pneumatique.js"), "utf8");
+  assert.ok(js.includes('p.enCours ? "" : " \u00b7 <strong>" + (p.km !== null ? LDB.fmtKm(p.km)'), "le km d'une periode en cours doit etre masque (jours conserves)");
 });
 
 
