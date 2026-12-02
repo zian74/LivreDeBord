@@ -17,6 +17,12 @@
   </header>
 
   <main class="container">
+    <div class="onglets" role="tablist">
+      <button type="button" role="tab" aria-selected="true" class="active" data-onglet="achat">Achat</button>
+      <button type="button" role="tab" aria-selected="false" data-onglet="utilisation">Utilisation</button>
+    </div>
+
+    <div class="panneau panneau-groupe" id="panneau-achat" data-panneau="achat" role="tabpanel">
     <section class="card" id="achat-carte" hidden>
       <div class="card-head">
         <h2>Ajouter un achat de pneus</h2>
@@ -61,7 +67,9 @@
       <div id="pneus-achats" class="liste"></div>
       <p id="pneus-achats-vide" class="vide" hidden>Aucun achat enregistré.</p>
     </section>
+    </div>
 
+    <div class="panneau panneau-groupe" id="panneau-utilisation" data-panneau="utilisation" role="tabpanel" hidden>
     <section class="card">
       <div class="card-head">
         <h2>Ajouter une période de pose</h2>
@@ -90,6 +98,7 @@
     </section>
 
     <div id="pneus-jeux"></div>
+    </div>
   </main>
 
   <script src="js/model.js"></script>
