@@ -626,6 +626,25 @@ test("prochainNumeroRecharge : incrément automatique à partir du max existant"
   assert.strictEqual(LDB.prochainNumeroRecharge([{ numero: "3" }, { numero: "abc" }, { numero: "12" }, { numero: "" }]), "13");
 });
 
+test("prochainNumeroSejour : incrément automatique à partir du max existant", function () {
+  assert.strictEqual(LDB.prochainNumeroSejour([]), 1);
+  assert.strictEqual(LDB.prochainNumeroSejour(null), 1);
+  assert.strictEqual(LDB.prochainNumeroSejour([{ numero: 3 }, { numero: "abc" }, { numero: 12 }, { numero: null }]), 13);
+});
+
+test("séjour : le numéro est conservé par normaliser/export/import et ignoré s'il est invalide", function () {
+  LDB.Stockage.remplacerTout([{ ...sejourValide, id: "t1", numero: 7 }, { ...sejourValide, id: "t2", numero: "abc" }, { ...sejourValide, id: "t3" }]);
+  assert.strictEqual(LDB.Stockage.trouver("t1").numero, 7);
+  assert.strictEqual(LDB.Stockage.trouver("t2").numero, null);
+  assert.strictEqual(LDB.Stockage.trouver("t3").numero, null);
+  const exporte = JSON.parse(LDB.Stockage.exporterJSON());
+  LDB.Stockage.remplacerTout([]);
+  LDB.Stockage.importerJSON(JSON.stringify(exporte));
+  assert.strictEqual(LDB.Stockage.trouver("t1").numero, 7);
+  assert.strictEqual(LDB.prochainNumeroSejour(LDB.Stockage.lister()), 8);
+  assert.deepStrictEqual(LDB.valider(LDB.Stockage.trouver("t1")), []);
+});
+
 test("export v7 : blocs gaz (lyres + recharges) presents ; reimport les applique ; v5 preserve le gaz local", function () {
   LDB.Gaz.lyres.ecrire({ lyre1: { datePeremption: "2027-05-01" }, lyre2: { datePeremption: "" } });
   LDB.Gaz.recharges.remplacerTout([{ id: "g1", numero: "13kg n°1", dateMiseEnService: "2025-02-01" }]);
