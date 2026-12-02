@@ -26,8 +26,8 @@
   }
 
   function barres(groupes, titreValeur, tri) {
-    const cles = Object.keys(groupes).sort(tri || function (a, b) {
-      return groupes[b].km - groupes[a].km;
+    const cles = Object.keys(groupes).sort(function (a, b) {
+      return (tri || function (ka, kb, ga, gb) { return gb.km - ga.km; })(a, b, groupes[a], groupes[b]);
     });
     if (!cles.length) return '<p class="vide">Aucune donnée.</p>';
     const max = Math.max.apply(null, cles.map(function (k) { return groupes[k].km; }).concat([1]));
@@ -85,12 +85,14 @@
 
     $("stats-stationnement").innerHTML = barres(
       regrouper(sejours, function (s) { return s.stationnement || "Non renseigné"; }),
-      function (g) { return g.count + " séjour(s) · " + LDB.fmtKm(g.km); }
+      function (g) { return g.count + " séjour(s) · " + LDB.fmtKm(g.km); },
+      function (ka, kb, ga, gb) { return gb.count - ga.count; }
     );
 
     $("stats-meteo").innerHTML = barres(
       regrouper(sejours, function (s) { return s.meteo || "Non renseignée"; }),
-      function (g) { return g.count + " séjour(s) · " + LDB.fmtKm(g.km); }
+      function (g) { return g.count + " séjour(s) · " + LDB.fmtKm(g.km); },
+      function (ka, kb, ga, gb) { return gb.count - ga.count; }
     );
   }
 
