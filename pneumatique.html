@@ -70,23 +70,29 @@
     </div>
 
     <div class="panneau panneau-groupe" id="panneau-utilisation" data-panneau="utilisation" role="tabpanel" hidden>
+    <div class="card-head">
+      <h2>Jeux de pneus</h2>
+      <div class="actions">
+        <button type="button" class="btn primaire" id="btn-permutation">+ Permutation</button>
+      </div>
+    </div>
     <p class="note">Kilométrage actuel estimé : <strong id="km-actuel">—</strong> (une période sans retrait est considérée « en cours » jusqu'au km actuel).</p>
 
-    <section class="card" id="pose-carte" hidden>
+    <section class="card" id="perm-carte" hidden>
       <div class="card-head">
-        <h2 id="pose-titre">Ajouter une pose</h2>
+        <h2 id="perm-titre">Permutation des jeux de pneus</h2>
         <div class="actions">
-          <span id="pose-statut" class="nas-statut"></span>
-          <button type="button" class="btn" id="btn-pose-annuler">Annuler</button>
-          <button type="submit" form="pose-form" class="btn primaire">Enregistrer</button>
+          <span id="perm-statut" class="nas-statut"></span>
+          <button type="button" class="btn" id="btn-perm-annuler">Annuler</button>
+          <button type="submit" form="perm-form" class="btn primaire">Enregistrer</button>
         </div>
       </div>
-      <form id="pose-form" class="grid" novalidate>
-        <label class="champ" id="pose-date-label">Date
-          <input type="date" id="po-date" required>
+      <form id="perm-form" class="grid" novalidate>
+        <label class="champ">Date de permutation
+          <input type="date" id="perm-date" required>
         </label>
         <label class="champ">Km au compteur
-          <input type="number" id="po-km" min="0" step="1" inputmode="numeric" placeholder="Ex. : 52300" required>
+          <input type="number" id="perm-km" min="0" step="1" inputmode="numeric" placeholder="Ex. : 52300" required>
         </label>
       </form>
     </section>

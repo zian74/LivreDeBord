@@ -732,7 +732,7 @@ test("pages Carburant/AdBlue/Pneumatique : formulaires + scripts charges et en c
   const attentes = {
     "carburant.html": ["carbu-form", "c-date", "c-litres", "c-prix", "c-km", "carbu-resume", "carbu-annees", "carbu-liste", "js/carburant.js"],
     "adblue.html": ["adblue-form", "a-date", "a-litres", "a-km", "adblue-annees", "adblue-liste", "km-depuis-dernier", "js/adblue.js"],
-    "pneumatique.html": ["achat-form", "p-date", "p-marque", "p-modele", "p-dimension", "p-charge", "p-vitesse", "p-prix", "pose-form", "pose-carte", "pose-titre", "pose-date-label", "po-date", "po-km", "btn-pose-annuler", "pneus-jeux", "js/pneumatique.js"]
+    "pneumatique.html": ["achat-form", "p-date", "p-marque", "p-modele", "p-dimension", "p-charge", "p-vitesse", "p-prix", "btn-permutation", "perm-form", "perm-carte", "perm-titre", "perm-date", "perm-km", "btn-perm-annuler", "pneus-jeux", "js/pneumatique.js"]
   };
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   for (const [page, ids] of Object.entries(attentes)) {
@@ -997,7 +997,7 @@ test("page Données techniques (onglet Cellule) : équipements seuls, calculateu
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v17"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v18"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.includes('fetch(e.request, { cache: "reload" })'), "le SW doit ignorer le cache HTTP (cache: reload) pour toujours servir la version reseau");
   assert.ok(sw.indexOf('fetch(e.request, { cache: "reload" })') > -1 && sw.indexOf('fetch(e.request, { cache: "reload" })') < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
@@ -1112,22 +1112,23 @@ test("page Pneumatique : 2 onglets Achat / Utilisation (boutons data-onglet + pa
   assert.ok(html.includes('id="panneau-achat" data-panneau="achat"') && html.includes('id="panneau-utilisation" data-panneau="utilisation"'), "panneaux absents");
   assert.ok(/id="panneau-utilisation"[^>]*hidden/.test(html), "le panneau Utilisation doit etre masque au depart");
   assert.ok(html.indexOf('id="panneau-achat"') < html.indexOf('id="pneus-achats"'), "Achats de pneus doit etre dans l'onglet Achat");
-  assert.ok(html.indexOf('id="panneau-utilisation"') < html.indexOf('id="pose-form"') && html.indexOf('pose-form') < html.indexOf('id="pneus-jeux"'), "pose + jeux doivent etre dans l'onglet Utilisation");
+  assert.ok(html.indexOf('id="panneau-utilisation"') < html.indexOf('id="perm-form"') && html.indexOf('pose-form') < html.indexOf('id="pneus-jeux"'), "la fenetre perm + jeux doivent etre dans l'onglet Utilisation");
   const js = fs.readFileSync(path.join(ROOT, "js/pneumatique.js"), "utf8");
   assert.ok(js.includes("LDB.lierOnglets()"), "js/pneumatique.js n'active pas les onglets");
 });
 
 
 
-test("page Pneumatique (Utilisation) : tuile pose masquee, boutons Pose/Retrait selon derniere info, plus de formulaire pose permanent", function () {
+test("page Pneumatique (Utilisation) : bouton Permutation en haut, fenetre perm masquee, boutons Pose/Retrait supprimes", function () {
   const html = fs.readFileSync(path.join(ROOT, "pneumatique.html"), "utf8");
   assert.ok(!html.includes("Ajouter une période de pose"), "l'ancien formulaire pose permanent doit etre supprime");
-  assert.ok(/id="pose-carte"[^>]*hidden/.test(html), "la fenetre de saisie pose/retrait doit etre masquee au depart");
-  assert.ok(!html.includes('id="po-jeu"') && !html.includes('id="po-poseDate"'), "les anciens champs po-jeu/po-poseDate ne doivent plus exister");
+  assert.ok(html.includes('id="btn-permutation"'), "bouton + Permutation absent en haut de l'onglet Utilisation");
+  assert.ok(html.indexOf('id="panneau-utilisation"') < html.indexOf('id="btn-permutation"') && html.indexOf('id="btn-permutation"') < html.indexOf('id="pneus-jeux"'), "le bouton Permutation doit etre en haut du panneau Utilisation");
+  assert.ok(/id="perm-carte"[^>]*hidden/.test(html), "la fenetre de permutation doit etre masquee au depart");
   const js = fs.readFileSync(path.join(ROOT, "js/pneumatique.js"), "utf8");
-  assert.ok(js.includes('data-pose="') && js.includes('data-retrait="'), "boutons Pose/Retrait absents du rendu des jeux");
-  assert.ok(js.includes("derniere.enCours"), "le choix Pose vs Retrait doit se faire sur la derniere periode (enCours)");
-  assert.ok(js.includes("ouvrirPose") && js.includes('"retrait"') && js.includes('"pose"'), "ouverture contextuelle pose/retrait absente");
+  assert.ok(!js.includes('data-pose="') && !js.includes('data-retrait="'), "les boutons Pose/Retrait par tuile doivent etre supprimes");
+  assert.ok(js.includes('("btn-permutation").addEventListener("click", ouvrirPerm)'), "le bouton Permutation doit ouvrir la fenetre");
+  assert.ok(js.includes("retraitDate: date, retraitKm: km") && js.includes('poseDate: date, poseKm: km, retraitDate: ""'), "la permutation doit clore le jeu en cours et poser l'autre jeu a la meme date/km");
 });
 
 
