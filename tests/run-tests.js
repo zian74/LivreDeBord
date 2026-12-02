@@ -479,7 +479,7 @@ test("page TBO : Par annee juste sous le TBO, avec jours ajoutes", function () {
 test("Fiche technique : champs par defaut vides, aller-retour lire/ecrire, cles inconnues ignorees", function () {
   localStorage.removeItem("livredebord.fiche.v1");
   const vide = LDB.Fiche.lire();
-  assert.strictEqual(LDB.Fiche.CHAMPS.length, 18);
+  assert.strictEqual(LDB.Fiche.CHAMPS.length, 17);
   for (const k of LDB.Fiche.CHAMPS) assert.strictEqual(vide[k], "", "champ non vide par defaut : " + k);
   LDB.Fiche.ecrire({ immatriculation: "AB-123-CD", ptac: "3500", pvom: "2750", chargeUtile: "750", hack: "x" });
   const relue = LDB.Fiche.lire();
@@ -997,7 +997,7 @@ test("page Données techniques (onglet Cellule) : équipements seuls, calculateu
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v10"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v11"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.indexOf("fetch(e.request)") > -1 && sw.indexOf("fetch(e.request)") < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
   for (const p of LDB.PAGES) {
@@ -1044,6 +1044,43 @@ test("page Parametres : statut NAS + boutons Synchroniser/NAS + dialogue + expor
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   assert.ok(sw.includes('"js/parametres.js"'), "js/parametres.js absent du cache SW");
 });
+
+
+test("page TBO : tuile Par annee classee par annee, pas par kilometrage", function () {
+  const js = fs.readFileSync(path.join(ROOT, "js/stats.js"), "utf8");
+  assert.ok(/stats-annees"\)\.innerHTML = barres\([\s\S]*?return b\.localeCompare\(a\);/.test(js), "Par annee doit etre triee par annee (decroissante), pas par km");
+});
+
+test("pages Carnet/Carburant/AdBlue/Pneumatique : bouton d\u2019ajout + tuile de saisie masquee au chargement", function () {
+  const attentes = {
+    "carnet-entretient.html": ["entretien-carte", "btn-nouvelle", "js/carnet-entretient.js"],
+    "carburant.html": ["carbu-carte", "btn-nouveau-plein", "js/carburant.js"],
+    "adblue.html": ["adblue-carte", "btn-nouveau-plein", "js/adblue.js"],
+    "pneumatique.html": ["achat-carte", "btn-nouvel-achat", "js/pneumatique.js"]
+  };
+  for (const [page, ids] of Object.entries(attentes)) {
+    const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+    const carte = ids[0], btn = ids[1], script = ids[2];
+    assert.ok(new RegExp('id="' + carte + '"[^>]*hidden').test(html), page + " : la tuile de saisie doit etre masquee au chargement");
+    assert.ok(html.includes('id="' + btn + '"'), page + " manque #" + btn);
+    const js = fs.readFileSync(path.join(ROOT, script), "utf8");
+    assert.ok(js.includes('$("' + btn + '").addEventListener'), script + " : le bouton n\u2019ouvre pas la tuile");
+    assert.ok(js.includes('$("' + carte + '").hidden = false') && js.includes('$("' + carte + '").hidden = true'), script + " : la tuile n\u2019est pas ouverte/fermee");
+  }
+});
+
+test("page Donnees techniques : champ prochaine visite technique supprime (gere dans le carnet d\u2019entretient)", function () {
+  const html = fs.readFileSync(path.join(ROOT, "donnees-techniques.html"), "utf8");
+  assert.ok(!html.includes("prochaineVisiteTechnique"), "donnees-techniques.html contient encore prochaineVisiteTechnique");
+  assert.ok(!LDB.Fiche.CHAMPS.includes("prochaineVisiteTechnique"), "prochaineVisiteTechnique encore dans LDB.Fiche.CHAMPS");
+});
+
+test("page Autonomie electrique : tuile Resultats en haut de la page", function () {
+  const html = fs.readFileSync(path.join(ROOT, "autonomie-electrique.html"), "utf8");
+  assert.ok(html.indexOf('id="elec-resultats"') > -1, "tuile Resultats absente");
+  assert.ok(html.indexOf('id="elec-resultats"') < html.indexOf('id="batterie-form"'), "Resultats doit etre avant la tuile Batterie");
+});
+
 
 (async function () {
   let echoues = 0;

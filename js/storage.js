@@ -165,7 +165,7 @@ LDB.Fiche = (function () {
   const CLE = "livredebord.fiche.v1";
   const CHAMPS = [
     "generation", "immatriculation", "numeroChassis", "puissance", "cylindree", "boite",
-    "premiereMiseEnCirculation", "prochaineVisiteTechnique",
+    "premiereMiseEnCirculation",
     "longueur", "largeur", "hauteur",
     "ptac", "pvom", "chargeUtile", "ptra",
     "huileMoteur", "batterieMoteur", "garantieBatterieMoteur"

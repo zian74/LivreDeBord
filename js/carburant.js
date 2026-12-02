@@ -70,7 +70,23 @@
     });
   }
 
+  function ouvrirCarte() {
+    $("carbu-carte").hidden = false;
+    $("carbu-carte").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("c-date").focus();
+  }
+
+  function fermerCarte() {
+    $("carbu-form").reset();
+    $("carbu-carte").hidden = true;
+  }
+
   function initialiser() {
+    $("btn-nouveau-plein").addEventListener("click", function () {
+      fermerCarte();
+      ouvrirCarte();
+    });
+
     $("carbu-form").addEventListener("submit", function (ev) {
       ev.preventDefault();
       const date = $("c-date").value;
@@ -82,7 +98,7 @@
       if (prix === null || prix < 0) { statut("Prix total invalide.", false); return; }
       if (km === null || km < 0) { statut("Kilométrage invalide.", false); return; }
       LDB.Carburant.enregistrer({ id: LDB.nouvelId(), date: date, litres: litres, prixTotal: prix, km: km });
-      $("carbu-form").reset();
+      fermerCarte();
       rendre();
       statut("Plein enregistré", true);
       if (LDB.NAS.actif()) LDB.NAS.pousser();

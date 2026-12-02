@@ -17,7 +17,7 @@
   </header>
 
   <main class="container">
-    <section class="card">
+    <section class="card" id="achat-carte" hidden>
       <div class="card-head">
         <h2>Ajouter un achat de pneus</h2>
         <div class="actions">
@@ -51,7 +51,12 @@
     </section>
 
     <section class="card">
-      <h2>Achats de pneus</h2>
+      <div class="card-head">
+        <h2>Achats de pneus</h2>
+        <div class="actions">
+          <button type="button" class="btn primaire" id="btn-nouvel-achat">+ Nouvel achat</button>
+        </div>
+      </div>
       <div id="pneus-resume" class="stats-grid"></div>
       <div id="pneus-achats" class="liste"></div>
       <p id="pneus-achats-vide" class="vide" hidden>Aucun achat enregistré.</p>

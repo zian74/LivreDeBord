@@ -63,8 +63,24 @@
     });
   }
 
+  function ouvrirCarte() {
+    $("entretien-carte").hidden = false;
+    $("entretien-carte").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("e-type").focus();
+  }
+
+  function fermerCarte() {
+    $("entretien-form").reset();
+    $("entretien-carte").hidden = true;
+  }
+
   function initialiser() {
     remplirSelect();
+
+    $("btn-nouvelle").addEventListener("click", function () {
+      fermerCarte();
+      ouvrirCarte();
+    });
 
     $("entretien-form").addEventListener("submit", function (ev) {
       ev.preventDefault();
@@ -75,7 +91,7 @@
       const km = $("e-km").value === "" ? null : Number($("e-km").value);
       if (km !== null && (isNaN(km) || km < 0)) { statut("Kilométrage invalide.", false); return; }
       LDB.Entretien.enregistrer({ id: LDB.nouvelId(), type: type, date: date, km: km, note: $("e-note").value.trim() });
-      $("entretien-form").reset();
+      fermerCarte();
       rendre();
       statut("Intervention enregistrée", true);
       if (LDB.NAS.actif()) LDB.NAS.pousser();

@@ -61,7 +61,23 @@
     });
   }
 
+  function ouvrirCarte() {
+    $("adblue-carte").hidden = false;
+    $("adblue-carte").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("a-date").focus();
+  }
+
+  function fermerCarte() {
+    $("adblue-form").reset();
+    $("adblue-carte").hidden = true;
+  }
+
   function initialiser() {
+    $("btn-nouveau-plein").addEventListener("click", function () {
+      fermerCarte();
+      ouvrirCarte();
+    });
+
     $("adblue-form").addEventListener("submit", function (ev) {
       ev.preventDefault();
       const date = $("a-date").value;
@@ -71,7 +87,7 @@
       if (litres === null || litres <= 0) { statut("Quantité en L invalide.", false); return; }
       if (km === null || km < 0) { statut("Kilométrage invalide.", false); return; }
       LDB.Adblue.enregistrer({ id: LDB.nouvelId(), date: date, litres: litres, km: km });
-      $("adblue-form").reset();
+      fermerCarte();
       rendre();
       statut("Plein enregistré", true);
       if (LDB.NAS.actif()) LDB.NAS.pousser();
