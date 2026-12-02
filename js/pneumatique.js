@@ -100,6 +100,7 @@
   }
 
   function initialiser() {
+    LDB.lierOnglets();
     remplirSelectJeux();
 
     $("btn-nouvel-achat").addEventListener("click", function () {
