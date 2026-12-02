@@ -271,8 +271,30 @@ LDB.TYPES_EQUIP_CELLULE = [
   { id: "four", label: "Four" },
   { id: "chauffe-eau", label: "Chauffe-eau" },
   { id: "clim", label: "Climatisation" },
+  { id: "batterie-aux", label: "Batterie auxiliaire" },
+  { id: "pompe-eau", label: "Pompe à eau" },
+  { id: "panneau-solaire", label: "Panneau solaire" },
   { id: "autre", label: "Autre" }
 ];
+
+LDB.calculCharge = function (ptac, pvom, lignes) {
+  let horsPvom = 0;
+  let comprisPvom = 0;
+  (lignes || []).forEach(function (l) {
+    const total = (Number(l.quantite) || 0) * (Number(l.poidsUnitaire) || 0);
+    if (l.comprisPvom) comprisPvom += total; else horsPvom += total;
+  });
+  const p = LDB.num(ptac);
+  const v = LDB.num(pvom);
+  const poidsVehicule = v !== null ? v + horsPvom : null;
+  const restant = p !== null && v !== null ? p - poidsVehicule : null;
+  return {
+    totalHorsPvom: horsPvom,
+    totalComprisPvom: comprisPvom,
+    poidsVehicule: poidsVehicule,
+    restantBagages: restant
+  };
+};
 
 LDB.CAPACITE_BOUTEILLE_G = 13000;
 

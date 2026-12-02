@@ -92,7 +92,7 @@ test("export JSON v7 puis reimport : sejours + fiche + couts + entretien + carbu
   LDB.Entretien.remplacerTout([{ id: "e1", type: "vidange", date: "2024-01-10", km: 50000, note: "5W30" }]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
   assert.strictEqual(exporte.application, "LivreDeBord");
-  assert.strictEqual(exporte.version, 7);
+  assert.strictEqual(exporte.version, 8);
   assert.ok(exporte.exporteLe);
   assert.strictEqual(exporte.sejours.length, 1);
   assert.strictEqual(exporte.fiche.immatriculation, "AB-123-CD");
@@ -372,7 +372,7 @@ test("NAS : apres modif locale de la fiche, synchroniser pousse (ne ecrase pas)"
   const r = await LDB.NAS.synchroniser();
   assert.ok(r.ok && r.action === "envoye", "la modif locale de la fiche doit partir en push");
   assert.deepStrictEqual(appels, ["GET", "PUT"]);
-  assert.strictEqual(bodyPut.version, 7);
+  assert.strictEqual(bodyPut.version, 8);
   assert.strictEqual(bodyPut.fiche.immatriculation, "NOUVEAU");
   assert.strictEqual(LDB.Fiche.lire().immatriculation, "NOUVEAU");
 });
@@ -653,7 +653,7 @@ test("export v7 : blocs gaz (lyres + recharges) presents ; reimport les applique
   LDB.Pneus.achats.remplacerTout([{ id: "pa1", date: "2025-03-01", marque: "Michelin", modele: "Agilis", dimension: "225/75 R16C", charge: "121", vitesse: "R", prix: 520 }]);
   LDB.Pneus.periodes.remplacerTout([{ id: "p1", jeu: "ete", poseDate: "2025-03-01", poseKm: 10000, retraitDate: "2025-11-01", retraitKm: 12000 }]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
-  assert.strictEqual(exporte.version, 7);
+  assert.strictEqual(exporte.version, 8);
   assert.strictEqual(exporte.gazLyres.lyre1.datePeremption, "2027-05-01");
   assert.strictEqual(exporte.gazRecharges.length, 1);
   assert.strictEqual(exporte.carburant.length, 1);
@@ -712,7 +712,7 @@ test("export v7 : blocs carburant/adblue/pneus presents ; reimport les applique"
   LDB.Pneus.achats.remplacerTout([{ id: "pa1", date: "2025-03-01", marque: "Michelin", modele: "Agilis", dimension: "225/75 R16C", charge: "121", vitesse: "R", prix: 520 }]);
   LDB.Pneus.periodes.remplacerTout([{ id: "p1", jeu: "ete", poseDate: "2025-03-01", poseKm: 10000, retraitDate: "2025-11-01", retraitKm: 12000 }]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
-  assert.strictEqual(exporte.version, 7);
+  assert.strictEqual(exporte.version, 8);
   assert.strictEqual(exporte.carburant.length, 1);
   assert.strictEqual(exporte.adblue.length, 1);
   assert.strictEqual(exporte.pneusAchats[0].marque, "Michelin");
@@ -795,7 +795,7 @@ test("export v7 inclut elecConfig/elecEquipements ; reimport les applique ; v5 p
   LDB.Elec.equipements.remplacerTout([{ id: "e1", nom: "Frigo", actif: true, quantite: 1, puissanceW: 120, tempsH: 2 }]);
   LDB.Carburant.remplacerTout([{ id: "c1", date: "2025-01-10", litres: 40, prixTotal: 60, km: 10000 }]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
-  assert.strictEqual(exporte.version, 7);
+  assert.strictEqual(exporte.version, 8);
   assert.strictEqual(exporte.elecConfig.capaciteAh, 100);
   assert.strictEqual(exporte.elecEquipements.length, 1);
   LDB.Elec.config.ecrire({ capaciteAh: null });
@@ -952,7 +952,7 @@ test("export v7 inclut celluleEquipements/celluleConsoGaz + niveauPct des lyres 
   LDB.Cellule.consoGaz.remplacerTout([{ id: "g1", nom: "Chauffage", consoGrH: 250, heuresParJour: 4 }]);
   LDB.Gaz.lyres.ecrire({ lyre1: { datePeremption: "2027-05-01", niveauPct: 45 }, lyre2: { niveauPct: 80 } });
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
-  assert.strictEqual(exporte.version, 7);
+  assert.strictEqual(exporte.version, 8);
   assert.strictEqual(exporte.celluleEquipements.length, 1);
   assert.strictEqual(exporte.celluleEquipements[0].marque, "Dometic");
   assert.strictEqual(exporte.celluleConsoGaz[0].consoGrH, 250);
@@ -997,7 +997,7 @@ test("page Données techniques (onglet Cellule) : équipements seuls, calculateu
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v20"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v21"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.includes('fetch(e.request, { cache: "reload" })'), "le SW doit ignorer le cache HTTP (cache: reload) pour toujours servir la version reseau");
   assert.ok(sw.indexOf('fetch(e.request, { cache: "reload" })') > -1 && sw.indexOf('fetch(e.request, { cache: "reload" })') < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
@@ -1149,6 +1149,62 @@ test("page TBO : tuile Points de vigilance avant Par annee (entretien en retard 
   const js = fs.readFileSync(path.join(ROOT, "js/stats.js"), "utf8");
   assert.ok(js.includes("rendreVigilance") && js.includes('e.statut !== "retard"'), "points entretien en retard absents");
   assert.ok(js.includes("LDB.Gaz.lyres.lire()") && js.includes('"perimee"'), "lyres perimees absentes");
+});
+
+
+
+test("types equipement cellule : Batterie auxiliaire, Pompe a eau, Panneau solaire presents", function () {
+  const labels = LDB.TYPES_EQUIP_CELLULE.map(function (t) { return t.label; });
+  assert.ok(labels.includes("Batterie auxiliaire"), "Batterie auxiliaire absente");
+  assert.ok(labels.includes("Pompe à eau"), "Pompe à eau absente");
+  assert.ok(labels.includes("Panneau solaire"), "Panneau solaire absent");
+});
+
+test("calculCharge : poids total = qte x poids unit, hors/compris PVOM, poids vehicule et restant bagages", function () {
+  const lignes = [
+    { equipement: "batterie-aux", quantite: 2, poidsUnitaire: 25, comprisPvom: false },
+    { equipement: "frigo", quantite: 1, poidsUnitaire: 40, comprisPvom: true },
+    { equipement: "panneau-solaire", quantite: 1, poidsUnitaire: 5.5, comprisPvom: false }
+  ];
+  const c = LDB.calculCharge(3500, 2750, lignes);
+  assert.strictEqual(c.totalHorsPvom, 55.5);
+  assert.strictEqual(c.totalComprisPvom, 40);
+  assert.strictEqual(c.poidsVehicule, 2750 + 55.5);
+  assert.strictEqual(c.restantBagages, 3500 - 2750 - 55.5);
+  const vide = LDB.calculCharge("", "", []);
+  assert.strictEqual(vide.poidsVehicule, null);
+  assert.strictEqual(vide.restantBagages, null);
+});
+
+test("export v8 inclut chargeLignes ; reimport les applique ; v7 preserve les lignes locales", function () {
+  LDB.Charge.lignes.remplacerTout([{ id: "l1", equipement: "batterie-aux", quantite: 2, comprisPvom: true, poidsUnitaire: 25 }]);
+  const exporte = JSON.parse(LDB.Stockage.exporterJSON());
+  assert.strictEqual(exporte.version, 8);
+  assert.strictEqual(exporte.chargeLignes.length, 1);
+  assert.strictEqual(exporte.chargeLignes[0].equipement, "batterie-aux");
+  LDB.Charge.lignes.remplacerTout([]);
+  LDB.Stockage.importerJSON(JSON.stringify(exporte));
+  assert.strictEqual(LDB.Charge.lignes.lister().length, 1);
+  assert.strictEqual(LDB.Charge.lignes.lister()[0].comprisPvom, true);
+  const v7 = JSON.parse(JSON.stringify(exporte));
+  delete v7.chargeLignes;
+  LDB.Charge.lignes.remplacerTout([{ id: "l9", equipement: "frigo", quantite: 1, comprisPvom: false, poidsUnitaire: 40 }]);
+  LDB.Stockage.importerJSON(JSON.stringify(v7));
+  assert.strictEqual(LDB.Charge.lignes.lister()[0].id, "l9", "import v7 ne doit pas ecraser les lignes locales");
+});
+
+test("page Donnees techniques : onglet Calcul de charge (bouton, panneau, tuile ligne masquee, champs, resultats)", function () {
+  const html = fs.readFileSync(path.join(ROOT, "donnees-techniques.html"), "utf8");
+  assert.ok(html.includes('data-onglet="charge"'), "bouton onglet Calcul de charge absent");
+  assert.ok(html.includes('id="panneau-charge"') && html.includes('data-panneau="charge"') && /id="panneau-charge"[^>]*hidden/.test(html), "panneau charge absent ou non masque");
+  for (const id of ["btn-ajouter-ligne", "charge-table", "charge-body", "charge-vide", "charge-resultats", "charge-ptac", "charge-pvom", "ligne-carte", "ligne-form", "ch-equip", "ch-quantite", "ch-compris", "ch-poids", "ch-total", "btn-ligne-annuler"]) {
+    assert.ok(html.includes('id="' + id + '"'), "donnees-techniques.html manque #" + id);
+  }
+  assert.ok(/id="ligne-carte"[^>]*hidden/.test(html), "la tuile de saisie ligne doit etre masquee au depart");
+  const js = fs.readFileSync(path.join(ROOT, "js/donnees-techniques.js"), "utf8");
+  for (const ref of ["LDB.Charge.lignes", "LDB.calculCharge", "rendreCharge", "majPoidsTotal", "btn-ajouter-ligne"]) {
+    assert.ok(js.includes(ref), "js/donnees-techniques.js : reference manquante " + ref);
+  }
 });
 
 

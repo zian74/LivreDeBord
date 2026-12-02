@@ -106,7 +106,7 @@ LDB.Stockage = (function () {
       return JSON.stringify(
         {
           application: "LivreDeBord",
-          version: 7,
+          version: 8,
           exporteLe: new Date().toISOString(),
           sejours: lireTout(),
           fiche: LDB.Fiche ? LDB.Fiche.lire() : {},
@@ -121,7 +121,8 @@ LDB.Stockage = (function () {
           elecConfig: LDB.Elec ? LDB.Elec.config.lire() : { capaciteAh: null },
           elecEquipements: LDB.Elec ? LDB.Elec.equipements.lister() : [],
           celluleEquipements: LDB.Cellule ? LDB.Cellule.equipements.lister() : [],
-          celluleConsoGaz: LDB.Cellule ? LDB.Cellule.consoGaz.lister() : []
+          celluleConsoGaz: LDB.Cellule ? LDB.Cellule.consoGaz.lister() : [],
+          chargeLignes: LDB.Charge ? LDB.Charge.lignes.lister() : []
         },
         null,
         2
@@ -149,6 +150,7 @@ LDB.Stockage = (function () {
         if (Array.isArray(data.elecEquipements)) LDB.Elec.equipements.remplacerTout(data.elecEquipements);
         if (Array.isArray(data.celluleEquipements)) LDB.Cellule.equipements.remplacerTout(data.celluleEquipements);
         if (Array.isArray(data.celluleConsoGaz)) LDB.Cellule.consoGaz.remplacerTout(data.celluleConsoGaz);
+        if (Array.isArray(data.chargeLignes)) LDB.Charge.lignes.remplacerTout(data.chargeLignes);
       }
       marquer();
       return nettoyes.length;
@@ -348,6 +350,18 @@ LDB.Gaz = {
       numero: e && e.numero !== null && e.numero !== undefined ? String(e.numero).trim() : "",
       bouteille: e && String(e.bouteille) === "2" ? "2" : "1",
       dateMiseEnService: e && typeof e.dateMiseEnService === "string" ? e.dateMiseEnService : ""
+    };
+  })
+};
+
+LDB.Charge = {
+  lignes: moduleListe("livredebord.charge.lignes.v1", function (e) {
+    return {
+      id: String((e && e.id) || LDB.nouvelId()),
+      equipement: LDB.TYPES_EQUIP_CELLULE.some(function (t) { return t.id === (e && e.equipement); }) ? e.equipement : "",
+      quantite: LDB.numPositif(e && e.quantite),
+      comprisPvom: !!(e && e.comprisPvom),
+      poidsUnitaire: LDB.num(e && e.poidsUnitaire)
     };
   })
 };
