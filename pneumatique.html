@@ -70,31 +70,25 @@
     </div>
 
     <div class="panneau panneau-groupe" id="panneau-utilisation" data-panneau="utilisation" role="tabpanel" hidden>
-    <section class="card">
+    <p class="note">Kilométrage actuel estimé : <strong id="km-actuel">—</strong> (une période sans retrait est considérée « en cours » jusqu'au km actuel).</p>
+
+    <section class="card" id="pose-carte" hidden>
       <div class="card-head">
-        <h2>Ajouter une période de pose</h2>
+        <h2 id="pose-titre">Ajouter une pose</h2>
         <div class="actions">
+          <span id="pose-statut" class="nas-statut"></span>
+          <button type="button" class="btn" id="btn-pose-annuler">Annuler</button>
           <button type="submit" form="pose-form" class="btn primaire">Enregistrer</button>
         </div>
       </div>
       <form id="pose-form" class="grid" novalidate>
-        <label class="champ">Jeu de roues
-          <select id="po-jeu" required></select>
+        <label class="champ" id="pose-date-label">Date
+          <input type="date" id="po-date" required>
         </label>
-        <label class="champ">Date de pose
-          <input type="date" id="po-poseDate" required>
-        </label>
-        <label class="champ">Km à la pose
-          <input type="number" id="po-poseKm" min="0" step="1" inputmode="numeric" required>
-        </label>
-        <label class="champ">Date de retrait (laisser vide si posé)
-          <input type="date" id="po-retraitDate">
-        </label>
-        <label class="champ">Km au retrait (idem)
-          <input type="number" id="po-retraitKm" min="0" step="1" inputmode="numeric">
+        <label class="champ">Km au compteur
+          <input type="number" id="po-km" min="0" step="1" inputmode="numeric" placeholder="Ex. : 52300" required>
         </label>
       </form>
-      <p class="note">Kilométrage actuel estimé : <strong id="km-actuel">—</strong> (une période sans retrait est considérée « en cours » jusqu'au km actuel).</p>
     </section>
 
     <div id="pneus-jeux"></div>
