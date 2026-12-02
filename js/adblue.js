@@ -16,16 +16,6 @@
     return n === null || n === undefined || isNaN(Number(n)) ? "—" : Number(n).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " L/100km";
   }
 
-  function carte(label, valeur, sous) {
-    return (
-      '<div class="stat">' +
-        '<span class="stat-valeur">' + LDB.echapper(valeur) + "</span>" +
-        '<span class="stat-label">' + LDB.echapper(label) + "</span>" +
-        (sous ? '<span class="stat-sous">' + LDB.echapper(sous) + "</span>" : "") +
-      "</div>"
-    );
-  }
-
   function rendre() {
     const entrees = LDB.Adblue.lister();
     const kmActuel = LDB.kmActuelGlobal();
@@ -35,9 +25,17 @@
 
     const annees = Object.keys(stats.parAnnee).sort(function (a, b) { return b.localeCompare(a); });
     $("adblue-annees-vide").hidden = annees.length > 0;
+    const maxL = Math.max.apply(null, annees.map(function (a) { return stats.parAnnee[a].litres; }).concat([1]));
     $("adblue-annees").innerHTML = annees.map(function (a) {
       const p = stats.parAnnee[a];
-      return carte(a, fmtL(p.litres), p.consoL100 !== null ? "conso " + fmtL100(p.consoL100) : "");
+      const pct = Math.round((p.litres / maxL) * 100);
+      return (
+        '<div class="barre-ligne">' +
+          '<span class="barre-titre">' + LDB.echapper(a) + "</span>" +
+          '<span class="barre-piste"><span class="barre-remplissage" style="width:' + pct + '%"></span></span>' +
+          '<span class="barre-valeur">' + LDB.echapper(fmtL(p.litres) + (p.consoL100 !== null ? " · conso " + fmtL100(p.consoL100) : "")) + "</span>" +
+        "</div>"
+      );
     }).join("");
 
     const trie = entrees.slice().sort(function (a, b) {

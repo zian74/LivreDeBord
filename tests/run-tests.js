@@ -997,7 +997,7 @@ test("page Données techniques (onglet Cellule) : équipements seuls, calculateu
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v11"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v12"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.indexOf("fetch(e.request)") > -1 && sw.indexOf("fetch(e.request)") < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
   for (const p of LDB.PAGES) {
@@ -1079,6 +1079,18 @@ test("page Autonomie electrique : tuile Resultats en haut de la page", function 
   const html = fs.readFileSync(path.join(ROOT, "autonomie-electrique.html"), "utf8");
   assert.ok(html.indexOf('id="elec-resultats"') > -1, "tuile Resultats absente");
   assert.ok(html.indexOf('id="elec-resultats"') < html.indexOf('id="batterie-form"'), "Resultats doit etre avant la tuile Batterie");
+});
+
+
+
+test("pages Carburant/AdBlue : tuile Par annee en barres comme le TBO (classe barres, barre-remplissage, tri par annee)", function () {
+  for (const [page, cid, script] of [["carburant.html", "carbu-annees", "js/carburant.js"], ["adblue.html", "adblue-annees", "js/adblue.js"]]) {
+    const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+    assert.ok(html.includes('id="' + cid + '" class="barres"'), page + " : le conteneur Par annee doit utiliser class=\"barres\"");
+    const js = fs.readFileSync(path.join(ROOT, script), "utf8");
+    assert.ok(js.includes("barre-ligne") && js.includes("barre-remplissage") && js.includes("barre-piste"), script + " : rendu en barres absent");
+    assert.ok(/annees = Object\.keys\(stats\.parAnnee\)\.sort\(function \(a, b\) \{ return b\.localeCompare\(a\);/.test(js), script + " : Par annee doit etre triee par annee decroissante");
+  }
 });
 
 
