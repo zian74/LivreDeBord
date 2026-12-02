@@ -108,6 +108,98 @@
     });
   }
 
+  function statutCharge(msg, ok) {
+    const el = $("charge-statut");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "nas-statut" + (ok ? " ok" : " ko");
+  }
+
+  function remplirSelectEquipCharge() {
+    const sel = $("ch-equip");
+    if (!sel) return;
+    LDB.TYPES_EQUIP_CELLULE.forEach(function (t) {
+      const o = document.createElement("option");
+      o.value = t.id;
+      o.textContent = t.label;
+      sel.appendChild(o);
+    });
+  }
+
+  function equipLabel(id) {
+    const t = LDB.TYPES_EQUIP_CELLULE.find(function (x) { return x.id === id; });
+    return t ? t.label : "—";
+  }
+
+  function majPoidsTotal() {
+    const q = LDB.numPositif($("ch-quantite").value) || 0;
+    const p = LDB.num($("ch-poids").value);
+    $("ch-total").value = p !== null && p >= 0 ? String(Math.round(q * p * 10) / 10) : "";
+  }
+
+  function ouvrirLigne() {
+    $("ligne-form").reset();
+    $("ch-quantite").value = "1";
+    majPoidsTotal();
+    statutCharge("", true);
+    $("ligne-carte").hidden = false;
+    $("ligne-carte").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("ch-equip").focus();
+  }
+
+  function fermerLigne() {
+    $("ligne-form").reset();
+    $("ch-quantite").value = "1";
+    $("ch-total").value = "";
+    $("ligne-carte").hidden = true;
+  }
+
+  function carteStat(label, valeur, sous) {
+    return (
+      '<div class="stat">' +
+        '<span class="stat-valeur">' + LDB.echapper(valeur) + "</span>" +
+        '<span class="stat-label">' + LDB.echapper(label) + "</span>" +
+        (sous ? '<span class="stat-sous">' + LDB.echapper(sous) + "</span>" : "") +
+      "</div>"
+    );
+  }
+
+  function fmtKg(n) {
+    return n === null || n === undefined || isNaN(Number(n)) ? "—" : Number(n).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " kg";
+  }
+
+  function rendreCharge() {
+    const fiche = LDB.Fiche.lire();
+    const ptac = LDB.num(fiche.ptac);
+    const pvom = LDB.num(fiche.pvom);
+    $("charge-ptac").textContent = ptac !== null ? fmtKg(ptac) : "—";
+    $("charge-pvom").textContent = pvom !== null ? fmtKg(pvom) : "—";
+    const lignes = LDB.Charge.lignes.lister();
+    $("charge-vide").hidden = lignes.length > 0;
+    const body = $("charge-body");
+    body.innerHTML = "";
+    lignes.forEach(function (l) {
+      const total = (Number(l.quantite) || 0) * (Number(l.poidsUnitaire) || 0);
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        "<td>" + LDB.echapper(equipLabel(l.equipement)) + "</td>" +
+        "<td>" + (l.quantite === null ? "—" : l.quantite) + "</td>" +
+        "<td>" + (l.comprisPvom ? "oui" : "non") + "</td>" +
+        "<td>" + (l.poidsUnitaire === null ? "—" : l.poidsUnitaire + " kg") + "</td>" +
+        "<td>" + fmtKg(total) + "</td>" +
+        '<td><button type="button" class="btn petit danger icone" data-suppr-ligne="' + LDB.echapper(l.id) + '" title="Supprimer" aria-label="Supprimer">' + LDB.ICONE_POUBELLE + "</button></td>";
+      body.appendChild(tr);
+    });
+    const c = LDB.calculCharge(ptac, pvom, lignes);
+    $("charge-resultats").innerHTML =
+      carteStat("Poids compris dans le PVOM", fmtKg(c.totalComprisPvom)) +
+      carteStat("Poids ajouté hors PVOM", fmtKg(c.totalHorsPvom)) +
+      carteStat("Poids total estimé du véhicule", c.poidsVehicule !== null ? fmtKg(c.poidsVehicule) : "—",
+        pvom !== null ? "PVOM " + fmtKg(pvom) + " + hors PVOM" : "renseignez le PVOM") +
+      carteStat("Poids restant pour les bagages", c.restantBagages !== null ? fmtKg(c.restantBagages) : "—",
+        "PTAC − poids total estimé");
+  }
+
   function initialiser() {
     LDB.lierOnglets();
     remplir(LDB.Fiche.lire());
@@ -120,6 +212,37 @@
     });
 
     remplirSelectTypes();
+    remplirSelectEquipCharge();
+    ["ch-quantite", "ch-poids"].forEach(function (id) { $(id).addEventListener("input", majPoidsTotal); });
+
+    $("btn-ajouter-ligne").addEventListener("click", ouvrirLigne);
+    $("btn-ligne-annuler").addEventListener("click", fermerLigne);
+    $("ligne-form").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      const equip = $("ch-equip").value;
+      const quantite = LDB.numPositif($("ch-quantite").value);
+      const poids = LDB.num($("ch-poids").value);
+      if (!LDB.TYPES_EQUIP_CELLULE.some(function (t) { return t.id === equip; })) { statutCharge("Choisissez un équipement.", false); return; }
+      if (quantite === null || quantite < 1) { statutCharge("Quantité invalide.", false); return; }
+      if (poids === null || poids < 0) { statutCharge("Poids unitaire invalide.", false); return; }
+      LDB.Charge.lignes.enregistrer({
+        id: LDB.nouvelId(), equipement: equip, quantite: quantite,
+        comprisPvom: $("ch-compris").checked, poidsUnitaire: poids
+      });
+      fermerLigne();
+      rendreCharge();
+      statutCharge("Ligne enregistrée", true);
+      if (LDB.NAS.actif()) LDB.NAS.pousser();
+    });
+    $("charge-body").addEventListener("click", function (ev) {
+      const btn = ev.target.closest("button[data-suppr-ligne]");
+      if (!btn) return;
+      if (confirm("Supprimer cette ligne ?")) {
+        LDB.Charge.lignes.supprimer(btn.getAttribute("data-suppr-ligne"));
+        rendreCharge();
+        if (LDB.NAS.actif()) LDB.NAS.pousser();
+      }
+    });
 
     $("btn-ajouter-equip").addEventListener("click", function () { fermerFormEquip(); ouvrirFormulaire("equip-carte", "eq-type"); });
     $("btn-eq-annuler").addEventListener("click", fermerFormEquip);
@@ -162,11 +285,13 @@
     });
 
     rendreEquipements();
+    rendreCharge();
     if (LDB.NAS.actif()) {
       LDB.NAS.synchroniser().then(function (r) {
         if (r && r.ok && r.action === "telecharge") {
           remplir(LDB.Fiche.lire());
           rendreEquipements();
+          rendreCharge();
         }
       });
     }
