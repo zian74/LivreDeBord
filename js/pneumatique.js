@@ -58,7 +58,7 @@
               '<li class="hist-ligne"><span>' +
                 "posé le " + LDB.fmtDate(p.poseDate) + " à " + LDB.fmtKm(p.poseKm) +
                 " → " + (p.enCours ? '<span class="badge en-cours">en cours</span>' : "retiré le " + LDB.fmtDate(p.retraitDate) + " à " + LDB.fmtKm(p.retraitKm)) +
-                " · <strong>" + LDB.fmtDuree(p.jours) + "</strong> · <strong>" + (p.km !== null ? LDB.fmtKm(p.km) : "—") + "</strong>" +
+                " · <strong>" + LDB.fmtDuree(p.jours) + "</strong>" + (p.enCours ? "" : " · <strong>" + (p.km !== null ? LDB.fmtKm(p.km) : "—") + "</strong>") +
               "</span>" +
               '<button type="button" class="btn petit danger icone" data-periode="' + LDB.echapper(p.id) + '" title="Supprimer" aria-label="Supprimer">' + LDB.ICONE_POUBELLE + "</button>" +
               "</li>"
