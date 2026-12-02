@@ -1,4 +1,4 @@
-const VERSION = "livredebord-v12";
+const VERSION = "livredebord-v13";
 const COFFRE = [
   "index.html",
   "stats.html",
@@ -45,7 +45,7 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
   e.respondWith(
-    fetch(e.request).then(function (rep) {
+    fetch(e.request, { cache: "reload" }).then(function (rep) {
       if (rep.ok) {
         const copie = rep.clone();
         caches.open(VERSION).then(function (c) { c.put(e.request, copie); });
