@@ -25,8 +25,8 @@
     );
   }
 
-  function barres(groupes, titreValeur) {
-    const cles = Object.keys(groupes).sort(function (a, b) {
+  function barres(groupes, titreValeur, tri) {
+    const cles = Object.keys(groupes).sort(tri || function (a, b) {
       return groupes[b].km - groupes[a].km;
     });
     if (!cles.length) return '<p class="vide">Aucune donnée.</p>';
@@ -79,7 +79,8 @@
 
     $("stats-annees").innerHTML = barres(
       regrouper(sejours, function (s) { return String(s.dateDebut || "").slice(0, 4) || "Inconnue"; }),
-      function (g) { return g.count + " séjour(s) · " + LDB.fmtKm(g.km) + " · " + LDB.fmtNuits(g.nuits) + " · " + LDB.fmtDuree(g.jours); }
+      function (g) { return g.count + " séjour(s) · " + LDB.fmtKm(g.km) + " · " + LDB.fmtNuits(g.nuits) + " · " + LDB.fmtDuree(g.jours); },
+      function (a, b) { return b.localeCompare(a); }
     );
 
     $("stats-stationnement").innerHTML = barres(

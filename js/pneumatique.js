@@ -88,8 +88,24 @@
     rendreJeux(stats);
   }
 
+  function ouvrirCarteAchat() {
+    $("achat-carte").hidden = false;
+    $("achat-carte").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("p-date").focus();
+  }
+
+  function fermerCarteAchat() {
+    $("achat-form").reset();
+    $("achat-carte").hidden = true;
+  }
+
   function initialiser() {
     remplirSelectJeux();
+
+    $("btn-nouvel-achat").addEventListener("click", function () {
+      fermerCarteAchat();
+      ouvrirCarteAchat();
+    });
 
     $("achat-form").addEventListener("submit", function (ev) {
       ev.preventDefault();
@@ -106,7 +122,7 @@
         marque: $("p-marque").value.trim(), modele: $("p-modele").value.trim(), dimension: $("p-dimension").value.trim(),
         charge: $("p-charge").value.trim(), vitesse: $("p-vitesse").value.trim(), prix: prix
       });
-      $("achat-form").reset();
+      fermerCarteAchat();
       rendre();
       statut("Achat enregistré", true);
       if (LDB.NAS.actif()) LDB.NAS.pousser();

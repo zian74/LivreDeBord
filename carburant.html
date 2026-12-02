@@ -17,7 +17,7 @@
   </header>
 
   <main class="container">
-    <section class="card">
+    <section class="card" id="carbu-carte" hidden>
       <div class="card-head">
         <h2>Ajouter un plein</h2>
         <div class="actions">
@@ -54,7 +54,12 @@
     </section>
 
     <section class="card">
-      <h2>Historique des pleins</h2>
+      <div class="card-head">
+        <h2>Historique des pleins</h2>
+        <div class="actions">
+          <button type="button" class="btn primaire" id="btn-nouveau-plein">+ Nouveau plein</button>
+        </div>
+      </div>
       <div id="carbu-liste" class="liste"></div>
       <p id="carbu-vide" class="vide" hidden>Aucun plein saisi.</p>
     </section>

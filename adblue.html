@@ -17,7 +17,7 @@
   </header>
 
   <main class="container">
-    <section class="card">
+    <section class="card" id="adblue-carte" hidden>
       <div class="card-head">
         <h2>Ajouter un plein d'AdBlue</h2>
         <div class="actions">
@@ -46,7 +46,12 @@
     </section>
 
     <section class="card">
-      <h2>Historique des pleins</h2>
+      <div class="card-head">
+        <h2>Historique des pleins</h2>
+        <div class="actions">
+          <button type="button" class="btn primaire" id="btn-nouveau-plein">+ Nouveau plein</button>
+        </div>
+      </div>
       <div id="adblue-liste" class="liste"></div>
       <p id="adblue-vide" class="vide" hidden>Aucun plein saisi.</p>
     </section>

@@ -17,7 +17,7 @@
   </header>
 
   <main class="container">
-    <section class="card">
+    <section class="card" id="entretien-carte" hidden>
       <div class="card-head">
         <h2>Ajouter une intervention</h2>
         <div class="actions">
@@ -42,7 +42,15 @@
       <p class="note">Kilométrage actuel estimé (dernier trajet saisi) : <strong id="km-actuel">—</strong> — 1ère mise en circulation (fiche technique) : <strong id="fiche-mise-circulation">—</strong></p>
     </section>
 
-    <div id="entretien-types" class="liste"></div>
+    <section class="card">
+      <div class="card-head">
+        <h2>Interventions</h2>
+        <div class="actions">
+          <button type="button" class="btn primaire" id="btn-nouvelle">+ Nouvelle intervention</button>
+        </div>
+      </div>
+      <div id="entretien-types" class="liste"></div>
+    </section>
   </main>
 
   <script src="js/model.js"></script>
