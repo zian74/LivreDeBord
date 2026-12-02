@@ -997,7 +997,7 @@ test("page Données techniques (onglet Cellule) : équipements seuls, calculateu
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v22"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v23"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.includes('fetch(e.request, { cache: "reload" })'), "le SW doit ignorer le cache HTTP (cache: reload) pour toujours servir la version reseau");
   assert.ok(sw.indexOf('fetch(e.request, { cache: "reload" })') > -1 && sw.indexOf('fetch(e.request, { cache: "reload" })') < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
@@ -1223,6 +1223,13 @@ test("pages Carburant/AdBlue : tuile Ajouter un plein juste avant Historique des
     assert.ok(html.indexOf('id="' + annees + '"') < html.indexOf('id="' + carte + '"'), page + " : la tuile doit etre apres Par annee");
     assert.ok(html.indexOf('id="' + carte + '"') < html.indexOf('id="' + liste + '"'), page + " : la tuile doit etre avant l'historique");
   }
+});
+
+
+
+test("page Sejours : formulaire en 2 colonnes des 640px (sauts de ligne nom / stationnement+meteo / dates+km)", function () {
+  const css = fs.readFileSync(path.join(ROOT, "css/style.css"), "utf8");
+  assert.ok(/@media \(min-width: 640px\)[\s\S]*?#sejour-form \{ grid-template-columns: 1fr 1fr; \}/.test(css), "#sejour-form doit rester en 2 colonnes (pas 3 a 900px)");
 });
 
 
