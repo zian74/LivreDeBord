@@ -18,12 +18,6 @@
     );
   }
 
-  function remplirSelectJeux() {
-    $("po-jeu").innerHTML = '<option value="">— Choisir —</option>' + LDB.JEUX_PNEUS.map(function (j) {
-      return '<option value="' + j.id + '">' + LDB.echapper(j.label) + "</option>";
-    }).join("");
-  }
-
   function rendreAchats(stats) {
     $("pneus-resume").innerHTML =
       carte("Achats enregistrés", String(stats.achatsNb)) +
@@ -71,9 +65,14 @@
             );
           }).join("")
         : '<li class="vide">Aucune période enregistrée.</li>';
+      const derniere = j.periodes[0] || null;
+      const bouton = derniere && derniere.enCours
+        ? '<button type="button" class="btn primaire" data-retrait="' + LDB.echapper(jeuId) + '">Retrait</button>'
+        : '<button type="button" class="btn primaire" data-pose="' + LDB.echapper(jeuId) + '">Pose</button>';
       el.innerHTML =
         '<div class="card-head"><h2>' + LDB.echapper(j.label) + "</h2>" +
-        '<div class="actions"><span class="badge">' + LDB.fmtKm(j.kmTotal) + " au total</span>" +
+        '<div class="actions">' + bouton +
+        '<span class="badge">' + LDB.fmtKm(j.kmTotal) + " au total</span>" +
         '<span class="badge meteo">' + LDB.fmtDuree(j.joursTotal) + " d'utilisation</span></div></div>" +
         '<ul class="hist">' + lignes + "</ul>";
       zone.appendChild(el);
@@ -99,9 +98,43 @@
     $("achat-carte").hidden = true;
   }
 
+  let poseMode = null;
+  let poseJeu = null;
+
+  function statutPose(msg, ok) {
+    const el = $("pose-statut");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "nas-statut" + (ok ? " ok" : " ko");
+  }
+
+  function jeuLabel(id) {
+    const j = LDB.JEUX_PNEUS.find(function (x) { return x.id === id; });
+    return j ? j.label : id;
+  }
+
+  function ouvrirPose(jeuId, mode) {
+    poseJeu = jeuId;
+    poseMode = mode;
+    const retrait = mode === "retrait";
+    $("pose-titre").textContent = (retrait ? "Ajouter un retrait" : "Ajouter une pose") + " — " + jeuLabel(jeuId);
+    $("pose-date-label").firstChild.textContent = retrait ? "Date de retrait " : "Date de pose ";
+    $("pose-form").reset();
+    statutPose("", true);
+    $("pose-carte").hidden = false;
+    $("pose-carte").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("po-date").focus();
+  }
+
+  function fermerPose() {
+    poseMode = null;
+    poseJeu = null;
+    $("pose-form").reset();
+    $("pose-carte").hidden = true;
+  }
+
   function initialiser() {
     LDB.lierOnglets();
-    remplirSelectJeux();
 
     $("btn-nouvel-achat").addEventListener("click", function () {
       fermerCarteAchat();
@@ -129,23 +162,32 @@
       if (LDB.NAS.actif()) LDB.NAS.pousser();
     });
 
+    $("btn-pose-annuler").addEventListener("click", fermerPose);
+
     $("pose-form").addEventListener("submit", function (ev) {
       ev.preventDefault();
-      const jeu = $("po-jeu").value;
-      const poseDate = $("po-poseDate").value;
-      const poseKm = LDB.num($("po-poseKm").value);
-      const retraitDate = $("po-retraitDate").value || "";
-      const retraitKm = LDB.num($("po-retraitKm").value);
-      if (!LDB.JEUX_PNEUS.some(function (j) { return j.id === jeu; })) { statut("Choisissez un jeu de roues.", false); return; }
-      if (!poseDate) { statut("La date de pose est obligatoire.", false); return; }
-      if (poseKm === null || poseKm < 0) { statut("Km à la pose invalide.", false); return; }
-      if (retraitDate && retraitDate < poseDate) { statut("La date de retrait doit être postérieure à la pose.", false); return; }
-      if ((retraitDate && retraitKm === null) || (!retraitDate && retraitKm !== null)) { statut("Renseignez date ET km de retrait, ou aucun des deux.", false); return; }
-      if (retraitDate && retraitKm !== null && retraitKm < poseKm) { statut("Le km au retrait doit être ≥ km à la pose.", false); return; }
-      LDB.Pneus.periodes.enregistrer({ id: LDB.nouvelId(), jeu: jeu, poseDate: poseDate, poseKm: poseKm, retraitDate: retraitDate, retraitKm: retraitKm });
-      $("pose-form").reset();
-      rendre();
-      statut("Période enregistrée", true);
+      if (!poseJeu || !poseMode) return;
+      const date = $("po-date").value;
+      const km = LDB.num($("po-km").value);
+      if (!date) { statutPose("La date est obligatoire.", false); return; }
+      if (km === null || km < 0) { statutPose("Kilométrage invalide.", false); return; }
+      if (poseMode === "pose") {
+        LDB.Pneus.periodes.enregistrer({ id: LDB.nouvelId(), jeu: poseJeu, poseDate: date, poseKm: km, retraitDate: "", retraitKm: null });
+        fermerPose();
+        rendre();
+        statut("Pose enregistrée", true);
+      } else {
+        const courante = LDB.Pneus.periodes.lister()
+          .filter(function (p) { return p.jeu === poseJeu && !p.retraitDate; })
+          .sort(function (a, b) { return String(b.poseDate || "").localeCompare(String(a.poseDate || "")); })[0];
+        if (!courante) { statutPose("Aucune période en cours pour ce jeu.", false); return; }
+        if (date < courante.poseDate) { statutPose("La date de retrait doit être postérieure à la pose.", false); return; }
+        if (km < Number(courante.poseKm)) { statutPose("Le km au retrait doit être ≥ km à la pose.", false); return; }
+        LDB.Pneus.periodes.enregistrer({ id: courante.id, jeu: poseJeu, poseDate: courante.poseDate, poseKm: courante.poseKm, retraitDate: date, retraitKm: km });
+        fermerPose();
+        rendre();
+        statut("Retrait enregistré", true);
+      }
       if (LDB.NAS.actif()) LDB.NAS.pousser();
     });
 
@@ -159,6 +201,10 @@
         }
         return;
       }
+      const btnPose = ev.target.closest("button[data-pose]");
+      if (btnPose) { ouvrirPose(btnPose.getAttribute("data-pose"), "pose"); return; }
+      const btnRetrait = ev.target.closest("button[data-retrait]");
+      if (btnRetrait) { ouvrirPose(btnRetrait.getAttribute("data-retrait"), "retrait"); return; }
       const btnPeriode = ev.target.closest("button[data-periode]");
       if (btnPeriode && confirm("Supprimer cette période ?")) {
         LDB.Pneus.periodes.supprimer(btnPeriode.getAttribute("data-periode"));
