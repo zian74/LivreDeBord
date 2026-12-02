@@ -997,7 +997,7 @@ test("page Données techniques (onglet Cellule) : équipements seuls, calculateu
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v19"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v20"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.includes('fetch(e.request, { cache: "reload" })'), "le SW doit ignorer le cache HTTP (cache: reload) pour toujours servir la version reseau");
   assert.ok(sw.indexOf('fetch(e.request, { cache: "reload" })') > -1 && sw.indexOf('fetch(e.request, { cache: "reload" })') < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
@@ -1137,6 +1137,18 @@ test("page Pneumatique (Utilisation) : bouton Permutation en haut, fenetre perm 
 test("page Pneumatique : periode en cours = jours affiches mais PAS le km", function () {
   const js = fs.readFileSync(path.join(ROOT, "js/pneumatique.js"), "utf8");
   assert.ok(js.includes('p.enCours ? "" : " \u00b7 <strong>" + (p.km !== null ? LDB.fmtKm(p.km)'), "le km d'une periode en cours doit etre masque (jours conserves)");
+});
+
+
+
+test("page TBO : tuile Points de vigilance avant Par annee (entretien en retard + lyres perimees)", function () {
+  const html = fs.readFileSync(path.join(ROOT, "stats.html"), "utf8");
+  assert.ok(html.includes('id="tbo-vigilance"') && html.includes('id="stats-vigilance"'), "tuile Points de vigilance absente");
+  assert.ok(/id="tbo-vigilance"[^>]*hidden/.test(html), "la tuile doit etre masquee au depart");
+  assert.ok(html.indexOf('id="stats-resume"') < html.indexOf('id="tbo-vigilance"') && html.indexOf('id="tbo-vigilance"') < html.indexOf('id="stats-annees"'), "Points de vigilance doit etre entre le TBO et Par annee");
+  const js = fs.readFileSync(path.join(ROOT, "js/stats.js"), "utf8");
+  assert.ok(js.includes("rendreVigilance") && js.includes('e.statut !== "retard"'), "points entretien en retard absents");
+  assert.ok(js.includes("LDB.Gaz.lyres.lire()") && js.includes('"perimee"'), "lyres perimees absentes");
 });
 
 

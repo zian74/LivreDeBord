@@ -44,8 +44,34 @@
     }).join("");
   }
 
+  function rendreVigilance() {
+    const points = [];
+    const entrees = LDB.Entretien.lister();
+    const fiche = LDB.Fiche.lire();
+    const kmActuel = LDB.kmActuel(LDB.Stockage.lister());
+    LDB.TYPES_ENTRETIEN.forEach(function (t) {
+      const e = LDB.prochaineEcheance(t.id, entrees, fiche, kmActuel);
+      if (e.statut !== "retard") return;
+      const echeance = [];
+      if (e.prochaineDate) echeance.push("le " + LDB.fmtDate(e.prochaineDate));
+      if (e.prochaineKm !== null) echeance.push("à " + LDB.fmtKm(e.prochaineKm));
+      points.push(t.label + " — en retard (échéance : " + (echeance.length ? echeance.join(" ou ") : "—") + ")");
+    });
+    const lyres = LDB.Gaz.lyres.lire();
+    [["Lyre 1", lyres.lyre1], ["Lyre 2", lyres.lyre2]].forEach(function (paire) {
+      if (LDB.statutPeremption(paire[1].datePeremption).statut === "perimee") {
+        points.push(paire[0] + " — périmée le " + LDB.fmtDate(paire[1].datePeremption));
+      }
+    });
+    $("tbo-vigilance").hidden = points.length === 0;
+    $("stats-vigilance").innerHTML = points.map(function (p) {
+      return '<li class="hist-ligne"><span>' + LDB.echapper(p) + "</span></li>";
+    }).join("");
+  }
+
   function rendre() {
     const sejours = LDB.Stockage.lister();
+    rendreVigilance();
 
     $("stats-vide").hidden = sejours.length > 0;
     if (!sejours.length) {
