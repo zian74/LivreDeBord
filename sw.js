@@ -1,4 +1,4 @@
-const VERSION = "livredebord-v11";
+const VERSION = "livredebord-v12";
 const COFFRE = [
   "index.html",
   "stats.html",
