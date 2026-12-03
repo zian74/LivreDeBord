@@ -122,33 +122,11 @@
     );
   }
 
-  function statutAchat(msg, ok) {
-    const el = $("achat-statut");
-    if (!el) return;
-    el.textContent = msg;
-    el.className = "nas-statut" + (ok ? " ok" : " ko");
-  }
-
   function initialiser() {
-    const couts = LDB.Couts.lire();
-    $("achat-prix").value = couts.achat === null ? "" : couts.achat;
-    $("achat-form").addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      const prix = $("achat-prix").value === "" ? null : LDB.numPositif($("achat-prix").value);
-      if ($("achat-prix").value !== "" && prix === null) { statutAchat("Prix d'achat invalide.", false); return; }
-      LDB.Couts.ecrire({ achat: prix, fraisUsage: LDB.Couts.lire().fraisUsage });
-      rendre();
-      statutAchat("Prix d'achat enregistré", true);
-      if (LDB.NAS.actif()) LDB.NAS.pousser();
-    });
     rendre();
     if (LDB.NAS.actif()) {
       LDB.NAS.synchroniser().then(function (r) {
-        if (r && r.ok && r.action === "telecharge") {
-          const c = LDB.Couts.lire();
-          $("achat-prix").value = c.achat === null ? "" : c.achat;
-          rendre();
-        }
+        if (r && r.ok && r.action === "telecharge") rendre();
       });
     }
   }

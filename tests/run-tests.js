@@ -997,7 +997,7 @@ test("page Données techniques (onglet Cellule) : équipements seuls, calculateu
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v25"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v26"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.includes('fetch(e.request, { cache: "reload" })'), "le SW doit ignorer le cache HTTP (cache: reload) pour toujours servir la version reseau");
   assert.ok(sw.indexOf('fetch(e.request, { cache: "reload" })') > -1 && sw.indexOf('fetch(e.request, { cache: "reload" })') < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
@@ -1330,14 +1330,28 @@ test("page AdBlue : champ prix total facultatif enregistre en prixTotal", functi
   assert.ok(js.includes("a-prix") && js.includes("prixTotal: prix"), "js/adblue.js ne gere pas le prix du plein");
 });
 
-test("page TBO : saisie du prix d'achat + couts brut/net calcules depuis les frais reels (coutsUsage)", function () {
+test("page TBO : couts brut/net calcules depuis les frais reels (coutsUsage), sans formulaire de prix d'achat (deplace dans Donnees techniques)", function () {
   const html = fs.readFileSync(path.join(ROOT, "stats.html"), "utf8");
-  for (const id of ["achat-form", "achat-prix", "achat-statut"]) {
-    assert.ok(html.includes('id="' + id + '"'), "stats.html manque #" + id);
-  }
+  assert.ok(!html.includes('id="achat-form"') && !html.includes('id="achat-prix"'), "stats.html ne doit plus contenir le formulaire de prix d'achat");
   const js = fs.readFileSync(path.join(ROOT, "js/stats.js"), "utf8");
-  for (const ref of ["LDB.coutsUsage", "LDB.Carburant.lister()", "LDB.Adblue.lister()", "LDB.Depenses.lister()", "LDB.Gaz.recharges.lister()", "calculerCouts", "Coût brut", "Coût net", "achat-form"]) {
+  for (const ref of ["LDB.coutsUsage", "LDB.Carburant.lister()", "LDB.Adblue.lister()", "LDB.Depenses.lister()", "LDB.Gaz.recharges.lister()", "calculerCouts", "Coût brut", "Coût net"]) {
     assert.ok(js.includes(ref), "js/stats.js : reference manquante " + ref);
+  }
+  assert.ok(!js.includes("achat-form"), "js/stats.js ne doit plus gerer le formulaire de prix d'achat");
+});
+
+test("page Donnees techniques (onglet Porteur) : prix d'achat du vehicule apres la section Maintenance, enregistre dans LDB.Couts.achat", function () {
+  const html = fs.readFileSync(path.join(ROOT, "donnees-techniques.html"), "utf8");
+  assert.ok(html.includes('id="prixAchat"'), "donnees-techniques.html manque #prixAchat");
+  const iPorteur = html.indexOf('id="panneau-porteur"');
+  const iMaintenance = html.indexOf("<h3>Maintenance</h3>");
+  const iGarantie = html.indexOf('id="garantieBatterieMoteur"');
+  const iPrix = html.indexOf('id="prixAchat"');
+  const iForm = html.indexOf("</form>");
+  assert.ok(iPorteur > -1 && iPorteur < iMaintenance && iMaintenance < iGarantie && iGarantie < iPrix && iPrix < iForm, "le prix d'achat doit etre dans le formulaire Porteur, apres Maintenance");
+  const js = fs.readFileSync(path.join(ROOT, "js/donnees-techniques.js"), "utf8");
+  for (const ref of ["prixAchat", "LDB.Couts.lire()", "LDB.Couts.ecrire"]) {
+    assert.ok(js.includes(ref), "js/donnees-techniques.js : reference manquante " + ref);
   }
 });
 
