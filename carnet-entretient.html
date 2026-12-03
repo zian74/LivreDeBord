@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#1f6feb">
-  <meta name="description" content="Livre de bord — Carnet d'entretient du fourgon : vidange, contrôle technique, courroie de distribution, étanchéité.">
+  <meta name="description" content="Livre de bord — Carnet d'entretient du fourgon : vidange, contrôle technique, courroie de distribution, étanchéité, dépenses d'entretien/réparation (date, type, coût).">
   <title>Livre de Bord — Carnet d'entretient</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -17,6 +17,12 @@
   </header>
 
   <main class="container">
+    <div class="onglets" role="tablist">
+      <button type="button" role="tab" aria-selected="true" class="active" data-onglet="interventions">Interventions</button>
+      <button type="button" role="tab" aria-selected="false" data-onglet="depenses">Dépenses</button>
+    </div>
+
+    <div class="panneau panneau-groupe" id="panneau-interventions" data-panneau="interventions" role="tabpanel">
     <section class="card" id="entretien-carte" hidden>
       <div class="card-head">
         <h2>Ajouter une intervention</h2>
@@ -51,6 +57,47 @@
       </div>
       <div id="entretien-types" class="liste"></div>
     </section>
+    </div>
+
+    <div class="panneau panneau-groupe" id="panneau-depenses" data-panneau="depenses" role="tabpanel" hidden>
+      <section class="card" id="depense-carte" hidden>
+        <div class="card-head">
+          <h2>Ajouter une dépense</h2>
+          <div class="actions">
+            <span id="depense-statut" class="nas-statut"></span>
+            <button type="submit" form="depense-form" class="btn primaire">Enregistrer</button>
+          </div>
+        </div>
+        <form id="depense-form" class="grid" novalidate>
+          <label class="champ">Date
+            <input type="date" id="d-date" required>
+          </label>
+          <label class="champ">Type
+            <input type="text" id="d-type" maxlength="60" placeholder="Ex. : vidange, pneu, réparation…" required>
+          </label>
+          <label class="champ">Coût (€)
+            <input type="number" id="d-cout" min="0" step="0.01" inputmode="decimal" placeholder="Ex. : 120,50" required>
+          </label>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Dépenses d'entretien / réparation</h2>
+          <div class="actions">
+            <button type="button" class="btn primaire" id="btn-nouvelle-depense">+ Nouvelle dépense</button>
+          </div>
+        </div>
+        <table class="table" id="depenses-table">
+          <thead>
+            <tr><th>Date</th><th>Type</th><th>Coût</th><th></th></tr>
+          </thead>
+          <tbody id="depenses-body"></tbody>
+        </table>
+        <p id="depenses-vide" class="vide" hidden>Aucune dépense enregistrée.</p>
+        <p class="note">Total des dépenses : <strong id="depenses-total">—</strong></p>
+      </section>
+    </div>
   </main>
 
   <script src="js/model.js"></script>

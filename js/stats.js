@@ -84,8 +84,8 @@
 
     const a = LDB.aggreger(sejours);
     const couts = LDB.Couts.lire();
-    const coutsDefnis = couts.achat !== null || couts.fraisUsage !== null;
-    const cj = LDB.calculerCouts(couts.achat, couts.fraisUsage, a.dureeTotale);
+    const usage = LDB.coutsUsage(LDB.Carburant.lister(), LDB.Adblue.lister(), LDB.Depenses.lister(), LDB.Gaz.recharges.lister());
+    const cj = LDB.calculerCouts(couts.achat, usage.total, a.dureeTotale);
 
     const kmSous = (a.kmParSejour !== null ? LDB.fmtKm(Math.round(a.kmParSejour)) + "/séjour" : "—") +
       " · " + (a.kmParMois !== null ? LDB.fmtKm(Math.round(a.kmParMois)) + "/mois" : "—") +
@@ -98,10 +98,10 @@
       carte("Nuits passées", LDB.fmtNuits(a.nuitsTotal), a.nb ? "moy. " + (a.nuitsTotal / a.nb).toFixed(1) + " / séjour" : "") +
       carte("Utilisation", a.joursParMois !== null ? a.joursParMois.toFixed(1) + " j/mois · " + a.joursParAn.toFixed(1) + " j/an" : "—",
         a.periode ? "période couverte : " + a.periode.mois + " mois (" + LDB.fmtDate(a.periode.debut) + " → " + LDB.fmtDate(a.periode.fin) + ")" : "", true) +
-      carte("Coût brut / jour d'utilisation", coutsDefnis ? LDB.fmtEuros(cj.brutParJour) : "—",
-        coutsDefnis ? "achat " + LDB.fmtEuros(couts.achat) + " + frais d'usage " + LDB.fmtEuros(couts.fraisUsage) : "à définir : achat + frais d'usage") +
-      carte("Coût net / jour d'utilisation", coutsDefnis ? LDB.fmtEuros(cj.netParJour) : "—",
-        coutsDefnis ? "frais d'usage seuls : " + LDB.fmtEuros(couts.fraisUsage) : "à définir : frais d'usage");
+      carte("Coût brut / jour d'utilisation", LDB.fmtEuros(cj.brutParJour),
+        "achat " + LDB.fmtEuros(couts.achat) + " + frais d'usage " + LDB.fmtEuros(usage.total) + " sur " + LDB.fmtDuree(a.dureeTotale)) +
+      carte("Coût net / jour d'utilisation", LDB.fmtEuros(cj.netParJour),
+        "gazoil " + LDB.fmtEuros(usage.gasoil) + " · AdBlue " + LDB.fmtEuros(usage.adblue) + " · entretien " + LDB.fmtEuros(usage.depenses) + " · gaz " + LDB.fmtEuros(usage.gaz));
 
     $("stats-annees").innerHTML = barres(
       regrouper(sejours, function (s) { return String(s.dateDebut || "").slice(0, 4) || "Inconnue"; }),
@@ -122,5 +122,36 @@
     );
   }
 
-  document.addEventListener("DOMContentLoaded", rendre);
+  function statutAchat(msg, ok) {
+    const el = $("achat-statut");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "nas-statut" + (ok ? " ok" : " ko");
+  }
+
+  function initialiser() {
+    const couts = LDB.Couts.lire();
+    $("achat-prix").value = couts.achat === null ? "" : couts.achat;
+    $("achat-form").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      const prix = $("achat-prix").value === "" ? null : LDB.numPositif($("achat-prix").value);
+      if ($("achat-prix").value !== "" && prix === null) { statutAchat("Prix d'achat invalide.", false); return; }
+      LDB.Couts.ecrire({ achat: prix, fraisUsage: LDB.Couts.lire().fraisUsage });
+      rendre();
+      statutAchat("Prix d'achat enregistré", true);
+      if (LDB.NAS.actif()) LDB.NAS.pousser();
+    });
+    rendre();
+    if (LDB.NAS.actif()) {
+      LDB.NAS.synchroniser().then(function (r) {
+        if (r && r.ok && r.action === "telecharge") {
+          const c = LDB.Couts.lire();
+          $("achat-prix").value = c.achat === null ? "" : c.achat;
+          rendre();
+        }
+      });
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", initialiser);
 })();

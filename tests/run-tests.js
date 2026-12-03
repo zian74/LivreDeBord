@@ -92,7 +92,7 @@ test("export JSON v7 puis reimport : sejours + fiche + couts + entretien + carbu
   LDB.Entretien.remplacerTout([{ id: "e1", type: "vidange", date: "2024-01-10", km: 50000, note: "5W30" }]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
   assert.strictEqual(exporte.application, "LivreDeBord");
-  assert.strictEqual(exporte.version, 8);
+  assert.strictEqual(exporte.version, 9);
   assert.ok(exporte.exporteLe);
   assert.strictEqual(exporte.sejours.length, 1);
   assert.strictEqual(exporte.fiche.immatriculation, "AB-123-CD");
@@ -372,7 +372,7 @@ test("NAS : apres modif locale de la fiche, synchroniser pousse (ne ecrase pas)"
   const r = await LDB.NAS.synchroniser();
   assert.ok(r.ok && r.action === "envoye", "la modif locale de la fiche doit partir en push");
   assert.deepStrictEqual(appels, ["GET", "PUT"]);
-  assert.strictEqual(bodyPut.version, 8);
+  assert.strictEqual(bodyPut.version, 9);
   assert.strictEqual(bodyPut.fiche.immatriculation, "NOUVEAU");
   assert.strictEqual(LDB.Fiche.lire().immatriculation, "NOUVEAU");
 });
@@ -653,7 +653,7 @@ test("export v7 : blocs gaz (lyres + recharges) presents ; reimport les applique
   LDB.Pneus.achats.remplacerTout([{ id: "pa1", date: "2025-03-01", marque: "Michelin", modele: "Agilis", dimension: "225/75 R16C", charge: "121", vitesse: "R", prix: 520 }]);
   LDB.Pneus.periodes.remplacerTout([{ id: "p1", jeu: "ete", poseDate: "2025-03-01", poseKm: 10000, retraitDate: "2025-11-01", retraitKm: 12000 }]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
-  assert.strictEqual(exporte.version, 8);
+  assert.strictEqual(exporte.version, 9);
   assert.strictEqual(exporte.gazLyres.lyre1.datePeremption, "2027-05-01");
   assert.strictEqual(exporte.gazRecharges.length, 1);
   assert.strictEqual(exporte.carburant.length, 1);
@@ -712,7 +712,7 @@ test("export v7 : blocs carburant/adblue/pneus presents ; reimport les applique"
   LDB.Pneus.achats.remplacerTout([{ id: "pa1", date: "2025-03-01", marque: "Michelin", modele: "Agilis", dimension: "225/75 R16C", charge: "121", vitesse: "R", prix: 520 }]);
   LDB.Pneus.periodes.remplacerTout([{ id: "p1", jeu: "ete", poseDate: "2025-03-01", poseKm: 10000, retraitDate: "2025-11-01", retraitKm: 12000 }]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
-  assert.strictEqual(exporte.version, 8);
+  assert.strictEqual(exporte.version, 9);
   assert.strictEqual(exporte.carburant.length, 1);
   assert.strictEqual(exporte.adblue.length, 1);
   assert.strictEqual(exporte.pneusAchats[0].marque, "Michelin");
@@ -795,7 +795,7 @@ test("export v7 inclut elecConfig/elecEquipements ; reimport les applique ; v5 p
   LDB.Elec.equipements.remplacerTout([{ id: "e1", nom: "Frigo", actif: true, quantite: 1, puissanceW: 120, tempsH: 2 }]);
   LDB.Carburant.remplacerTout([{ id: "c1", date: "2025-01-10", litres: 40, prixTotal: 60, km: 10000 }]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
-  assert.strictEqual(exporte.version, 8);
+  assert.strictEqual(exporte.version, 9);
   assert.strictEqual(exporte.elecConfig.capaciteAh, 100);
   assert.strictEqual(exporte.elecEquipements.length, 1);
   LDB.Elec.config.ecrire({ capaciteAh: null });
@@ -952,7 +952,7 @@ test("export v7 inclut celluleEquipements/celluleConsoGaz + niveauPct des lyres 
   LDB.Cellule.consoGaz.remplacerTout([{ id: "g1", nom: "Chauffage", consoGrH: 250, heuresParJour: 4 }]);
   LDB.Gaz.lyres.ecrire({ lyre1: { datePeremption: "2027-05-01", niveauPct: 45 }, lyre2: { niveauPct: 80 } });
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
-  assert.strictEqual(exporte.version, 8);
+  assert.strictEqual(exporte.version, 9);
   assert.strictEqual(exporte.celluleEquipements.length, 1);
   assert.strictEqual(exporte.celluleEquipements[0].marque, "Dometic");
   assert.strictEqual(exporte.celluleConsoGaz[0].consoGrH, 250);
@@ -997,7 +997,7 @@ test("page Données techniques (onglet Cellule) : équipements seuls, calculateu
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v24"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v25"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.includes('fetch(e.request, { cache: "reload" })'), "le SW doit ignorer le cache HTTP (cache: reload) pour toujours servir la version reseau");
   assert.ok(sw.indexOf('fetch(e.request, { cache: "reload" })') > -1 && sw.indexOf('fetch(e.request, { cache: "reload" })') < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
@@ -1179,7 +1179,7 @@ test("calculCharge : poids total = qte x poids unit, hors/compris PVOM, poids ve
 test("export v8 inclut chargeLignes ; reimport les applique ; v7 preserve les lignes locales", function () {
   LDB.Charge.lignes.remplacerTout([{ id: "l1", equipement: "batterie-aux", quantite: 2, comprisPvom: true, poidsUnitaire: 25 }]);
   const exporte = JSON.parse(LDB.Stockage.exporterJSON());
-  assert.strictEqual(exporte.version, 8);
+  assert.strictEqual(exporte.version, 9);
   assert.strictEqual(exporte.chargeLignes.length, 1);
   assert.strictEqual(exporte.chargeLignes[0].equipement, "batterie-aux");
   LDB.Charge.lignes.remplacerTout([]);
@@ -1234,6 +1234,112 @@ test("page Sejours : formulaire en 2 colonnes des 640px (sauts de ligne nom / st
   assert.ok(/id="sejour-form"[\s\S]*?<div class="grid">/.test(html), "la grille .grid doit etre DANS le formulaire #sejour-form");
 });
 
+
+test("Depenses : CRUD + nettoyage (date non string -> '', type tronque, cout invalide -> null) + marqueur synchro", function () {
+  LDB.Stockage.marquer("2020-01-01T00:00:00.000Z");
+  LDB.Depenses.remplacerTout([]);
+  LDB.Depenses.enregistrer({ id: "d1", date: "2025-04-12", type: " Vidange ", cout: "120.50" });
+  assert.ok(LDB.Stockage.dernierSyncLocal() > "2020-01-01T00:00:00.000Z", "Depenses doit marquer la synchro");
+  let d = LDB.Depenses.lister().find(function (x) { return x.id === "d1"; });
+  assert.strictEqual(d.date, "2025-04-12");
+  assert.strictEqual(d.type, "Vidange");
+  assert.strictEqual(d.cout, 120.5);
+  LDB.Depenses.enregistrer({ id: "d2", date: 42, type: null, cout: -5 });
+  d = LDB.Depenses.lister().find(function (x) { return x.id === "d2"; });
+  assert.strictEqual(d.date, "");
+  assert.strictEqual(d.type, "");
+  assert.strictEqual(d.cout, null);
+  LDB.Depenses.supprimer("d1");
+  assert.strictEqual(LDB.Depenses.lister().length, 1);
+});
+
+test("export v9 inclut depenses + prix des recharges gaz + prixTotal AdBlue ; reimport applique ; v8 preserve les depenses locales", function () {
+  LDB.Depenses.remplacerTout([{ id: "d1", date: "2025-04-12", type: "Pneu", cout: 300 }]);
+  LDB.Gaz.recharges.remplacerTout([{ id: "g1", numero: "1", bouteille: "1", dateMiseEnService: "2025-02-01", prix: 35 }]);
+  LDB.Adblue.remplacerTout([{ id: "a1", date: "2025-01-05", litres: 10, prixTotal: 12, km: 10000 }]);
+  const exporte = JSON.parse(LDB.Stockage.exporterJSON());
+  assert.strictEqual(exporte.version, 9);
+  assert.strictEqual(exporte.depenses.length, 1);
+  assert.strictEqual(exporte.depenses[0].cout, 300);
+  assert.strictEqual(exporte.gazRecharges[0].prix, 35);
+  assert.strictEqual(exporte.adblue[0].prixTotal, 12);
+  LDB.Depenses.remplacerTout([]);
+  LDB.Gaz.recharges.remplacerTout([]);
+  LDB.Adblue.remplacerTout([]);
+  LDB.Stockage.importerJSON(JSON.stringify(exporte));
+  assert.strictEqual(LDB.Depenses.lister()[0].type, "Pneu");
+  assert.strictEqual(LDB.Gaz.recharges.lister()[0].prix, 35);
+  assert.strictEqual(LDB.Adblue.lister()[0].prixTotal, 12);
+  const v8 = JSON.parse(JSON.stringify(exporte));
+  delete v8.depenses;
+  LDB.Depenses.remplacerTout([{ id: "loc", date: "2025-05-01", type: "Reparation", cout: 80 }]);
+  LDB.Stockage.importerJSON(JSON.stringify(v8));
+  assert.strictEqual(LDB.Depenses.lister()[0].id, "loc", "import v8 ne doit pas ecraser les depenses locales");
+});
+
+test("coutsUsage : totaux gazoil, AdBlue, depenses entretien, recharges gaz et total", function () {
+  const u = LDB.coutsUsage(
+    [{ prixTotal: 60 }, { prixTotal: 70 }, { prixTotal: null }],
+    [{ prixTotal: 12 }, { prixTotal: null }],
+    [{ cout: 300 }, { cout: null }],
+    [{ prix: 35 }, { prix: null }]
+  );
+  assert.strictEqual(u.gazoil, 130);
+  assert.strictEqual(u.adblue, 12);
+  assert.strictEqual(u.depenses, 300);
+  assert.strictEqual(u.gaz, 35);
+  assert.strictEqual(u.total, 477);
+  assert.deepStrictEqual(LDB.coutsUsage([], [], [], []), { gazoil: 0, adblue: 0, depenses: 0, gaz: 0, total: 0 });
+  assert.deepStrictEqual(LDB.coutsUsage(null, null, null, null), { gazoil: 0, adblue: 0, depenses: 0, gaz: 0, total: 0 });
+});
+
+test("couts par jour avec frais reels : brut = (achat + gazoil + adblue + depenses + gaz) / jours, net = frais / jours", function () {
+  const u = LDB.coutsUsage([{ prixTotal: 500 }], [{ prixTotal: 20 }], [{ cout: 180 }], [{ prix: 35 }]);
+  const c = LDB.calculerCouts(67950, u.total, 26);
+  assert.ok(Math.abs(c.brutParJour - (67950 + 735) / 26) < 1e-9);
+  assert.ok(Math.abs(c.netParJour - 735 / 26) < 1e-9);
+});
+
+test("page Carnet d'entretient : onglets Interventions/Depenses, tuile depense (date, type, cout) masquee, tableau + total", function () {
+  const html = fs.readFileSync(path.join(ROOT, "carnet-entretient.html"), "utf8");
+  assert.ok(html.includes('data-onglet="interventions"') && html.includes('data-onglet="depenses"'), "onglets absents");
+  assert.ok(html.includes('id="panneau-interventions" data-panneau="interventions"') && html.includes('id="panneau-depenses" data-panneau="depenses"'), "panneaux absents");
+  assert.ok(/id="panneau-depenses"[^>]*hidden/.test(html), "le panneau Depenses doit etre masque au depart");
+  for (const id of ["depense-carte", "depense-form", "d-date", "d-type", "d-cout", "depense-statut", "btn-nouvelle-depense", "depenses-table", "depenses-body", "depenses-vide", "depenses-total"]) {
+    assert.ok(html.includes('id="' + id + '"'), "carnet-entretient.html manque #" + id);
+  }
+  assert.ok(/id="depense-carte"[^>]*hidden/.test(html), "la tuile de saisie depense doit etre masquee au depart");
+  assert.ok(html.indexOf('id="panneau-interventions"') < html.indexOf('id="entretien-carte"'), "les interventions restent dans le 1er onglet");
+  const js = fs.readFileSync(path.join(ROOT, "js/carnet-entretient.js"), "utf8");
+  for (const ref of ["LDB.lierOnglets()", "LDB.Depenses.enregistrer", "LDB.Depenses.supprimer", "rendreDepenses", "btn-nouvelle-depense"]) {
+    assert.ok(js.includes(ref), "js/carnet-entretient.js : reference manquante " + ref);
+  }
+});
+
+test("page Gaz : champ prix de la recharge + prix enregistre et affiche", function () {
+  const html = fs.readFileSync(path.join(ROOT, "gaz.html"), "utf8");
+  assert.ok(html.includes('id="r-prix"'), "gaz.html manque #r-prix");
+  const js = fs.readFileSync(path.join(ROOT, "js/gaz.js"), "utf8");
+  assert.ok(js.includes("r-prix") && js.includes("prix: prix"), "js/gaz.js ne gere pas le prix de la recharge");
+});
+
+test("page AdBlue : champ prix total facultatif enregistre en prixTotal", function () {
+  const html = fs.readFileSync(path.join(ROOT, "adblue.html"), "utf8");
+  assert.ok(html.includes('id="a-prix"'), "adblue.html manque #a-prix");
+  const js = fs.readFileSync(path.join(ROOT, "js/adblue.js"), "utf8");
+  assert.ok(js.includes("a-prix") && js.includes("prixTotal: prix"), "js/adblue.js ne gere pas le prix du plein");
+});
+
+test("page TBO : saisie du prix d'achat + couts brut/net calcules depuis les frais reels (coutsUsage)", function () {
+  const html = fs.readFileSync(path.join(ROOT, "stats.html"), "utf8");
+  for (const id of ["achat-form", "achat-prix", "achat-statut"]) {
+    assert.ok(html.includes('id="' + id + '"'), "stats.html manque #" + id);
+  }
+  const js = fs.readFileSync(path.join(ROOT, "js/stats.js"), "utf8");
+  for (const ref of ["LDB.coutsUsage", "LDB.Carburant.lister()", "LDB.Adblue.lister()", "LDB.Depenses.lister()", "LDB.Gaz.recharges.lister()", "calculerCouts", "Coût brut", "Coût net", "achat-form"]) {
+    assert.ok(js.includes(ref), "js/stats.js : reference manquante " + ref);
+  }
+});
 
 (async function () {
   let echoues = 0;

@@ -49,6 +49,7 @@
         "<td>Bouteille " + LDB.echapper(r.bouteille || "1") + "</td>" +
         "<td>" + LDB.fmtDate(r.dateMiseEnService) + "</td>" +
         "<td>" + (age !== null && age >= 0 ? age + " j" : "—") + "</td>" +
+        "<td>" + LDB.fmtEuros(r.prix) + "</td>" +
         '<td><button type="button" class="btn petit danger icone" data-id="' + LDB.echapper(r.id) + '" title="Supprimer" aria-label="Supprimer">' + LDB.ICONE_POUBELLE + "</button></td>";
       body.appendChild(tr);
     });
@@ -182,9 +183,11 @@
       ev.preventDefault();
       const date = $("r-date").value;
       if (!date) { statut("La date de mise en service est obligatoire.", false); return; }
+      const prix = $("r-prix").value === "" ? null : LDB.numPositif($("r-prix").value);
+      if ($("r-prix").value !== "" && prix === null) { statut("Le prix de la recharge est invalide.", false); return; }
       const bouteille = $("r-bouteille").value === "2" ? "2" : "1";
       const numero = LDB.prochainNumeroRecharge(LDB.Gaz.recharges.lister());
-      LDB.Gaz.recharges.enregistrer({ id: LDB.nouvelId(), numero: numero, bouteille: bouteille, dateMiseEnService: date });
+      LDB.Gaz.recharges.enregistrer({ id: LDB.nouvelId(), numero: numero, bouteille: bouteille, dateMiseEnService: date, prix: prix });
       const l = LDB.Gaz.lyres.lire();
       const maj = {
         lyre1: { datePeremption: l.lyre1.datePeremption, note: l.lyre1.note, niveauPct: l.lyre1.niveauPct },

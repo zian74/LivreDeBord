@@ -50,7 +50,8 @@
       el.innerHTML =
         '<div class="sejour-titre"><h3>' + LDB.fmtDate(e.date) + "</h3>" +
         '<span class="badge">' + fmtL(e.litres) + "</span>" +
-        '<span class="badge meteo">' + LDB.fmtKm(e.km) + "</span></div>" +
+        '<span class="badge meteo">' + LDB.fmtKm(e.km) + "</span>" +
+        (e.prixTotal !== null ? '<span class="badge">' + LDB.fmtEuros(e.prixTotal) + "</span>" : "") + "</div>" +
         '<dl class="sejour-chiffres">' +
           "<div><dt>Km depuis ce plein</dt><dd>" + (stats.kmParEntree[e.id] !== null && stats.kmParEntree[e.id] !== undefined ? LDB.fmtKm(stats.kmParEntree[e.id]) : "—") + "</dd></div>" +
         "</dl>" +
@@ -80,11 +81,13 @@
       ev.preventDefault();
       const date = $("a-date").value;
       const litres = LDB.num($("a-litres").value);
+      const prix = $("a-prix").value === "" ? null : LDB.numPositif($("a-prix").value);
       const km = LDB.num($("a-km").value);
       if (!date) { statut("La date est obligatoire.", false); return; }
       if (litres === null || litres <= 0) { statut("Quantité en L invalide.", false); return; }
+      if ($("a-prix").value !== "" && prix === null) { statut("Le prix total est invalide.", false); return; }
       if (km === null || km < 0) { statut("Kilométrage invalide.", false); return; }
-      LDB.Adblue.enregistrer({ id: LDB.nouvelId(), date: date, litres: litres, km: km });
+      LDB.Adblue.enregistrer({ id: LDB.nouvelId(), date: date, litres: litres, prixTotal: prix, km: km });
       fermerCarte();
       rendre();
       statut("Plein enregistré", true);

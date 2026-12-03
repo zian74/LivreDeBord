@@ -106,12 +106,13 @@ LDB.Stockage = (function () {
       return JSON.stringify(
         {
           application: "LivreDeBord",
-          version: 8,
+          version: 9,
           exporteLe: new Date().toISOString(),
           sejours: lireTout(),
           fiche: LDB.Fiche ? LDB.Fiche.lire() : {},
           couts: LDB.Couts ? LDB.Couts.lire() : { achat: null, fraisUsage: null },
           entretien: LDB.Entretien ? LDB.Entretien.lister() : [],
+          depenses: LDB.Depenses ? LDB.Depenses.lister() : [],
           carburant: LDB.Carburant ? LDB.Carburant.lister() : [],
           adblue: LDB.Adblue ? LDB.Adblue.lister() : [],
           pneusAchats: LDB.Pneus ? LDB.Pneus.achats.lister() : [],
@@ -140,6 +141,7 @@ LDB.Stockage = (function () {
         if (data.fiche && typeof data.fiche === "object") LDB.Fiche.ecrire(data.fiche);
         if (data.couts && typeof data.couts === "object") LDB.Couts.ecrire(data.couts);
         if (Array.isArray(data.entretien)) LDB.Entretien.remplacerTout(data.entretien);
+        if (Array.isArray(data.depenses)) LDB.Depenses.remplacerTout(data.depenses);
         if (Array.isArray(data.carburant)) LDB.Carburant.remplacerTout(data.carburant);
         if (Array.isArray(data.adblue)) LDB.Adblue.remplacerTout(data.adblue);
         if (Array.isArray(data.pneusAchats)) LDB.Pneus.achats.remplacerTout(data.pneusAchats);
@@ -272,6 +274,15 @@ LDB.Entretien = (function () {
   };
 })();
 
+LDB.Depenses = moduleListe("livredebord.depenses.v1", function (e) {
+  return {
+    id: String((e && e.id) || LDB.nouvelId()),
+    date: e && typeof e.date === "string" ? e.date : "",
+    type: e && e.type !== null && e.type !== undefined ? String(e.type).trim() : "",
+    cout: LDB.numPositif(e && e.cout)
+  };
+});
+
 LDB.Carburant = moduleListe("livredebord.carburant.v1", function (e) {
   return {
     id: String((e && e.id) || LDB.nouvelId()),
@@ -287,6 +298,7 @@ LDB.Adblue = moduleListe("livredebord.adblue.v1", function (e) {
     id: String((e && e.id) || LDB.nouvelId()),
     date: e && typeof e.date === "string" ? e.date : "",
     litres: LDB.numPositif(e && e.litres),
+    prixTotal: LDB.numPositif(e && e.prixTotal),
     km: LDB.numPositif(e && e.km)
   };
 });
@@ -349,7 +361,8 @@ LDB.Gaz = {
       id: String((e && e.id) || LDB.nouvelId()),
       numero: e && e.numero !== null && e.numero !== undefined ? String(e.numero).trim() : "",
       bouteille: e && String(e.bouteille) === "2" ? "2" : "1",
-      dateMiseEnService: e && typeof e.dateMiseEnService === "string" ? e.dateMiseEnService : ""
+      dateMiseEnService: e && typeof e.dateMiseEnService === "string" ? e.dateMiseEnService : "",
+      prix: LDB.numPositif(e && e.prix)
     };
   })
 };
@@ -496,6 +509,7 @@ LDB.NAS = (function () {
       if (donnees.fiche && typeof donnees.fiche === "object") LDB.Fiche.ecrire(donnees.fiche);
       if (donnees.couts && typeof donnees.couts === "object") LDB.Couts.ecrire(donnees.couts);
       if (Array.isArray(donnees.entretien)) LDB.Entretien.remplacerTout(donnees.entretien);
+      if (Array.isArray(donnees.depenses)) LDB.Depenses.remplacerTout(donnees.depenses);
       if (Array.isArray(donnees.carburant)) LDB.Carburant.remplacerTout(donnees.carburant);
       if (Array.isArray(donnees.adblue)) LDB.Adblue.remplacerTout(donnees.adblue);
       if (Array.isArray(donnees.pneusAchats)) LDB.Pneus.achats.remplacerTout(donnees.pneusAchats);

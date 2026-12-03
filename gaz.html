@@ -55,6 +55,9 @@
           <label class="champ">Date de mise en service
             <input type="date" id="r-date" required>
           </label>
+          <label class="champ">Prix de la recharge (€)
+            <input type="number" id="r-prix" min="0" step="0.01" inputmode="decimal" placeholder="Ex. : 35">
+          </label>
           <p class="note">Le numéro de bouteille est attribué automatiquement (incrémenté à chaque recharge). La recharge remet la capacité restante de la bouteille concernée à 100 %.</p>
           <div class="actions">
             <button type="submit" class="btn primaire">Enregistrer</button>
@@ -72,7 +75,7 @@
         </div>
         <table class="table" id="recharges-table">
           <thead>
-            <tr><th>Numéro</th><th>Bouteille</th><th>Mise en service</th><th>Âge</th><th></th></tr>
+            <tr><th>Numéro</th><th>Bouteille</th><th>Mise en service</th><th>Âge</th><th>Prix</th><th></th></tr>
           </thead>
           <tbody id="recharges-body"></tbody>
         </table>
