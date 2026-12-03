@@ -23,7 +23,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 ├── index.html                  Page « Séjours » : liste + carte « Nouveau séjour » (bouton, masquée au chargement)
 ├── stats.html                  Page « Tableau de bord » : statistiques
 ├── parametres.html             Page « Paramètres » : statut NAS, Synchroniser, configuration WebDAV + export/import JSON de toutes les données
-├── donnees-techniques.html     Page « Données techniques » : onglets Porteur (fiche du fourgon : immatriculation, châssis, dimensions, poids, huile/batterie…) et Cellule (équipements de la cellule)
+├── donnees-techniques.html     Page « Données techniques » : onglets Porteur (fiche du fourgon : immatriculation, châssis, dimensions, poids, huile/batterie…, prix d'achat) et Cellule (équipements de la cellule)
 ├── autonomie-electrique.html   Page « Calculateur d'autonomie électrique » : batterie Ah, équipements cochables, conso Ah/j et autonomie j/h
 ├── carnet-entretient.html      Page « Carnet d'entretient » : onglets Interventions (vidange, CT, courroie, étanchéité : historique + prochaine échéance) et Dépenses (date, type, coût)
 ├── carburant.html              Page « Carburant » : pleins (date, L, prix, km), €/L, L/100km, stats par année

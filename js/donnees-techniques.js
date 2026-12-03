@@ -203,10 +203,15 @@
   function initialiser() {
     LDB.lierOnglets();
     remplir(LDB.Fiche.lire());
+    const achat = LDB.Couts.lire().achat;
+    $("prixAchat").value = achat === null ? "" : achat;
     ["ptac", "pvom"].forEach(function (id) { $(id).addEventListener("input", majChargeUtile); });
     $("fiche-form").addEventListener("submit", function (ev) {
       ev.preventDefault();
+      const prixAchat = $("prixAchat").value === "" ? null : LDB.numPositif($("prixAchat").value);
+      if ($("prixAchat").value !== "" && prixAchat === null) { statut("Le prix d'achat est invalide.", false); return; }
       LDB.Fiche.ecrire(lireForm());
+      LDB.Couts.ecrire({ achat: prixAchat, fraisUsage: LDB.Couts.lire().fraisUsage });
       statut("Fiche enregistrée", true);
       if (LDB.NAS.actif()) LDB.NAS.pousser();
     });
