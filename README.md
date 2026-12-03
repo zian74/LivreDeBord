@@ -97,9 +97,10 @@ La 1ère mise en circulation est lue dans la fiche « Données techniques » ; l
 
 ### Mise en place côté NAS (MyCloudEX2Ultra)
 
-1. Tableau de bord du NAS → réglages réseau → activer le service **WebDAV**.
-2. Créer un partage dédié (ex. `LivreDeBord`) et un **compte utilisateur dédié** n'ayant accès qu'à ce partage.
-3. Noter l'URL WebDAV du fichier, par ex. `https://192.168.1.50:8443/LivreDeBord/livre-de-bord.json` (adapter IP/port/partage à votre configuration ; le dossier doit exister, le fichier sera créé au premier envoi).
+> **My Cloud OS 5** : WD a retiré le service WebDAV du tableau de bord (les ports historiques 8080/4443 ne sont valables que sous OS 3). Sous OS 5, il faut réactiver les modules `mod_dav` d'Apache en SSH : charger `mod_dav`/`mod_dav_fs`, puis ajouter sur le partage un bloc `<Directory>` avec `DAV On`, une authentification Basic (`htpasswd`) et les en-têtes CORS (`Header always set Access-Control-Allow-Origin "*"`, `...-Methods "GET, PUT, OPTIONS, DELETE"`, `...-Headers "Authorization, Content-Type"`, avec `OPTIONS` exempté d'auth via `<LimitExcept OPTIONS>`). Le partage est alors servi par le serveur Web principal, en HTTP sur le **port 80**.
+
+1. Créer un partage dédié (ex. `LivreDeBord`) et un **compte utilisateur dédié** n'ayant accès qu'à ce partage.
+2. Noter l'URL WebDAV du fichier, par ex. `http://192.168.1.50/LivreDeBord/livre-de-bord.json` (adapter IP/port/partage à votre configuration ; le dossier doit exister, le fichier sera créé au premier envoi).
 
 ### Configuration dans l'appli
 
@@ -107,6 +108,6 @@ Page **Séjours** → bouton **NAS…** → renseigner l'URL, l'utilisateur, le 
 
 - Les identifiants sont stockés **uniquement** dans le `localStorage` du navigateur (clé `livredebord.nas.config.v1`) : ils ne sont jamais écrits dans le dépôt.
 - Certificat auto-signé du NAS : ouvrez d'abord l'URL WebDAV dans le navigateur et acceptez le certificat, sinon le navigateur refusera les appels `fetch`.
-- CORS : si le NAS ne renvoie pas les en-têtes CORS, la synchro depuis `zian74.github.io` sera bloquée par le navigateur. Solutions : servir l'appli directement depuis le NAS (même origine), ou garder l'export/import JSON manuel via l'interface du NAS.
+- CORS / contenu mixte : depuis `zian74.github.io` (HTTPS), le navigateur bloque à la fois l'absence d'en-têtes CORS et toute URL en `http://` (contenu mixte). Solutions : servir l'appli en local en HTTP (ex. `python -m http.server 8000` dans le dossier du dépôt, puis `http://localhost:8000`), ou utiliser une URL NAS en `https://` (port 443) après avoir accepté le certificat auto-signé ; dans les deux cas le NAS doit renvoyer `Access-Control-Allow-Origin: *`. À défaut, garder l'export/import JSON manuel via l'interface du NAS.
 - Multi-appareils : ouvrez l'appli sur chaque appareil (téléphone, tablette, PC) et laissez la synchro récupérer le fichier le plus récent.
 
