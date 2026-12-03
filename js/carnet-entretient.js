@@ -10,6 +10,44 @@
     el.className = "nas-statut" + (ok ? " ok" : " ko");
   }
 
+  function statutDepense(msg, ok) {
+    const el = $("depense-statut");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "nas-statut" + (ok ? " ok" : " ko");
+  }
+
+  function rendreDepenses() {
+    const depenses = LDB.Depenses.lister().slice().sort(function (a, b) {
+      return String(b.date || "").localeCompare(String(a.date || ""));
+    });
+    $("depenses-vide").hidden = depenses.length > 0;
+    const total = depenses.reduce(function (acc, d) { return acc + (Number(d.cout) || 0); }, 0);
+    $("depenses-total").textContent = LDB.fmtEuros(total);
+    const body = $("depenses-body");
+    body.innerHTML = "";
+    depenses.forEach(function (d) {
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        "<td>" + LDB.fmtDate(d.date) + "</td>" +
+        "<td>" + LDB.echapper(d.type || "—") + "</td>" +
+        "<td>" + LDB.fmtEuros(d.cout) + "</td>" +
+        '<td><button type="button" class="btn petit danger icone" data-id="' + LDB.echapper(d.id) + '" title="Supprimer" aria-label="Supprimer">' + LDB.ICONE_POUBELLE + "</button></td>";
+      body.appendChild(tr);
+    });
+  }
+
+  function ouvrirCarteDepense() {
+    $("depense-carte").hidden = false;
+    $("depense-carte").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("d-date").focus();
+  }
+
+  function fermerCarteDepense() {
+    $("depense-form").reset();
+    $("depense-carte").hidden = true;
+  }
+
   function remplirSelect() {
     $("e-type").innerHTML = '<option value="">— Choisir —</option>' + LDB.TYPES_ENTRETIEN.map(function (t) {
       return '<option value="' + t.id + '">' + LDB.echapper(t.label) + "</option>";
@@ -47,6 +85,7 @@
   }
 
   function rendre() {
+    rendreDepenses();
     const entrees = LDB.Entretien.lister();
     const fiche = LDB.Fiche.lire();
     const kmActuel = LDB.kmActuel(LDB.Stockage.lister());
@@ -75,11 +114,42 @@
   }
 
   function initialiser() {
+    LDB.lierOnglets();
     remplirSelect();
 
     $("btn-nouvelle").addEventListener("click", function () {
       fermerCarte();
       ouvrirCarte();
+    });
+
+    $("btn-nouvelle-depense").addEventListener("click", function () {
+      fermerCarteDepense();
+      ouvrirCarteDepense();
+    });
+
+    $("depense-form").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      const date = $("d-date").value;
+      const type = $("d-type").value.trim();
+      const cout = LDB.numPositif($("d-cout").value);
+      if (!date) { statutDepense("La date est obligatoire.", false); return; }
+      if (!type) { statutDepense("Le type de dépense est obligatoire.", false); return; }
+      if (cout === null) { statutDepense("Le coût doit être un nombre positif.", false); return; }
+      LDB.Depenses.enregistrer({ id: LDB.nouvelId(), date: date, type: type, cout: cout });
+      fermerCarteDepense();
+      rendreDepenses();
+      statutDepense("Dépense enregistrée", true);
+      if (LDB.NAS.actif()) LDB.NAS.pousser();
+    });
+
+    $("depenses-body").addEventListener("click", function (ev) {
+      const btn = ev.target.closest("button[data-id]");
+      if (!btn) return;
+      if (confirm("Supprimer cette dépense ?")) {
+        LDB.Depenses.supprimer(btn.getAttribute("data-id"));
+        rendreDepenses();
+        if (LDB.NAS.actif()) LDB.NAS.pousser();
+      }
     });
 
     $("entretien-form").addEventListener("submit", function (ev) {

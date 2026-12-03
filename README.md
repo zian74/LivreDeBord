@@ -14,7 +14,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
   - **durée en jours** = (fin − début) + 1
   - **nuits** = fin − début (en jours)
   - **kilomètres parcourus** = retour − départ
-- Tableau de bord (TBO) : totaux et moyennes (séjours, km, nuits, durée), répartitions par stationnement, par météo et par année.
+- Tableau de bord (TBO) : totaux et moyennes (séjours, km, nuits, durée), répartitions par stationnement, par météo et par année, et coûts par jour d'utilisation : brut = (prix d'achat + gazoil + AdBlue + dépenses d'entretien + recharges de gaz) / durée totale des séjours, net = frais seuls / durée totale.
 - Export / import JSON de **toutes** les données (séjours, fiche, coûts, entretien, carburant, AdBlue, pneus, gaz, élec, cellule) depuis la page « Paramètres ».
 
 ## Structure du dépôt
@@ -25,11 +25,11 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
 ├── parametres.html             Page « Paramètres » : statut NAS, Synchroniser, configuration WebDAV + export/import JSON de toutes les données
 ├── donnees-techniques.html     Page « Données techniques » : onglets Porteur (fiche du fourgon : immatriculation, châssis, dimensions, poids, huile/batterie…) et Cellule (équipements de la cellule)
 ├── autonomie-electrique.html   Page « Calculateur d'autonomie électrique » : batterie Ah, équipements cochables, conso Ah/j et autonomie j/h
-├── carnet-entretient.html      Page « Carnet d'entretient » : vidange, CT, courroie, étanchéité (historique + prochaine échéance)
+├── carnet-entretient.html      Page « Carnet d'entretient » : onglets Interventions (vidange, CT, courroie, étanchéité : historique + prochaine échéance) et Dépenses (date, type, coût)
 ├── carburant.html              Page « Carburant » : pleins (date, L, prix, km), €/L, L/100km, stats par année
-├── adblue.html                 Page « AdBlue » : pleins (date, L, km), km depuis dernier plein, conso par année
+├── adblue.html                 Page « AdBlue » : pleins (date, L, prix total facultatif, km), km depuis dernier plein, conso par année
 ├── pneumatique.html            Page « Pneumatique » : achats de pneus + jeux été/hiver (pose/retrait, km, jours)
-├── gaz.html                    Page « Gaz » : tuile Bouteilles (13 kg) en haut (capacités restantes + autonomie) + onglets Equipements (recharges auto-numérotées, bouteille concernée remise à 100 %), Autonomie (calculateur de conso gaz) et Lyres (dates de péremption des 2 lyres)
+├── gaz.html                    Page « Gaz » : tuile Bouteilles (13 kg) en haut (capacités restantes + autonomie) + onglets Equipements (recharges auto-numérotées avec prix, bouteille concernée remise à 100 %), Autonomie (calculateur de conso gaz) et Lyres (dates de péremption des 2 lyres)
 ├── css/style.css               Feuille de style responsive (mobile → PC)
 ├── js/
 │   ├── model.js                Enums, validation et calculs (durée, nuits, km)
