@@ -84,7 +84,7 @@
 
     const a = LDB.aggreger(sejours);
     const couts = LDB.Couts.lire();
-    const usage = LDB.coutsUsage(LDB.Carburant.lister(), LDB.Adblue.lister(), LDB.Depenses.lister(), LDB.Gaz.recharges.lister());
+    const usage = LDB.coutsUsage(LDB.Carburant.lister(), LDB.Adblue.lister(), LDB.Depenses.lister(), LDB.Pneus.achats.lister(), LDB.Gaz.recharges.lister());
     const cj = LDB.calculerCouts(couts.achat, usage.total, a.dureeTotale);
 
     const kmSous = (a.kmParSejour !== null ? LDB.fmtKm(Math.round(a.kmParSejour)) + "/séjour" : "—") +
@@ -101,7 +101,7 @@
       carte("Coût brut / jour d'utilisation", LDB.fmtEuros(cj.brutParJour),
         "achat " + LDB.fmtEuros(couts.achat) + " + frais d'usage " + LDB.fmtEuros(usage.total) + " sur " + LDB.fmtDuree(a.dureeTotale)) +
       carte("Coût net / jour d'utilisation", LDB.fmtEuros(cj.netParJour),
-        "gazoil " + LDB.fmtEuros(usage.gasoil) + " · AdBlue " + LDB.fmtEuros(usage.adblue) + " · entretien " + LDB.fmtEuros(usage.depenses) + " · gaz " + LDB.fmtEuros(usage.gaz));
+        "gazoil " + LDB.fmtEuros(usage.gasoil) + " · AdBlue " + LDB.fmtEuros(usage.adblue) + " · entretien " + LDB.fmtEuros(usage.depenses) + " · pneus " + LDB.fmtEuros(usage.pneus) + " · gaz " + LDB.fmtEuros(usage.gaz));
 
     $("stats-annees").innerHTML = barres(
       regrouper(sejours, function (s) { return String(s.dateDebut || "").slice(0, 4) || "Inconnue"; }),

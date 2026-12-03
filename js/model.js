@@ -430,15 +430,16 @@ LDB.calculerCouts = function (achat, fraisUsage, joursUtilisation) {
   return { brutParJour: (a + f) / joursUtilisation, netParJour: f / joursUtilisation };
 };
 
-LDB.coutsUsage = function (carburant, adblue, depenses, rechargesGaz) {
+LDB.coutsUsage = function (carburant, adblue, depenses, pneusAchats, rechargesGaz) {
   function somme(liste, champ) {
     return (liste || []).reduce(function (acc, e) { return acc + (Number(e && e[champ]) || 0); }, 0);
   }
   const gazoil = somme(carburant, "prixTotal");
   const adblueCout = somme(adblue, "prixTotal");
   const depensesCout = somme(depenses, "cout");
+  const pneus = somme(pneusAchats, "prix");
   const gaz = somme(rechargesGaz, "prix");
-  return { gazoil: gazoil, adblue: adblueCout, depenses: depensesCout, gaz: gaz, total: gazoil + adblueCout + depensesCout + gaz };
+  return { gazoil: gazoil, adblue: adblueCout, depenses: depensesCout, pneus: pneus, gaz: gaz, total: gazoil + adblueCout + depensesCout + pneus + gaz };
 };
 
 LDB.calculs = function (s) {

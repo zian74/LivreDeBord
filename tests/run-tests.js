@@ -997,7 +997,7 @@ test("page Données techniques (onglet Cellule) : équipements seuls, calculateu
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v26"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v27"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.includes('fetch(e.request, { cache: "reload" })'), "le SW doit ignorer le cache HTTP (cache: reload) pour toujours servir la version reseau");
   assert.ok(sw.indexOf('fetch(e.request, { cache: "reload" })') > -1 && sw.indexOf('fetch(e.request, { cache: "reload" })') < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
@@ -1277,27 +1277,29 @@ test("export v9 inclut depenses + prix des recharges gaz + prixTotal AdBlue ; re
   assert.strictEqual(LDB.Depenses.lister()[0].id, "loc", "import v8 ne doit pas ecraser les depenses locales");
 });
 
-test("coutsUsage : totaux gazoil, AdBlue, depenses entretien, recharges gaz et total", function () {
+test("coutsUsage : totaux gazoil, AdBlue, depenses entretien, pneus, recharges gaz et total", function () {
   const u = LDB.coutsUsage(
     [{ prixTotal: 60 }, { prixTotal: 70 }, { prixTotal: null }],
     [{ prixTotal: 12 }, { prixTotal: null }],
     [{ cout: 300 }, { cout: null }],
+    [{ prix: 520 }, { prix: 480 }, { prix: null }],
     [{ prix: 35 }, { prix: null }]
   );
   assert.strictEqual(u.gazoil, 130);
   assert.strictEqual(u.adblue, 12);
   assert.strictEqual(u.depenses, 300);
+  assert.strictEqual(u.pneus, 1000);
   assert.strictEqual(u.gaz, 35);
-  assert.strictEqual(u.total, 477);
-  assert.deepStrictEqual(LDB.coutsUsage([], [], [], []), { gazoil: 0, adblue: 0, depenses: 0, gaz: 0, total: 0 });
-  assert.deepStrictEqual(LDB.coutsUsage(null, null, null, null), { gazoil: 0, adblue: 0, depenses: 0, gaz: 0, total: 0 });
+  assert.strictEqual(u.total, 1477);
+  assert.deepStrictEqual(LDB.coutsUsage([], [], [], [], []), { gazoil: 0, adblue: 0, depenses: 0, pneus: 0, gaz: 0, total: 0 });
+  assert.deepStrictEqual(LDB.coutsUsage(null, null, null, null, null), { gazoil: 0, adblue: 0, depenses: 0, pneus: 0, gaz: 0, total: 0 });
 });
 
-test("couts par jour avec frais reels : brut = (achat + gazoil + adblue + depenses + gaz) / jours, net = frais / jours", function () {
-  const u = LDB.coutsUsage([{ prixTotal: 500 }], [{ prixTotal: 20 }], [{ cout: 180 }], [{ prix: 35 }]);
+test("couts par jour avec frais reels : brut = (achat + gazoil + adblue + depenses + pneus + gaz) / jours, net = frais / jours", function () {
+  const u = LDB.coutsUsage([{ prixTotal: 500 }], [{ prixTotal: 20 }], [{ cout: 180 }], [{ prix: 1000 }], [{ prix: 35 }]);
   const c = LDB.calculerCouts(67950, u.total, 26);
-  assert.ok(Math.abs(c.brutParJour - (67950 + 735) / 26) < 1e-9);
-  assert.ok(Math.abs(c.netParJour - 735 / 26) < 1e-9);
+  assert.ok(Math.abs(c.brutParJour - (67950 + 1735) / 26) < 1e-9);
+  assert.ok(Math.abs(c.netParJour - 1735 / 26) < 1e-9);
 });
 
 test("page Carnet d'entretient : onglets Interventions/Depenses, tuile depense (date, type, cout) masquee, tableau + total", function () {
@@ -1334,7 +1336,7 @@ test("page TBO : couts brut/net calcules depuis les frais reels (coutsUsage), sa
   const html = fs.readFileSync(path.join(ROOT, "stats.html"), "utf8");
   assert.ok(!html.includes('id="achat-form"') && !html.includes('id="achat-prix"'), "stats.html ne doit plus contenir le formulaire de prix d'achat");
   const js = fs.readFileSync(path.join(ROOT, "js/stats.js"), "utf8");
-  for (const ref of ["LDB.coutsUsage", "LDB.Carburant.lister()", "LDB.Adblue.lister()", "LDB.Depenses.lister()", "LDB.Gaz.recharges.lister()", "calculerCouts", "Coût brut", "Coût net"]) {
+  for (const ref of ["LDB.coutsUsage", "LDB.Carburant.lister()", "LDB.Adblue.lister()", "LDB.Depenses.lister()", "LDB.Pneus.achats.lister()", "LDB.Gaz.recharges.lister()", "calculerCouts", "Coût brut", "Coût net", "usage.pneus"]) {
     assert.ok(js.includes(ref), "js/stats.js : reference manquante " + ref);
   }
   assert.ok(!js.includes("achat-form"), "js/stats.js ne doit plus gerer le formulaire de prix d'achat");

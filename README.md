@@ -14,7 +14,7 @@ Livre de bord pour mes roadtrips en fourgon aménagé. Webapp statique (sans dé
   - **durée en jours** = (fin − début) + 1
   - **nuits** = fin − début (en jours)
   - **kilomètres parcourus** = retour − départ
-- Tableau de bord (TBO) : totaux et moyennes (séjours, km, nuits, durée), répartitions par stationnement, par météo et par année, et coûts par jour d'utilisation : brut = (prix d'achat + gazoil + AdBlue + dépenses d'entretien + recharges de gaz) / durée totale des séjours, net = frais seuls / durée totale.
+- Tableau de bord (TBO) : totaux et moyennes (séjours, km, nuits, durée), répartitions par stationnement, par météo et par année, et coûts par jour d'utilisation : brut = (prix d'achat + gazoil + AdBlue + dépenses d'entretien + pneus + recharges de gaz) / durée totale des séjours, net = frais seuls / durée totale.
 - Export / import JSON de **toutes** les données (séjours, fiche, coûts, entretien, carburant, AdBlue, pneus, gaz, élec, cellule) depuis la page « Paramètres ».
 
 ## Structure du dépôt
