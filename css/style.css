@@ -140,7 +140,7 @@ body {
 @media (min-width: 640px) {
   .grid { grid-template-columns: 1fr 1fr; }
   .champ.large { grid-column: 1 / -1; }
-  #sejour-form { grid-template-columns: 1fr 1fr; }
+  #sejour-form .grid { grid-template-columns: 1fr 1fr; }
 }
 
 @media (min-width: 900px) {
