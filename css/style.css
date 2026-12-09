@@ -1,14 +1,22 @@
 :root {
-  --fond: #0f172a;
-  --fond-carte: #1e293b;
-  --fond-carte-2: #273449;
-  --texte: #e2e8f0;
-  --texte-doux: #94a3b8;
-  --accent: #1f6feb;
-  --accent-clair: #3b82f6;
-  --danger: #dc2626;
-  --bord: #334155;
-  --rayon: 12px;
+  color-scheme: light;
+  --fond: #f6f4ee;
+  --fond-carte: #ffffff;
+  --fond-carte-2: #f3f1e9;
+  --texte: #2f3b34;
+  --texte-doux: #6f7d74;
+  --accent: #4caf50;
+  --accent-fonce: #2e5a47;
+  --accent-clair: #66bb6a;
+  --accent-doux: #e8f5e9;
+  --orange: #ff9800;
+  --orange-doux: #fff3e0;
+  --danger: #d64545;
+  --danger-doux: #fdecea;
+  --bord: #e6e1d3;
+  --rayon: 16px;
+  --ombre: 0 4px 14px rgba(46, 90, 71, 0.10);
+  --ombre-forte: 0 8px 24px rgba(46, 90, 71, 0.16);
 }
 
 * { box-sizing: border-box; }
@@ -31,14 +39,28 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
-  padding: 0.75rem 1rem;
-  background: var(--fond-carte);
-  border-bottom: 1px solid var(--bord);
+  padding: 0.75rem 1rem 1.1rem;
+  background: linear-gradient(120deg, var(--accent-fonce) 0%, #3d8b5f 55%, var(--accent) 100%);
+  box-shadow: 0 2px 12px rgba(46, 90, 71, 0.25);
+}
+
+.app-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 12 C 20 2 40 2 60 7 C 80 12 100 11 120 4 L 120 12 Z' fill='%23f6f4ee'/%3E%3C/svg%3E") repeat-x;
+  background-size: 120px 12px;
+  pointer-events: none;
 }
 
 .app-header h1 {
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   margin: 0;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
 .app-nav {
@@ -52,19 +74,21 @@ body {
 .app-nav::-webkit-scrollbar { display: none; }
 
 .app-nav a {
-  color: var(--texte-doux);
+  color: rgba(255, 255, 255, 0.88);
   text-decoration: none;
   padding: 0.4rem 0.9rem;
   border-radius: 999px;
   font-size: 0.95rem;
   white-space: nowrap;
   flex: 0 0 auto;
+  transition: background 0.15s, color 0.15s;
 }
 
 .app-nav a.active,
 .app-nav a:hover {
-  background: var(--accent);
-  color: #fff;
+  background: #fff;
+  color: var(--accent-fonce);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
 .app-nav a svg {
@@ -86,11 +110,13 @@ body {
   border: 1px solid var(--bord);
   border-radius: var(--rayon);
   padding: 1rem 1.25rem;
+  box-shadow: var(--ombre);
 }
 
 .card h2 {
   margin-top: 0;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
+  color: var(--accent-fonce);
 }
 
 .card-head {
@@ -114,6 +140,7 @@ body {
   padding: 0.4rem 1.1rem;
   font-size: 0.95rem;
   cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
 }
 
 .onglets button.active,
@@ -121,6 +148,7 @@ body {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
+  box-shadow: 0 2px 8px rgba(76, 175, 80, 0.4);
 }
 
 .panneau[hidden] { display: none; }
@@ -157,9 +185,9 @@ body {
 
 .champ input,
 .champ select {
-  background: var(--fond-carte-2);
+  background: var(--fond-carte);
   border: 1px solid var(--bord);
-  border-radius: 8px;
+  border-radius: 10px;
   color: var(--texte);
   padding: 0.6rem 0.7rem;
   font-size: 1rem;
@@ -170,6 +198,7 @@ body {
 .champ select:focus {
   outline: 2px solid var(--accent-clair);
   outline-offset: 1px;
+  border-color: var(--accent-clair);
 }
 
 .actions {
@@ -181,29 +210,33 @@ body {
 
 .btn {
   display: inline-block;
-  background: var(--fond-carte-2);
+  background: var(--fond-carte);
   color: var(--texte);
   border: 1px solid var(--bord);
-  border-radius: 8px;
-  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  padding: 0.55rem 1.1rem;
   font-size: 0.95rem;
   cursor: pointer;
   text-decoration: none;
+  transition: box-shadow 0.15s, background 0.15s, border-color 0.15s, transform 0.1s;
 }
 
-.btn:hover { border-color: var(--accent-clair); }
+.btn:hover { border-color: var(--accent-clair); box-shadow: var(--ombre); }
+.btn:active { transform: scale(0.97); }
 
 .btn.primaire {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-fonce) 100%);
+  border-color: transparent;
   color: #fff;
+  box-shadow: 0 3px 10px rgba(76, 175, 80, 0.35);
 }
 
-.btn.primaire:hover { background: var(--accent-clair); }
+.btn.primaire:hover { background: linear-gradient(135deg, var(--accent-clair) 0%, var(--accent) 100%); box-shadow: var(--ombre-forte); }
 
 .btn.danger {
   border-color: var(--danger);
-  color: #fca5a5;
+  color: var(--danger);
+  background: var(--danger-doux);
 }
 
 .btn.danger:hover { background: var(--danger); color: #fff; }
@@ -223,10 +256,10 @@ body {
 }
 
 .erreurs {
-  background: rgba(220, 38, 38, 0.15);
-  border: 1px solid var(--danger);
-  border-radius: 8px;
-  color: #fca5a5;
+  background: var(--danger-doux);
+  border: 1px solid #f0b8b8;
+  border-radius: 10px;
+  color: #b03030;
   padding: 0.6rem 0.9rem;
   margin: 0.8rem 0 0;
 }
@@ -251,11 +284,16 @@ body {
 }
 
 .sejour {
-  background: var(--fond-carte-2);
+  background: var(--fond-carte);
   border: 1px solid var(--bord);
+  border-left: 5px solid var(--accent-clair);
   border-radius: var(--rayon);
   padding: 0.9rem 1rem;
+  box-shadow: var(--ombre);
+  transition: box-shadow 0.15s, transform 0.15s;
 }
+
+.sejour:hover { box-shadow: var(--ombre-forte); transform: translateY(-2px); }
 
 .sejour-titre {
   display: flex;
@@ -271,8 +309,8 @@ body {
 }
 
 .badge {
-  background: var(--accent);
-  color: #fff;
+  background: var(--accent-doux);
+  color: var(--accent-fonce);
   border-radius: 999px;
   padding: 0.15rem 0.7rem;
   font-size: 0.78rem;
@@ -280,15 +318,15 @@ body {
 }
 
 .badge.meteo {
-  background: var(--fond);
-  border: 1px solid var(--bord);
-  color: var(--texte-doux);
+  background: var(--orange-doux);
+  border: 1px solid #ffd9a8;
+  color: #b26a00;
 }
 
-.badge.statut-ok { background: #166534; }
-.badge.statut-bientot { background: #a16207; }
-.badge.statut-retard { background: #b91c1c; }
-.badge.en-cours { background: var(--accent); }
+.badge.statut-ok { background: #2e7d32; color: #fff; }
+.badge.statut-bientot { background: #f9a825; color: #4e3400; }
+.badge.statut-retard { background: #c62828; color: #fff; }
+.badge.en-cours { background: var(--accent); color: #fff; }
 
 .table {
   width: 100%;
@@ -331,7 +369,7 @@ body {
   gap: 0.75rem;
   background: var(--fond-carte-2);
   border: 1px solid var(--bord);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 0.4rem 0.7rem;
   font-size: 0.9rem;
 }
@@ -372,18 +410,20 @@ body {
 }
 
 .stat {
-  background: var(--fond-carte-2);
+  background: var(--fond-carte);
   border: 1px solid var(--bord);
   border-radius: var(--rayon);
   padding: 0.8rem 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
+  box-shadow: var(--ombre);
 }
 
 .stat-valeur {
   font-size: 1.4rem;
   font-weight: 700;
+  color: var(--accent-fonce);
 }
 
 .stat-label {
@@ -433,6 +473,7 @@ body {
 
 .barre-piste {
   background: var(--fond-carte-2);
+  border: 1px solid var(--bord);
   border-radius: 999px;
   height: 14px;
   overflow: hidden;
@@ -441,7 +482,7 @@ body {
 .barre-remplissage {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--accent-clair));
+  background: linear-gradient(90deg, var(--accent-fonce), var(--accent) 60%, var(--accent-clair));
   border-radius: 999px;
   min-width: 2px;
 }
@@ -457,11 +498,11 @@ body {
   align-self: center;
 }
 
-.nas-statut.ok { color: #4ade80; }
-.nas-statut.ko { color: #fca5a5; }
+.nas-statut.ok { color: #2e7d32; }
+.nas-statut.ko { color: #c62828; }
 
 p.succes {
-  color: #4ade80;
+  color: #2e7d32;
   font-size: 0.9rem;
 }
 
@@ -470,13 +511,14 @@ dialog.nas-dialog {
   color: var(--texte);
   border: 1px solid var(--bord);
   border-radius: var(--rayon);
+  box-shadow: var(--ombre-forte);
   padding: 1.25rem;
   width: calc(100% - 2rem);
   max-width: 480px;
 }
 
 dialog.nas-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(46, 90, 71, 0.35);
 }
 
 dialog.nas-dialog h2 {
