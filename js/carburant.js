@@ -35,7 +35,7 @@
     $("carbu-resume").innerHTML =
       carte("Pleins saisis", String(stats.nb)) +
       carte("Prix moyen du carburant", stats.prixMoyenL !== null ? LDB.fmtEuros(stats.prixMoyenL) + "/L" : "—", stats.litresTotal > 0 ? fmtL(stats.litresTotal) + " au total" : "") +
-      carte("Conommation moyenne", fmtL100(stats.consoGlobaleL100), "sur les pleins complets") +
+      carte("Consommation moyenne", fmtL100(stats.consoGlobaleL100), "sur les pleins complets") +
       carte("Coût total carburant", LDB.fmtEuros(stats.coutTotal));
 
     const annees = Object.keys(stats.parAnnee).sort(function (a, b) { return b.localeCompare(a); });

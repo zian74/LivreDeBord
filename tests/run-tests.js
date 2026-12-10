@@ -250,6 +250,14 @@ test("pages thematiques avec un titre de page en haut", function () {
   }
 });
 
+test("pas de faute 'Conommation' (sans s) dans les sources", function () {
+  const fichiers = [...PAGES, ...fs.readdirSync(path.join(ROOT, "js")).filter((f) => f.endsWith(".js")).map((f) => "js/" + f)];
+  for (const f of fichiers) {
+    const contenu = fs.readFileSync(path.join(ROOT, f), "utf8");
+    assert.ok(!/Conommation|conommation/.test(contenu), f + " : faute 'Conommation' (il manque le s de Consommation)");
+  }
+});
+
 test("toutes les ressources referencees par les pages existent", function () {
   for (const page of PAGES) {
     const html = fs.readFileSync(path.join(ROOT, page), "utf8");
