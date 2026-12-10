@@ -34,6 +34,20 @@
     $("badge-lyre2").innerHTML = badgePeremption(lyres.lyre2.datePeremption);
   }
 
+  function rendreResumeRecharges() {
+    const s = LDB.statsRecharges(LDB.Gaz.recharges.lister());
+    $("gaz-resume").innerHTML =
+      carte("Nombre de recharges", String(s.nb)) +
+      carte("Prix moyen de la recharge", s.prixMoyen !== null ? LDB.fmtEuros(s.prixMoyen) : "—", s.nbAvecPrix > 0 ? "sur " + s.nbAvecPrix + " recharge(s) tarifée(s)" : "") +
+      carte("Coût total gaz", LDB.fmtEuros(s.coutTotal));
+  }
+
+  function renumeroterEtPersister() {
+    const renumerotées = LDB.renumeroterRecharges(LDB.Gaz.recharges.lister());
+    LDB.Gaz.recharges.remplacerTout(renumerotées);
+    return renumerotées;
+  }
+
   function rendreRecharges() {
     const recharges = LDB.Gaz.recharges.lister().slice().sort(function (a, b) {
       return String(b.dateMiseEnService || "").localeCompare(String(a.dateMiseEnService || ""));
@@ -149,6 +163,7 @@
   function rendre() {
     rendreLyres();
     rendreRecharges();
+    rendreResumeRecharges();
     rendreAutonomie();
   }
 
@@ -186,8 +201,11 @@
       const prix = $("r-prix").value === "" ? null : LDB.numPositif($("r-prix").value);
       if ($("r-prix").value !== "" && prix === null) { statut("Le prix de la recharge est invalide.", false); return; }
       const bouteille = $("r-bouteille").value === "2" ? "2" : "1";
-      const numero = LDB.prochainNumeroRecharge(LDB.Gaz.recharges.lister());
-      LDB.Gaz.recharges.enregistrer({ id: LDB.nouvelId(), numero: numero, bouteille: bouteille, dateMiseEnService: date, prix: prix });
+      const nouvelId = LDB.nouvelId();
+      LDB.Gaz.recharges.enregistrer({ id: nouvelId, numero: null, bouteille: bouteille, dateMiseEnService: date, prix: prix });
+      const renumerotées = renumeroterEtPersister();
+      const enregistree = renumerotées.find(function (r) { return r.id === nouvelId; });
+      const numero = enregistree ? String(enregistree.numero) : "—";
       const l = LDB.Gaz.lyres.lire();
       const maj = {
         lyre1: { datePeremption: l.lyre1.datePeremption, note: l.lyre1.note, niveauPct: l.lyre1.niveauPct },
@@ -208,7 +226,9 @@
       if (!btn) return;
       if (confirm("Supprimer cette recharge ?")) {
         LDB.Gaz.recharges.supprimer(btn.getAttribute("data-id"));
+        renumeroterEtPersister();
         rendreRecharges();
+        rendreResumeRecharges();
         if (LDB.NAS.actif()) LDB.NAS.pousser();
       }
     });

@@ -273,6 +273,35 @@ LDB.prochainNumeroRecharge = function (recharges) {
   return String(max + 1);
 };
 
+// Numérotation des recharges selon la date de mise en service :
+// la plus ancienne = n° 1, la plus récente = n° N. À réappliquer après chaque ajout/suppression.
+LDB.renumeroterRecharges = function (recharges) {
+  const tries = (recharges || []).slice().sort(function (a, b) {
+    const da = String((a && a.dateMiseEnService) || "");
+    const db = String((b && b.dateMiseEnService) || "");
+    if (da !== db) return da < db ? -1 : 1;
+    return String((a && a.id) || "").localeCompare(String((b && b.id) || ""));
+  });
+  return tries.map(function (r, i) {
+    const copie = {};
+    for (const k in r) copie[k] = r[k];
+    copie.numero = i + 1;
+    return copie;
+  });
+};
+
+LDB.statsRecharges = function (recharges) {
+  const liste = recharges || [];
+  const avecPrix = liste.filter(function (r) { return r && r.prix !== null && r.prix !== undefined && !isNaN(Number(r.prix)); });
+  const coutTotal = avecPrix.reduce(function (acc, r) { return acc + Number(r.prix); }, 0);
+  return {
+    nb: liste.length,
+    nbAvecPrix: avecPrix.length,
+    coutTotal: coutTotal,
+    prixMoyen: avecPrix.length > 0 ? coutTotal / avecPrix.length : null
+  };
+};
+
 LDB.JOURS_ALERTE_PEREMPTION = 60;
 
 LDB.statutPeremption = function (datePeremption, aujourdhui) {
