@@ -236,6 +236,20 @@ test("toutes les pages existent et ont une nav dynamique (data-page + common.js)
   }
 });
 
+test("pages thematiques avec un titre de page en haut", function () {
+  const attendues = {
+    "carburant.html": "Carburant",
+    "adblue.html": "AdBlue",
+    "gaz.html": "Gaz",
+    "autonomie-electrique.html": "Autonomie électrique",
+    "parametres.html": "Paramètres",
+  };
+  for (const [page, titre] of Object.entries(attendues)) {
+    const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+    assert.ok(new RegExp('<h2 class="titre-page">[^<]*' + titre).test(html), page + " : titre de page '" + titre + "' absent");
+  }
+});
+
 test("toutes les ressources referencees par les pages existent", function () {
   for (const page of PAGES) {
     const html = fs.readFileSync(path.join(ROOT, page), "utf8");
