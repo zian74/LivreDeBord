@@ -68,8 +68,8 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   flex: 0 0 auto;
   border: 2px solid #fff;
   border-radius: 12px;
@@ -78,6 +78,8 @@ body {
   cursor: pointer;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
   transition: transform 0.1s, background 0.15s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .btn-menu:hover { background: #eef7ee; }
