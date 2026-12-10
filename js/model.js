@@ -434,8 +434,19 @@ LDB.coutsUsage = function (carburant, adblue, depenses, pneusAchats, rechargesGa
   function somme(liste, champ) {
     return (liste || []).reduce(function (acc, e) { return acc + (Number(e && e[champ]) || 0); }, 0);
   }
-  const gazoil = somme(carburant, "prixTotal");
-  const adblueCout = somme(adblue, "prixTotal");
+  // Tolérance : un plein sans prixTotal mais avec un prix au litre (prix) et des litres compte prix * litres.
+  function sommePlein(liste) {
+    return (liste || []).reduce(function (acc, e) {
+      if (!e) return acc;
+      const pt = Number(e.prixTotal);
+      if (!isNaN(pt) && pt > 0) return acc + pt;
+      const pl = Number(e.prix) || 0;
+      const li = Number(e.litres) || 0;
+      return acc + (pl > 0 && li > 0 ? pl * li : 0);
+    }, 0);
+  }
+  const gazoil = sommePlein(carburant);
+  const adblueCout = sommePlein(adblue);
   const depensesCout = somme(depenses, "cout");
   const pneus = somme(pneusAchats, "prix");
   const gaz = somme(rechargesGaz, "prix");
