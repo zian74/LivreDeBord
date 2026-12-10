@@ -228,7 +228,10 @@ test("toutes les pages existent et ont une nav dynamique (data-page + common.js)
     const p = path.join(ROOT, page);
     assert.ok(fs.existsSync(p), "page absente : " + page);
     const html = fs.readFileSync(p, "utf8");
-    assert.ok(/class="app-nav" data-page="[^"]+"/.test(html), page + " : nav sans data-page");
+    assert.ok(/class="app-nav" id="nav-principale" data-page="[^"]+"/.test(html), page + " : nav sans id/data-page");
+    const bouton = html.match(/<button[^>]*id="btn-menu"[^>]*>/);
+    assert.ok(bouton, page + " : bouton menu hamburger absent");
+    assert.ok(bouton && bouton[0].includes('aria-controls="nav-principale"') && bouton[0].includes('aria-expanded="false"'), page + " : bouton hamburger non accessible (aria)");
     assert.ok(html.includes('src="js/common.js"'), page + " : js/common.js non charge");
   }
 });

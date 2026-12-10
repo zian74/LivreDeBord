@@ -78,6 +78,34 @@ LDB.rendreNav = function () {
   }).join("");
 };
 
+LDB.lierMenu = function () {
+  const btn = document.getElementById("btn-menu");
+  const nav = document.getElementById("nav-principale");
+  if (!btn || !nav) return;
+  const fermer = function () {
+    nav.classList.remove("ouvert");
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-label", "Ouvrir le menu de navigation");
+  };
+  const ouvrir = function () {
+    nav.classList.add("ouvert");
+    btn.setAttribute("aria-expanded", "true");
+    btn.setAttribute("aria-label", "Fermer le menu de navigation");
+  };
+  btn.addEventListener("click", function () {
+    if (nav.classList.contains("ouvert")) { fermer(); } else { ouvrir(); }
+  });
+  document.addEventListener("click", function (e) {
+    if (nav.classList.contains("ouvert") && !nav.contains(e.target) && !btn.contains(e.target)) fermer();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") fermer();
+  });
+  nav.addEventListener("click", function (e) {
+    if (e.target.closest("a")) fermer();
+  });
+};
+
 LDB.activerOnglet = function (id) {
   document.querySelectorAll(".onglets button[data-onglet]").forEach(function (b) {
     const actif = b.getAttribute("data-onglet") === id;
@@ -97,7 +125,10 @@ LDB.lierOnglets = function () {
 };
 
 if (typeof document !== "undefined") {
-  document.addEventListener("DOMContentLoaded", LDB.rendreNav);
+  document.addEventListener("DOMContentLoaded", function () {
+    LDB.rendreNav();
+    LDB.lierMenu();
+  });
 }
 
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
