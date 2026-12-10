@@ -189,9 +189,16 @@ LDB.statsAdblue = function (entries, kmActuel) {
     : null;
   const parAnnee = {};
   const kmParEntree = {};
+  let coutTotal = 0;
+  let litresTotal = 0;
+  let kmSegments = 0;
+  let litresSegments = 0;
   for (let i = 0; i < trie.length; i++) {
     const e = trie[i];
     const litres = Number(e.litres);
+    const prix = Number(e.prixTotal) || 0;
+    coutTotal += prix;
+    litresTotal += litres;
     const a = anneeDe(e.date);
     if (!parAnnee[a]) parAnnee[a] = { litres: 0, km: 0, litresSeg: 0 };
     parAnnee[a].litres += litres;
@@ -204,6 +211,8 @@ LDB.statsAdblue = function (entries, kmActuel) {
       if (seg > 0) {
         parAnnee[a].km += seg;
         parAnnee[a].litresSeg += litres;
+        kmSegments += seg;
+        litresSegments += litres;
       }
     }
   }
@@ -212,7 +221,17 @@ LDB.statsAdblue = function (entries, kmActuel) {
     p.consoL100 = p.km > 0 ? (p.litresSeg / p.km) * 100 : null;
     delete p.litresSeg;
   });
-  return { nb: trie.length, dernier: dernier, kmDepuisDernier: kmDepuisDernier, parAnnee: parAnnee, kmParEntree: kmParEntree };
+  return {
+    nb: trie.length,
+    dernier: dernier,
+    kmDepuisDernier: kmDepuisDernier,
+    parAnnee: parAnnee,
+    kmParEntree: kmParEntree,
+    coutTotal: coutTotal,
+    litresTotal: litresTotal,
+    prixMoyenL: litresTotal > 0 ? coutTotal / litresTotal : null,
+    consoGlobaleL100: kmSegments > 0 ? (litresSegments / kmSegments) * 100 : null
+  };
 };
 
 LDB.JEUX_PNEUS = [

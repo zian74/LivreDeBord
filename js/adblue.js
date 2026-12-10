@@ -16,12 +16,28 @@
     return n === null || n === undefined || isNaN(Number(n)) ? "—" : Number(n).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " L/100km";
   }
 
+  function carte(label, valeur, sous) {
+    return (
+      '<div class="stat">' +
+        '<span class="stat-valeur">' + LDB.echapper(valeur) + "</span>" +
+        '<span class="stat-label">' + LDB.echapper(label) + "</span>" +
+        (sous ? '<span class="stat-sous">' + LDB.echapper(sous) + "</span>" : "") +
+      "</div>"
+    );
+  }
+
   function rendre() {
     const entrees = LDB.Adblue.lister();
     const kmActuel = LDB.kmActuelGlobal();
     const stats = LDB.statsAdblue(entrees, kmActuel);
     $("km-actuel").textContent = kmActuel !== null ? LDB.fmtKm(kmActuel) : "—";
     $("km-depuis-dernier").textContent = stats.kmDepuisDernier !== null ? LDB.fmtKm(stats.kmDepuisDernier) : "—";
+
+    $("adblue-resume").innerHTML =
+      carte("Pleins saisis", String(stats.nb)) +
+      carte("Prix moyen de l'AdBlue", stats.prixMoyenL !== null ? LDB.fmtEuros(stats.prixMoyenL) + "/L" : "—", stats.litresTotal > 0 ? fmtL(stats.litresTotal) + " au total" : "") +
+      carte("Consommation moyenne", fmtL100(stats.consoGlobaleL100), "L/100 km") +
+      carte("Coût total AdBlue", LDB.fmtEuros(stats.coutTotal));
 
     const annees = Object.keys(stats.parAnnee).sort(function (a, b) { return b.localeCompare(a); });
     $("adblue-annees-vide").hidden = annees.length > 0;
