@@ -84,8 +84,12 @@
 
     const a = LDB.aggreger(sejours);
     const couts = LDB.Couts.lire();
+    const carbuStats = LDB.statsCarburant(LDB.Carburant.lister());
     const usage = LDB.coutsUsage(LDB.Carburant.lister(), LDB.Adblue.lister(), LDB.Depenses.lister(), LDB.Pneus.achats.lister(), LDB.Gaz.recharges.lister());
-    const cj = LDB.calculerCouts(couts.achat, usage.total, a.dureeTotale);
+    // gazoil aligné sur la tuile « Coût total carburant » de la page Carburant (même source : statsCarburant)
+    const gazoil = carbuStats.coutTotal;
+    const totalUsage = gazoil + usage.adblue + usage.depenses + usage.pneus + usage.gaz;
+    const cj = LDB.calculerCouts(couts.achat, totalUsage, a.dureeTotale);
 
     const kmSous = (a.kmParSejour !== null ? LDB.fmtKm(Math.round(a.kmParSejour)) + "/séjour" : "—") +
       " · " + (a.kmParMois !== null ? LDB.fmtKm(Math.round(a.kmParMois)) + "/mois" : "—") +
@@ -99,9 +103,9 @@
       carte("Utilisation", a.joursParMois !== null ? a.joursParMois.toFixed(1) + " j/mois · " + a.joursParAn.toFixed(1) + " j/an" : "—",
         a.periode ? "période couverte : " + a.periode.mois + " mois (" + LDB.fmtDate(a.periode.debut) + " → " + LDB.fmtDate(a.periode.fin) + ")" : "", true) +
       carte("Coût brut / jour d'utilisation", LDB.fmtEuros(cj.brutParJour),
-        "achat " + LDB.fmtEuros(couts.achat) + " + frais d'usage " + LDB.fmtEuros(usage.total) + " sur " + LDB.fmtDuree(a.dureeTotale)) +
+        "achat " + LDB.fmtEuros(couts.achat) + " + frais d'usage " + LDB.fmtEuros(totalUsage) + " sur " + LDB.fmtDuree(a.dureeTotale)) +
       carte("Coût net / jour d'utilisation", LDB.fmtEuros(cj.netParJour),
-        "gazoil " + LDB.fmtEuros(usage.gasoil) + " · AdBlue " + LDB.fmtEuros(usage.adblue) + " · entretien " + LDB.fmtEuros(usage.depenses) + " · pneus " + LDB.fmtEuros(usage.pneus) + " · gaz " + LDB.fmtEuros(usage.gaz));
+        "gazoil " + LDB.fmtEuros(gazoil) + " · AdBlue " + LDB.fmtEuros(usage.adblue) + " · entretien " + LDB.fmtEuros(usage.depenses) + " · pneus " + LDB.fmtEuros(usage.pneus) + " · gaz " + LDB.fmtEuros(usage.gaz));
 
     $("stats-annees").innerHTML = barres(
       regrouper(sejours, function (s) { return String(s.dateDebut || "").slice(0, 4) || "Inconnue"; }),
