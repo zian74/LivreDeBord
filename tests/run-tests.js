@@ -570,6 +570,22 @@ test("statsAdblue : km depuis le dernier plein, conso par annee en L", function 
   assert.strictEqual(LDB.statsAdblue([], null).kmDepuisDernier, null);
 });
 
+test("statsAdblue : résumé (coutTotal, litresTotal, prixMoyenL, consoGlobaleL100)", function () {
+  const entrees = [
+    { id: "a1", date: "2025-01-05", litres: 10, prixTotal: 15, km: 10000 },
+    { id: "a2", date: "2025-06-01", litres: 8, prixTotal: null, km: 12000 }
+  ];
+  const s = LDB.statsAdblue(entrees, 13000);
+  assert.strictEqual(s.coutTotal, 15);
+  assert.strictEqual(s.litresTotal, 18);
+  assert.ok(Math.abs(s.prixMoyenL - 15 / 18) < 1e-9);
+  assert.ok(Math.abs(s.consoGlobaleL100 - 8 / 2000 * 100) < 1e-9, "conso globale = litres du segment / km du segment");
+  const vide = LDB.statsAdblue([], null);
+  assert.strictEqual(vide.coutTotal, 0);
+  assert.strictEqual(vide.prixMoyenL, null);
+  assert.strictEqual(vide.consoGlobaleL100, null);
+});
+
 test("statsPneus : jours/km par periode, km total par jeu, cout des achats", function () {
   const achats = [
     { id: "pa1", date: "2025-03-01", marque: "Michelin", modele: "Agilis", dimension: "225/75 R16C", charge: "121", vitesse: "R", prix: 520 },
@@ -1022,7 +1038,7 @@ test("page Données techniques (onglet Cellule) : équipements seuls, calculateu
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v29"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v30"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.includes('fetch(e.request, { cache: "reload" })'), "le SW doit ignorer le cache HTTP (cache: reload) pour toujours servir la version reseau");
   assert.ok(sw.indexOf('fetch(e.request, { cache: "reload" })') > -1 && sw.indexOf('fetch(e.request, { cache: "reload" })') < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
@@ -1366,6 +1382,15 @@ test("page AdBlue : champ prix total facultatif enregistre en prixTotal", functi
   assert.ok(html.includes('id="a-prix"'), "adblue.html manque #a-prix");
   const js = fs.readFileSync(path.join(ROOT, "js/adblue.js"), "utf8");
   assert.ok(js.includes("a-prix") && js.includes("prixTotal: prix"), "js/adblue.js ne gere pas le prix du plein");
+});
+
+test("page AdBlue : tuile Résumé comme Carburant (stats-grid + 4 cartes)", function () {
+  const html = fs.readFileSync(path.join(ROOT, "adblue.html"), "utf8");
+  assert.ok(html.includes('id="adblue-resume" class="stats-grid"'), "adblue.html manque #adblue-resume stats-grid");
+  const js = fs.readFileSync(path.join(ROOT, "js/adblue.js"), "utf8");
+  for (const ref of ['$("adblue-resume")', "Pleins saisis", "Prix moyen de l'AdBlue", "Consommation moyenne", "Coût total AdBlue", "stats.consoGlobaleL100", "stats.coutTotal", "stats.prixMoyenL"]) {
+    assert.ok(js.includes(ref), "js/adblue.js : référence manquante " + ref);
+  }
 });
 
 test("page TBO : couts brut/net calcules depuis les frais reels (coutsUsage), sans formulaire de prix d'achat (deplace dans Donnees techniques)", function () {
