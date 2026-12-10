@@ -20,6 +20,11 @@
   <main class="container">
     <h2 class="titre-page">🔥 Gaz</h2>
     <section class="card">
+      <h2>🔥 Résumé</h2>
+      <div id="gaz-resume" class="stats-grid"></div>
+    </section>
+
+    <section class="card">
       <div class="card-head">
         <h2>🧯 Bouteilles (13 kg)</h2>
         <div class="actions">
@@ -60,7 +65,7 @@
           <label class="champ">Prix de la recharge (€)
             <input type="number" id="r-prix" min="0" step="0.01" inputmode="decimal" placeholder="Ex. : 35">
           </label>
-          <p class="note">Le numéro de bouteille est attribué automatiquement (incrémenté à chaque recharge). La recharge remet la capacité restante de la bouteille concernée à 100 %.</p>
+          <p class="note">Le numéro est attribué automatiquement selon la date de mise en service (de la plus ancienne n° 1 à la plus récente) et recalculé à chaque ajout ou suppression. La recharge remet la capacité restante de la bouteille concernée à 100 %.</p>
           <div class="actions">
             <button type="submit" class="btn primaire">Enregistrer</button>
             <button type="button" class="btn" id="btn-recharge-annuler">Annuler</button>
