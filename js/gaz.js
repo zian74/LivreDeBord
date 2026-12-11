@@ -3,6 +3,7 @@
 
   const BADGES = { ok: "OK", bientot: "Expire bientôt", perimee: "Périmée" };
   let editionGazId = null;
+  let editionRechargeId = null;
 
   function statut(msg, ok) {
     const el = $("gaz-statut");
@@ -64,7 +65,8 @@
         "<td>" + LDB.fmtDate(r.dateMiseEnService) + "</td>" +
         "<td>" + (age !== null && age >= 0 ? age + " j" : "—") + "</td>" +
         "<td>" + LDB.fmtEuros(r.prix) + "</td>" +
-        '<td><button type="button" class="btn petit danger icone" data-id="' + LDB.echapper(r.id) + '" title="Supprimer" aria-label="Supprimer">' + LDB.ICONE_POUBELLE + "</button></td>";
+        '<td><button type="button" class="btn petit icone" data-edit-recharge="' + LDB.echapper(r.id) + '" title="Modifier" aria-label="Modifier">' + LDB.ICONE_CRAYON + "</button> " +
+        '<button type="button" class="btn petit danger icone" data-id="' + LDB.echapper(r.id) + '" title="Supprimer" aria-label="Supprimer">' + LDB.ICONE_POUBELLE + "</button></td>";
       body.appendChild(tr);
     });
   }
@@ -160,6 +162,27 @@
     rendreBouteilles(res);
   }
 
+  function remplirFormRecharge(r) {
+    editionRechargeId = r.id;
+    $("r-bouteille").value = r.bouteille === "2" ? "2" : "1";
+    $("r-date").value = r.dateMiseEnService || "";
+    $("r-prix").value = r.prix === null || r.prix === undefined ? "" : r.prix;
+    $("recharge-titre").textContent = "Modifier la recharge n° " + (r.numero || "—");
+    $("btn-recharge-enregistrer").textContent = "Enregistrer les modifications";
+    const carte = $("recharge-carte");
+    carte.hidden = false;
+    carte.scrollIntoView({ behavior: "smooth", block: "start" });
+    $("r-bouteille").focus();
+  }
+
+  function fermerFormRecharge() {
+    editionRechargeId = null;
+    $("recharge-form").reset();
+    $("recharge-titre").textContent = "Ajouter une recharge";
+    $("btn-recharge-enregistrer").textContent = "Enregistrer";
+    $("recharge-carte").hidden = true;
+  }
+
   function rendre() {
     rendreLyres();
     rendreRecharges();
@@ -184,15 +207,13 @@
     });
 
     $("btn-ajouter-recharge").addEventListener("click", function () {
+      fermerFormRecharge();
       const carte = $("recharge-carte");
       carte.hidden = false;
       carte.scrollIntoView({ behavior: "smooth", block: "start" });
       $("r-bouteille").focus();
     });
-    $("btn-recharge-annuler").addEventListener("click", function () {
-      $("recharge-form").reset();
-      $("recharge-carte").hidden = true;
-    });
+    $("btn-recharge-annuler").addEventListener("click", fermerFormRecharge);
 
     $("recharge-form").addEventListener("submit", function (ev) {
       ev.preventDefault();
@@ -201,10 +222,11 @@
       const prix = $("r-prix").value === "" ? null : LDB.numPositif($("r-prix").value);
       if ($("r-prix").value !== "" && prix === null) { statut("Le prix de la recharge est invalide.", false); return; }
       const bouteille = $("r-bouteille").value === "2" ? "2" : "1";
-      const nouvelId = LDB.nouvelId();
-      LDB.Gaz.recharges.enregistrer({ id: nouvelId, numero: null, bouteille: bouteille, dateMiseEnService: date, prix: prix });
+      const modif = !!editionRechargeId;
+      const id = editionRechargeId || LDB.nouvelId();
+      LDB.Gaz.recharges.enregistrer({ id: id, numero: null, bouteille: bouteille, dateMiseEnService: date, prix: prix });
       const renumerotées = renumeroterEtPersister();
-      const enregistree = renumerotées.find(function (r) { return r.id === nouvelId; });
+      const enregistree = renumerotées.find(function (r) { return r.id === id; });
       const numero = enregistree ? String(enregistree.numero) : "—";
       const l = LDB.Gaz.lyres.lire();
       const maj = {
@@ -213,18 +235,22 @@
       };
       maj["lyre" + bouteille].niveauPct = 100;
       LDB.Gaz.lyres.ecrire(maj);
-      $("recharge-form").reset();
-      $("recharge-carte").hidden = true;
+      fermerFormRecharge();
       rendre();
-      statut("Recharge n° " + numero + " enregistrée", true);
+      statut(modif ? "Recharge n° " + numero + " modifiée" : "Recharge n° " + numero + " enregistrée", true);
       statutBouteilles("Bouteille " + bouteille + " passée à 100 %", true);
       if (LDB.NAS.actif()) LDB.NAS.pousser();
     });
 
     $("recharges-body").addEventListener("click", function (ev) {
-      const btn = ev.target.closest("button[data-id]");
+      const btn = ev.target.closest("button");
       if (!btn) return;
-      if (confirm("Supprimer cette recharge ?")) {
+      if (btn.hasAttribute("data-edit-recharge")) {
+        const r = LDB.Gaz.recharges.lister().find(function (x) { return x.id === btn.getAttribute("data-edit-recharge"); });
+        if (r) remplirFormRecharge(r);
+        return;
+      }
+      if (btn.hasAttribute("data-id") && confirm("Supprimer cette recharge ?")) {
         LDB.Gaz.recharges.supprimer(btn.getAttribute("data-id"));
         renumeroterEtPersister();
         rendreRecharges();

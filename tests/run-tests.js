@@ -743,7 +743,7 @@ test("export v7 : blocs gaz (lyres + recharges) presents ; reimport les applique
 
 test("page Gaz : tuile Bouteilles (13 kg) en haut avec saisie des % + enregistrer, 3 onglets Equipements/Autonomie/Lyres, recharge avec bouteille choisie et n° auto, lyres dans leur onglet, calculateur seul dans Autonomie + script en cache SW", function () {
   const html = fs.readFileSync(path.join(ROOT, "gaz.html"), "utf8");
-  for (const id of ["gaz-resume", "bouteilles-statut", "bouteilles-form", "bouteille1-niveau", "bouteille2-niveau", "bouteilles-resultats", "lyres-form", "lyres-table", "lyre1-date", "lyre2-date", "badge-lyre1", "badge-lyre2", "btn-ajouter-recharge", "recharge-carte", "recharge-form", "r-bouteille", "r-date", "recharges-body", "recharges-vide", "gaz-table", "gaz-body", "gaz-vide", "gaz-resultats", "gaz-form-carte", "gaz-form", "gz-nom", "gz-conso", "gz-heures", "gz-actif", "btn-ajouter-gaz", "js/gaz.js"]) {
+  for (const id of ["gaz-resume", "bouteilles-statut", "bouteilles-form", "bouteille1-niveau", "bouteille2-niveau", "bouteilles-resultats", "lyres-form", "lyres-table", "lyre1-date", "lyre2-date", "badge-lyre1", "badge-lyre2", "btn-ajouter-recharge", "recharge-carte", "recharge-titre", "recharge-form", "btn-recharge-enregistrer", "r-bouteille", "r-date", "recharges-body", "recharges-vide", "gaz-table", "gaz-body", "gaz-vide", "gaz-resultats", "gaz-form-carte", "gaz-form", "gz-nom", "gz-conso", "gz-heures", "gz-actif", "btn-ajouter-gaz", "js/gaz.js"]) {
     assert.ok(html.includes('id="' + id + '"') || html.includes(id), "gaz.html manque " + id);
   }
   for (const o of ["equipements", "autonomie", "lyres"]) {
@@ -772,7 +772,7 @@ test("page Gaz : tuile Bouteilles (13 kg) en haut avec saisie des % + enregistre
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   assert.ok(sw.includes('"js/gaz.js"'), "js/gaz.js absent du cache SW");
   const js = fs.readFileSync(path.join(ROOT, "js/gaz.js"), "utf8");
-  for (const ref of ["LDB.lierOnglets", "LDB.calculGaz", "LDB.Cellule.consoGaz", "LDB.Gaz.lyres", "LDB.renumeroterRecharges", "LDB.statsRecharges", '"gaz-resume"', "Nombre de recharges", "Prix moyen de la recharge", "Coût total gaz", "r-bouteille", "niveauPct = 100", "bouteille1-niveau", "Bouteille 1", "data-toggle-gaz", "gz-actif"]) {
+  for (const ref of ["LDB.lierOnglets", "LDB.calculGaz", "LDB.Cellule.consoGaz", "LDB.Gaz.lyres", "LDB.renumeroterRecharges", "LDB.statsRecharges", '"gaz-resume"', "Nombre de recharges", "Prix moyen de la recharge", "Coût total gaz", "data-edit-recharge", "remplirFormRecharge", "editionRechargeId", "Modifier la recharge n°", "r-bouteille", "niveauPct = 100", "bouteille1-niveau", "Bouteille 1", "data-toggle-gaz", "gz-actif"]) {
     assert.ok(js.includes(ref), "js/gaz.js : référence manquante " + ref);
   }
 });
@@ -1068,7 +1068,7 @@ test("page Données techniques (onglet Cellule) : équipements seuls, calculateu
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v31"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v32"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.includes('fetch(e.request, { cache: "reload" })'), "le SW doit ignorer le cache HTTP (cache: reload) pour toujours servir la version reseau");
   assert.ok(sw.indexOf('fetch(e.request, { cache: "reload" })') > -1 && sw.indexOf('fetch(e.request, { cache: "reload" })') < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
