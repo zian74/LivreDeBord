@@ -51,7 +51,7 @@
 
     <div class="panneau panneau-groupe" id="panneau-equipements" data-panneau="equipements" role="tabpanel">
       <section class="card" id="recharge-carte" hidden>
-        <h2>🔥 Ajouter une recharge</h2>
+        <h2 id="recharge-titre">🔥 Ajouter une recharge</h2>
         <form id="recharge-form" class="grid" novalidate>
           <label class="champ">Bouteille concernée
             <select id="r-bouteille" required>
@@ -67,7 +67,7 @@
           </label>
           <p class="note">Le numéro est attribué automatiquement selon la date de mise en service (de la plus ancienne n° 1 à la plus récente) et recalculé à chaque ajout ou suppression. La recharge remet la capacité restante de la bouteille concernée à 100 %.</p>
           <div class="actions">
-            <button type="submit" class="btn primaire">Enregistrer</button>
+            <button type="submit" class="btn primaire" id="btn-recharge-enregistrer">Enregistrer</button>
             <button type="button" class="btn" id="btn-recharge-annuler">Annuler</button>
           </div>
         </form>
