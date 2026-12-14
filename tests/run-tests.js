@@ -1068,7 +1068,7 @@ test("page Données techniques (onglet Cellule) : équipements seuls, calculateu
 
 test("sw.js : network-first, version bumpée, toutes les pages de LDB.PAGES en cache", function () {
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert.ok(sw.includes('const VERSION = "livredebord-v32"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
+  assert.ok(sw.includes('const VERSION = "livredebord-v33"'), "VERSION du cache non bumpée (risque de vieux fichiers servis)");
   assert.ok(sw.includes('fetch(e.request, { cache: "reload" })'), "le SW doit ignorer le cache HTTP (cache: reload) pour toujours servir la version reseau");
   assert.ok(sw.indexOf('fetch(e.request, { cache: "reload" })') > -1 && sw.indexOf('fetch(e.request, { cache: "reload" })') < sw.indexOf("caches.match(e.request)"), "le SW doit tenter le reseau AVANT le cache");
   assert.ok(sw.includes('e.request.method !== "GET"'), "les requetes non-GET (WebDAV NAS) ne doivent pas etre interceptees");
@@ -1138,6 +1138,23 @@ test("pages Carnet/Carburant/AdBlue/Pneumatique : bouton d\u2019ajout + tuile de
     const js = fs.readFileSync(path.join(ROOT, script), "utf8");
     assert.ok(js.includes('$("' + btn + '").addEventListener'), script + " : le bouton n\u2019ouvre pas la tuile");
     assert.ok(js.includes('$("' + carte + '").hidden = false') && js.includes('$("' + carte + '").hidden = true'), script + " : la tuile n\u2019est pas ouverte/fermee");
+  }
+});
+
+test("pages Carburant/AdBlue/Gaz : bouton d’ajout à droite du titre de page (titre-page-bar)", function () {
+  const attentes = {
+    "carburant.html": 'id="btn-nouveau-plein"',
+    "adblue.html": 'id="btn-nouveau-plein"',
+    "gaz.html": 'id="btn-ajouter-recharge"'
+  };
+  for (const [page, btn] of Object.entries(attentes)) {
+    const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+    const iBar = html.indexOf('class="titre-page-bar"');
+    const iTitre = html.indexOf('class="titre-page"');
+    const iBtn = html.indexOf(btn);
+    const iFinBar = html.indexOf("</div>", iBar);
+    assert.ok(iBar > -1 && iTitre > iBar, page + " : .titre-page-bar avec le titre absent");
+    assert.ok(iBtn > iTitre && iBtn < iFinBar, page + " : le bouton d’ajout doit être dans la barre du titre, à droite du titre");
   }
 });
 
