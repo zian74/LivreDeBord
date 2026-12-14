@@ -161,6 +161,18 @@ body {
   color: var(--accent-fonce);
 }
 
+.titre-page-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.titre-page-bar .titre-page {
+  margin: 0.25rem 0;
+}
+
 .card-head {
   display: flex;
   flex-wrap: wrap;

@@ -18,7 +18,10 @@
   </header>
 
   <main class="container">
-    <h2 class="titre-page">🔥 Gaz</h2>
+    <div class="titre-page-bar">
+      <h2 class="titre-page">🔥 Gaz</h2>
+      <button type="button" class="btn primaire" id="btn-ajouter-recharge">+ Ajouter une recharge</button>
+    </div>
     <section class="card">
       <h2>🔥 Résumé</h2>
       <div id="gaz-resume" class="stats-grid"></div>
@@ -76,9 +79,6 @@
       <section class="card">
         <div class="card-head">
           <h2>📜 Historique des recharges</h2>
-          <div class="actions">
-            <button type="button" class="btn primaire" id="btn-ajouter-recharge">+ Ajouter une recharge</button>
-          </div>
         </div>
         <table class="table" id="recharges-table">
           <thead>
